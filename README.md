@@ -14,3 +14,4 @@ Application web hors-ligne et sans dépendances pour apprendre et réviser le **
 - **Flashcards 3D** : révision interactive par thème (Essentiel HAREC, Réglementation, Technique, Code Q, Alphabet OTAN).
 - **Boîte à outils RF & Morse CW** : calculateurs RF en direct, décodeur + quiz du code couleurs des résistances (SVG), synthétiseur et quiz auditif Code Morse via Web Audio API.
 - **Mémentos filtrables** : bandes de fréquences France (ARCEP 2012-1241), Code Q, Alphabet phonétique OTAN, Classes d'émission UIT, Préfixes et Formulaire complet.
+- **Profils par pseudo & Synchronisation multi-machines** : plusieurs pseudos sur un même poste, lien magique `#sync=QSO1...` et code de transfert compact avec CRC-16, fusion intelligente sans perte de progrès entre PC et smartphone, plus export/import `.json`.
