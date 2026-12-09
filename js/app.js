@@ -402,6 +402,36 @@
         const done = state.completedCourses.includes(course.id);
         const chapterQs = App.QUESTIONS.filter(q => q.courseId === course.id).length;
         const diagramHtml = course.diagram && App.DIAGRAMS[course.diagram] ? App.DIAGRAMS[course.diagram]() : "";
+        const mnemonicsHtml = course.mnemonics && course.mnemonics.length ? `
+          <div class="mnemonics-box">
+            <h3>🧠 Mémos techniques &amp; moyens mnémotechniques</h3>
+            <div class="mnemonic-grid">
+              ${course.mnemonics.map(m => `
+                <div class="mnemonic-item">
+                  <div class="mnemonic-label">${m.label}</div>
+                  <div>${m.trick}</div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        ` : "";
+        const exampleHtml = course.example ? `
+          <div class="example-box">
+            <h3>💡 ${course.example.title}</h3>
+            <ol>
+              ${course.example.steps.map(st => `<li>${st}</li>`).join("")}
+            </ol>
+          </div>
+        ` : "";
+        const trapsHtml = course.traps && course.traps.length ? `
+          <div class="traps-box">
+            <h3>⚠️ Pièges classiques à éviter à l'examen ANFR</h3>
+            <ul>
+              ${course.traps.map(tr => `<li>${tr}</li>`).join("")}
+            </ul>
+          </div>
+        ` : "";
+
         return `
           <div class="flex-between mb-16">
             <button class="btn btn-sm" id="course-back">← Retour aux chapitres</button>
@@ -421,9 +451,12 @@
                 ${course.category === "reglementation" ? "Réglementation" : "Technique"}
               </span>
               <span class="badge badge-violet">Chapitre ${course.order} · ${course.duration}</span>
+              ${course.mnemonics ? `<span class="badge badge-tech">🧠 ${course.mnemonics.length} mémos</span>` : ""}
             </div>
             <h1 class="page-title" style="font-size:1.55rem">${course.title}</h1>
             <p class="page-subtitle">${course.summary}</p>
+
+            ${diagramHtml}
 
             <div class="keypoints-box">
               <h3>⭐ L'essentiel à retenir pour l'examen ANFR</h3>
@@ -432,12 +465,15 @@
               </ul>
             </div>
 
-            ${diagramHtml}
+            ${mnemonicsHtml}
 
             ${course.sections.map(sec => `
               <h2>${sec.heading}</h2>
               <div>${sec.body}</div>
             `).join("")}
+
+            ${exampleHtml}
+            ${trapsHtml}
 
             <div class="flex-between mt-20" style="padding-top:16px;border-top:1px solid var(--border)">
               <button class="btn" id="course-back-bottom">← Tous les cours</button>
@@ -449,45 +485,93 @@
     }
 
     const filtered = App.COURSES.filter(c => courseFilter === "all" || c.category === courseFilter);
+    const totalMemos = App.COURSES.reduce((acc, c) => acc + (c.mnemonics ? c.mnemonics.length : 0), 0);
+
     return `
       <div class="page-header">
         <div>
           <h1 class="page-title">Cours structurés HAREC</h1>
-          <p class="page-subtitle">Tout le programme officiel synthétisé avec schémas, formules et points clés ANFR.</p>
+          <p class="page-subtitle">Explications claires, infographies SVG, moyens mnémotechniques, exemples concrets et pièges ANFR.</p>
         </div>
         <div class="badge badge-green">${state.completedCourses.length} / ${App.COURSES.length} chapitres validés</div>
       </div>
 
       <div class="tabs">
         <button class="tab-btn ${courseFilter === "all" ? "active" : ""}" data-cfilter="all">Tous (${App.COURSES.length})</button>
-        <button class="tab-btn ${courseFilter === "reglementation" ? "active" : ""}" data-cfilter="reglementation">Réglementation (4)</button>
-        <button class="tab-btn ${courseFilter === "technique" ? "active" : ""}" data-cfilter="technique">Technique (6)</button>
+        <button class="tab-btn ${courseFilter === "reglementation" ? "active" : ""}" data-cfilter="reglementation">⚖️ Réglementation (4)</button>
+        <button class="tab-btn ${courseFilter === "technique" ? "active" : ""}" data-cfilter="technique">⚡ Technique (6)</button>
+        <button class="tab-btn ${courseFilter === "memos" ? "active" : ""}" data-cfilter="memos">🧠 Mémo Express (${totalMemos} astuces)</button>
       </div>
 
-      <div class="grid-2">
-        ${filtered.map(c => {
-          const done = state.completedCourses.includes(c.id);
-          const qCount = App.QUESTIONS.filter(q => q.courseId === c.id).length;
-          return `
-            <div class="card card-interactive course-card" data-open-course="${c.id}">
-              <div>
-                <div class="flex-between">
-                  <span class="badge ${c.category === "reglementation" ? "badge-reg" : "badge-tech"}">
-                    ${c.category === "reglementation" ? "Réglementation" : "Technique"} · Ch. ${c.order}
-                  </span>
-                  ${done ? `<span class="badge badge-green">✓ Maîtrisé</span>` : `<span style="font-size:0.8rem;color:var(--text-muted)">⏱ ${c.duration}</span>`}
-                </div>
-                <h3>${c.title}</h3>
-                <p>${c.summary}</p>
-              </div>
-              <div class="flex-between" style="font-size:0.82rem;color:var(--text-muted);padding-top:8px;border-top:1px solid var(--border)">
-                <span>${qCount} questions liées</span>
-                <span style="color:var(--cyan);font-weight:700">Lire le cours →</span>
-              </div>
+      ${courseFilter === "memos" ? `
+        <div class="card mb-16">
+          <div class="flex-between mb-12">
+            <div>
+              <h2 style="margin:0;font-size:1.18rem;color:var(--text-strong)">⚖️ Mémos Express — Réglementation ANFR</h2>
+              <p style="margin:4px 0 0;font-size:0.86rem;color:var(--text-muted)">Tous les repères et astuces de mémorisation pour réussir l'épreuve de 15 minutes.</p>
             </div>
-          `;
-        }).join("")}
-      </div>
+            <span class="badge badge-reg">20 Q / 15 min</span>
+          </div>
+          <div class="mnemonic-grid">
+            ${App.COURSES.filter(c => c.category === "reglementation").flatMap(c => (c.mnemonics || []).map(m => `
+              <div class="mnemonic-item" style="border-left-color:var(--amber)">
+                <div class="flex-between">
+                  <div class="mnemonic-label" style="color:var(--amber)">${m.label}</div>
+                  <button class="btn btn-sm" style="padding:2px 8px;font-size:0.74rem" data-open-course="${c.id}">Ch. ${c.order} →</button>
+                </div>
+                <div>${m.trick}</div>
+              </div>
+            `)).join("")}
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="flex-between mb-12">
+            <div>
+              <h2 style="margin:0;font-size:1.18rem;color:var(--text-strong)">⚡ Mémos Express — Technique &amp; Radioélectricité</h2>
+              <p style="margin:4px 0 0;font-size:0.86rem;color:var(--text-muted)">Les formules mentales, astuces de calcul et pièges classiques de l'épreuve de 30 minutes.</p>
+            </div>
+            <span class="badge badge-tech">20 Q / 30 min</span>
+          </div>
+          <div class="mnemonic-grid">
+            ${App.COURSES.filter(c => c.category === "technique").flatMap(c => (c.mnemonics || []).map(m => `
+              <div class="mnemonic-item">
+                <div class="flex-between">
+                  <div class="mnemonic-label">${m.label}</div>
+                  <button class="btn btn-sm" style="padding:2px 8px;font-size:0.74rem" data-open-course="${c.id}">Ch. ${c.order} →</button>
+                </div>
+                <div>${m.trick}</div>
+              </div>
+            `)).join("")}
+          </div>
+        </div>
+      ` : `
+        <div class="grid-2">
+          ${filtered.map(c => {
+            const done = state.completedCourses.includes(c.id);
+            const qCount = App.QUESTIONS.filter(q => q.courseId === c.id).length;
+            const memoCount = c.mnemonics ? c.mnemonics.length : 0;
+            return `
+              <div class="card card-interactive course-card" data-open-course="${c.id}">
+                <div>
+                  <div class="flex-between">
+                    <span class="badge ${c.category === "reglementation" ? "badge-reg" : "badge-tech"}">
+                      ${c.category === "reglementation" ? "Réglementation" : "Technique"} · Ch. ${c.order}
+                    </span>
+                    ${done ? `<span class="badge badge-green">✓ Maîtrisé</span>` : `<span style="font-size:0.8rem;color:var(--text-muted)">⏱ ${c.duration}</span>`}
+                  </div>
+                  <h3>${c.title}</h3>
+                  <p>${c.summary}</p>
+                </div>
+                <div class="flex-between" style="font-size:0.82rem;color:var(--text-muted);padding-top:8px;border-top:1px solid var(--border)">
+                  <span>🧠 ${memoCount} mémos · ${qCount} QCM</span>
+                  <span style="color:var(--cyan);font-weight:700">Lire le cours →</span>
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `}
     `;
   }
 
