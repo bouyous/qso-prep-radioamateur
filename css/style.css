@@ -122,6 +122,116 @@ code {
   font-family: var(--font-mono);
 }
 
+/* Profile Pill in Sidebar */
+.profile-pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 10px;
+  margin-bottom: 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.16s ease;
+}
+
+.profile-pill:hover {
+  border-color: var(--cyan);
+  background: var(--bg-card-hover);
+}
+
+.profile-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-weight: 800;
+  font-size: 0.85rem;
+  background: linear-gradient(135deg, var(--cyan), var(--amber));
+  color: #0b111b;
+}
+
+.profile-pill-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.profile-pill-name {
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--text-strong);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.profile-pill-sub {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.profile-pill-arrow {
+  color: var(--cyan);
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+/* Sync Code Box & Incoming Banner */
+.sync-code-box {
+  width: 100%;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  padding: 11px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-input);
+  color: var(--cyan);
+  resize: vertical;
+  word-break: break-all;
+}
+
+.sync-banner {
+  background: linear-gradient(135deg, rgba(6, 182, 212, 0.18), rgba(16, 185, 129, 0.14));
+  border: 1px solid var(--cyan);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow);
+}
+
+.pseudo-onboard {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(6, 182, 212, 0.1));
+  border: 1px solid rgba(245, 158, 11, 0.38);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  margin-bottom: 18px;
+}
+
+.profile-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+}
+
+.profile-row.active-profile {
+  border-color: var(--cyan);
+  background: var(--cyan-soft);
+}
+
 .nav-list {
   display: flex;
   flex-direction: column;
