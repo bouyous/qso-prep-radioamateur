@@ -1,46 +1,135 @@
 (function () {
   "use strict";
 
-  const STORAGE_KEY = "qso_prep_harec_v1";
   const App = window.RadioApp;
 
   // ============================================================
-  // ÉTAT PERSISTANT (localStorage)
+  // ÉTAT PERSISTANT MULTI-PSEUDOS (localStorage via App.Sync)
   // ============================================================
-  const defaultState = {
-    theme: "dark",
-    completedCourses: [],
-    answeredQuestions: {}, // { qId: { correct: bool, attempts: n, wrongCount: n } }
-    bookmarks: [],
-    flashcardStatus: {}, // { fcId: 'again' | 'good' | 'mastered' }
-    examHistory: [], // [{ date, type, scoreReg, scoreTech, passed, total, score }]
-    streakDays: 1,
-    lastStudyDate: new Date().toISOString().slice(0, 10)
-  };
+  let store = App.Sync.loadStore();
+  let state = store.profiles[store.activeKey].data;
+  let pendingUrlSync = null;
 
-  function loadState() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return structuredClone ? structuredClone(defaultState) : JSON.parse(JSON.stringify(defaultState));
-      const parsed = JSON.parse(raw);
-      const merged = Object.assign(JSON.parse(JSON.stringify(defaultState)), parsed);
-      // Update daily streak
-      const today = new Date().toISOString().slice(0, 10);
-      if (merged.lastStudyDate !== today) {
-        const diff = (new Date(today) - new Date(merged.lastStudyDate)) / 86400000;
-        merged.streakDays = diff === 1 ? (merged.streakDays || 1) + 1 : 1;
-        merged.lastStudyDate = today;
-      }
-      return merged;
-    } catch {
-      return JSON.parse(JSON.stringify(defaultState));
-    }
+  function activeProfile() {
+    return store.profiles[store.activeKey];
   }
 
-  let state = loadState();
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function initialsOf(pseudo) {
+    const clean = String(pseudo || "OP").trim();
+    const parts = clean.split(/\s+/);
+    if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+    return clean.slice(0, 2).toUpperCase();
+  }
+
   function saveState() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    const prof = activeProfile();
+    if (prof) {
+      prof.data = state;
+      prof.updatedAt = Date.now();
+    }
+    App.Sync.saveStore(store);
     updateSidebarProgress();
+  }
+
+  function switchProfileByKey(key) {
+    if (!store.profiles[key]) return;
+    store.activeKey = key;
+    state = store.profiles[key].data;
+    practiceSession = null;
+    if (examSession && !examSession.finished) { stopExamTimer(); examSession = null; }
+    flashcardList = [];
+    applyTheme();
+    saveState();
+    render();
+  }
+
+  function createOrSwitchPseudo(rawPseudo, renameCurrentIfGuest = false) {
+    const pseudo = App.Sync.sanitizePseudo(rawPseudo);
+    if (!pseudo || pseudo.length < 2) {
+      toast("Choisis un pseudo d'au moins 2 caractères.");
+      return false;
+    }
+    const key = App.Sync.pseudoKey(pseudo);
+    if (store.profiles[key]) {
+      switchProfileByKey(key);
+      toast(`Profil « ${store.profiles[key].pseudo} » activé.`);
+      return true;
+    }
+    const cur = activeProfile();
+    if (renameCurrentIfGuest && cur && cur.isGuest) {
+      const oldKey = store.activeKey;
+      const movedData = cur.data;
+      delete store.profiles[oldKey];
+      store.profiles[key] = {
+        pseudo,
+        isGuest: false,
+        updatedAt: Date.now(),
+        data: movedData
+      };
+      store.activeKey = key;
+      state = movedData;
+      saveState();
+      toast(`Pseudo « ${pseudo} » enregistré ! Tes stats y sont associées.`);
+      render();
+      return true;
+    }
+    store.profiles[key] = {
+      pseudo,
+      isGuest: false,
+      updatedAt: Date.now(),
+      data: App.Sync.createEmptyProgress(state.theme)
+    };
+    switchProfileByKey(key);
+    toast(`Nouveau profil « ${pseudo} » créé !`);
+    return true;
+  }
+
+  function applyImportedProfile(decoded, mode = "merge") {
+    const pseudo = App.Sync.sanitizePseudo(decoded.pseudo) || "Opérateur";
+    const key = App.Sync.pseudoKey(pseudo);
+    const existing = store.profiles[key];
+    const cur = activeProfile();
+
+    if (existing) {
+      existing.data = mode === "merge"
+        ? App.Sync.mergeProgress(existing.data, decoded.data)
+        : App.Sync.normalizeProgress(decoded.data);
+      existing.pseudo = pseudo;
+      existing.isGuest = false;
+      existing.updatedAt = Date.now();
+    } else if (cur && cur.isGuest && mode === "merge") {
+      // Upgrade guest seamlessly into the imported pseudo
+      const oldKey = store.activeKey;
+      const merged = App.Sync.mergeProgress(cur.data, decoded.data);
+      delete store.profiles[oldKey];
+      store.profiles[key] = {
+        pseudo,
+        isGuest: false,
+        updatedAt: Date.now(),
+        data: merged
+      };
+    } else {
+      store.profiles[key] = {
+        pseudo,
+        isGuest: false,
+        updatedAt: Date.now(),
+        data: App.Sync.normalizeProgress(decoded.data)
+      };
+    }
+
+    switchProfileByKey(key);
+    toast(mode === "merge"
+      ? `✅ Progression de « ${pseudo} » importée et fusionnée !`
+      : `✅ Profil « ${pseudo} » restauré sur cette machine !`
+    );
   }
 
   // Runtime session states
@@ -99,15 +188,15 @@
     return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
   }
 
-  function computeStats() {
+  function computeStatsFor(dataObj) {
     const regQs = App.QUESTIONS.filter(q => q.category === "reglementation");
     const techQs = App.QUESTIONS.filter(q => q.category === "technique");
-    const countMastered = (qs) => qs.filter(q => state.answeredQuestions[q.id]?.correct).length;
+    const countMastered = (qs) => qs.filter(q => dataObj.answeredQuestions[q.id]?.correct).length;
     const regMastered = countMastered(regQs);
     const techMastered = countMastered(techQs);
-    const wrongIds = Object.keys(state.answeredQuestions).filter(id => !state.answeredQuestions[id].correct);
+    const wrongIds = Object.keys(dataObj.answeredQuestions).filter(id => !dataObj.answeredQuestions[id].correct);
 
-    const coursePct = Math.round((state.completedCourses.length / App.COURSES.length) * 100);
+    const coursePct = Math.round((dataObj.completedCourses.length / App.COURSES.length) * 100);
     const qcmPct = Math.round(((regMastered + techMastered) / App.QUESTIONS.length) * 100);
     const overallPct = Math.round(coursePct * 0.35 + qcmPct * 0.65);
 
@@ -125,12 +214,21 @@
     };
   }
 
+  function computeStats() {
+    return computeStatsFor(state);
+  }
+
   function updateSidebarProgress() {
     const st = computeStats();
+    const prof = activeProfile();
     const pctEl = $("#sidebar-pct");
     const barEl = $("#sidebar-bar");
+    const pseudoEl = $("#sidebar-pseudo");
+    const avatarEl = $("#sidebar-avatar");
     if (pctEl) pctEl.textContent = `${st.overallPct} %`;
     if (barEl) barEl.style.width = `${st.overallPct}%`;
+    if (pseudoEl && prof) pseudoEl.textContent = prof.pseudo;
+    if (avatarEl && prof) avatarEl.textContent = initialsOf(prof.pseudo);
   }
 
   function applyTheme() {
@@ -161,21 +259,38 @@
   // ============================================================
   function renderDashboard() {
     const st = computeStats();
+    const prof = activeProfile();
     const lastExams = state.examHistory.slice(-4).reverse();
 
     return `
+      ${prof.isGuest ? `
+        <div class="pseudo-onboard">
+          <div class="flex-between" style="gap:14px">
+            <div>
+              <strong style="color:var(--text-strong);display:block">👤 Choisis ton pseudo pour suivre ta formation sur plusieurs machines</strong>
+              <span style="font-size:0.86rem;color:var(--text-muted)">Ex. ton prénom ou futur indicatif (F4NEO, Choupi…). Tes stats actuelles seront automatiquement rattachées à ce pseudo.</span>
+            </div>
+            <div class="flex-row" style="min-width:290px;flex:0 1 360px">
+              <input class="input" id="dash-pseudo-input" placeholder="Ton pseudo (ex: F4NEO)" maxlength="24" style="flex:1" />
+              <button class="btn btn-amber" id="dash-pseudo-save">Valider</button>
+            </div>
+          </div>
+        </div>
+      ` : ""}
+
       <div class="hero-banner">
         <div>
           <div class="hero-badge">🇫🇷 EXAMEN ANFR · HAREC (CLASSE UNIQUE) · BARÈME +1 / 0</div>
-          <h1 class="hero-title">Prêt à décrocher votre indicatif F4 ?</h1>
+          <h1 class="hero-title">${prof.isGuest ? "Prêt à décrocher votre indicatif F4 ?" : `Bon retour ${escapeHtml(prof.pseudo)}, prêt pour l'examen F4 ?`}</h1>
           <p class="hero-text">
             Révisez les deux épreuves officielles (Réglementation 20 Q / 15 min &amp; Technique 20 Q / 30 min),
-            entraînez-vous aux calculs radio et passez des examens blancs chronométrés sans points négatifs.
+            entraînez-vous aux calculs radio et transférez vos stats en un clic entre PC et mobile.
           </p>
         </div>
         <div class="hero-actions">
           <button class="btn btn-primary" data-go="exam">⏱️ Lancer un examen blanc</button>
           <button class="btn btn-amber" data-go="practice">🎯 QCM rapide</button>
+          <button class="btn" data-go="profile">🔄 Sync multi-PC</button>
         </div>
       </div>
 
@@ -1541,6 +1656,313 @@
         if (newEl) { newEl.focus(); newEl.setSelectionRange(pos, pos); }
       });
     }
+
+    // Dashboard quick pseudo onboarding
+    const saveDashPseudo = () => {
+      const val = $("#dash-pseudo-input")?.value;
+      createOrSwitchPseudo(val, true);
+    };
+    $("#dash-pseudo-save")?.addEventListener("click", saveDashPseudo);
+    $("#dash-pseudo-input")?.addEventListener("keydown", (e) => { if (e.key === "Enter") saveDashPseudo(); });
+
+    // Incoming URL magic link banner actions
+    $("#url-sync-merge")?.addEventListener("click", () => {
+      if (!pendingUrlSync || pendingUrlSync.error) return;
+      applyImportedProfile(pendingUrlSync, "merge");
+      pendingUrlSync = null;
+      App.Sync.clearSyncFromUrl();
+      render();
+    });
+    $("#url-sync-replace")?.addEventListener("click", () => {
+      if (!pendingUrlSync || pendingUrlSync.error) return;
+      applyImportedProfile(pendingUrlSync, "replace");
+      pendingUrlSync = null;
+      App.Sync.clearSyncFromUrl();
+      render();
+    });
+    $("#url-sync-dismiss")?.addEventListener("click", () => {
+      pendingUrlSync = null;
+      App.Sync.clearSyncFromUrl();
+      render();
+    });
+
+    // Profile & Multi-machine Sync view events
+    const doCreatePseudo = () => {
+      const input = $("#new-pseudo-input");
+      if (!input) return;
+      if (createOrSwitchPseudo(input.value, false)) input.value = "";
+    };
+    $("#create-pseudo-btn")?.addEventListener("click", doCreatePseudo);
+    $("#new-pseudo-input")?.addEventListener("keydown", (e) => { if (e.key === "Enter") doCreatePseudo(); });
+
+    $("#rename-pseudo-btn")?.addEventListener("click", () => {
+      const cur = activeProfile();
+      const next = prompt("Nouveau pseudo pour ce profil :", cur.pseudo);
+      if (!next) return;
+      const clean = App.Sync.sanitizePseudo(next);
+      if (clean.length < 2) { toast("Pseudo trop court (2 caractères min)."); return; }
+      const newKey = App.Sync.pseudoKey(clean);
+      if (newKey !== store.activeKey && store.profiles[newKey]) {
+        toast("Ce pseudo existe déjà sur cette machine.");
+        return;
+      }
+      const oldKey = store.activeKey;
+      const data = cur.data;
+      delete store.profiles[oldKey];
+      store.profiles[newKey] = { pseudo: clean, isGuest: false, updatedAt: Date.now(), data };
+      store.activeKey = newKey;
+      state = data;
+      saveState();
+      toast(`Profil renommé en « ${clean} ».`);
+      render();
+    });
+
+    $$("[data-switch-profile]").forEach(btn => btn.addEventListener("click", () => {
+      switchProfileByKey(btn.dataset.switchProfile);
+      toast(`Profil « ${activeProfile().pseudo} » activé.`);
+    }));
+
+    $$("[data-delete-profile]").forEach(btn => btn.addEventListener("click", () => {
+      const key = btn.dataset.deleteProfile;
+      const keys = Object.keys(store.profiles);
+      if (keys.length <= 1) { toast("Impossible de supprimer le dernier profil."); return; }
+      const target = store.profiles[key];
+      if (!target || !confirm(`Supprimer définitivement le profil « ${target.pseudo} » de cette machine ?`)) return;
+      delete store.profiles[key];
+      if (store.activeKey === key) {
+        const nextKey = Object.keys(store.profiles)[0];
+        switchProfileByKey(nextKey);
+      } else {
+        saveState();
+        render();
+      }
+      toast(`Profil « ${target.pseudo} » supprimé.`);
+    }));
+
+    const copyText = async (txt, okMsg) => {
+      try {
+        await navigator.clipboard.writeText(txt);
+        toast(okMsg);
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = txt;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+        toast(okMsg);
+      }
+    };
+
+    $("#copy-magic-link")?.addEventListener("click", () => {
+      const url = App.Sync.buildMagicUrl(activeProfile().pseudo, state);
+      copyText(url, "🔗 Lien magique copié ! Ouvre-le sur ton autre appareil.");
+    });
+
+    $("#share-magic-link")?.addEventListener("click", async () => {
+      const url = App.Sync.buildMagicUrl(activeProfile().pseudo, state);
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: `QSO Prep — Progression de ${activeProfile().pseudo}`,
+            text: `Reprends ma révision radioamateur HAREC (${activeProfile().pseudo}) :`,
+            url
+          });
+        } catch {}
+      } else {
+        copyText(url, "🔗 Lien magique copié !");
+      }
+    });
+
+    $("#copy-sync-code")?.addEventListener("click", () => {
+      const code = App.Sync.encodeProfile(activeProfile().pseudo, state);
+      copyText(code, "📋 Code de transfert QSO1 copié !");
+    });
+
+    $("#download-json-backup")?.addEventListener("click", () => {
+      const prof = activeProfile();
+      const json = App.Sync.exportJsonBundle(prof.pseudo, state);
+      const blob = new Blob([json], { type: "application/json" });
+      const a = document.createElement("a");
+      const slug = prof.pseudo.toLowerCase().replace(/[^a-z0-9_-]+/g, "-") || "profil";
+      a.href = URL.createObjectURL(blob);
+      a.download = `qso-prep-${slug}-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      toast("💾 Fichier de sauvegarde téléchargé.");
+    });
+
+    const handleCodeImport = (mode) => {
+      const raw = $("#import-sync-input")?.value || "";
+      try {
+        const decoded = App.Sync.decodeProfile(raw);
+        applyImportedProfile(decoded, mode);
+      } catch (e) {
+        toast("❌ " + (e.message || "Code invalide."));
+      }
+    };
+    $("#import-code-merge")?.addEventListener("click", () => handleCodeImport("merge"));
+    $("#import-code-replace")?.addEventListener("click", () => handleCodeImport("replace"));
+
+    $("#import-json-file")?.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const decoded = App.Sync.parseJsonBundle(String(reader.result || ""));
+          applyImportedProfile(decoded, "merge");
+        } catch (err) {
+          toast("❌ " + (err.message || "Fichier JSON invalide."));
+        }
+      };
+      reader.readAsText(file);
+    });
+  }
+
+  // ============================================================
+  // 8. VUE PROFIL PAR PSEUDO & SYNCHRONISATION MULTI-MACHINES
+  // ============================================================
+  function renderProfile() {
+    const prof = activeProfile();
+    const syncCode = App.Sync.encodeProfile(prof.pseudo, state);
+    const magicUrl = App.Sync.buildMagicUrl(prof.pseudo, state);
+    const allKeys = Object.keys(store.profiles);
+
+    return `
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Profil par pseudo &amp; Sync multi-machines</h1>
+          <p class="page-subtitle">Gère plusieurs pseudos sur cet appareil et transfère ta progression vers un autre PC, tablette ou smartphone en 1 clic.</p>
+        </div>
+        <span class="badge badge-tech">100 % autonome · Sans serveur</span>
+      </div>
+
+      <div class="grid-2 mb-16">
+        <!-- Profil actif & liste des pseudos -->
+        <div class="card">
+          <div class="flex-between mb-12">
+            <h2 style="margin:0;font-size:1.12rem;color:var(--text-strong)">👤 Pseudos sur cette machine</h2>
+            <button class="btn btn-sm" id="rename-pseudo-btn">✏️ Renommer « ${escapeHtml(prof.pseudo)} »</button>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px">
+            ${allKeys.map(k => {
+              const p = store.profiles[k];
+              const pst = computeStatsFor(p.data);
+              const isAct = k === store.activeKey;
+              return `
+                <div class="profile-row ${isAct ? "active-profile" : ""}">
+                  <div class="flex-row">
+                    <div class="profile-avatar" style="width:30px;height:30px;font-size:0.78rem">${escapeHtml(initialsOf(p.pseudo))}</div>
+                    <div>
+                      <strong style="color:var(--text-strong)">${escapeHtml(p.pseudo)}</strong>
+                      ${isAct ? `<span class="badge badge-green" style="margin-left:6px">Actif</span>` : ""}
+                      <div style="font-size:0.78rem;color:var(--text-muted)">
+                        ${pst.overallPct} % prêt · ${p.data.completedCourses.length}/${App.COURSES.length} cours · ${pst.regMastered + pst.techMastered}/${App.QUESTIONS.length} QCM · ${p.data.examHistory.length} exam(s)
+                      </div>
+                    </div>
+                  </div>
+                  <div class="flex-row">
+                    ${!isAct ? `<button class="btn btn-primary btn-sm" data-switch-profile="${escapeHtml(k)}">Utiliser</button>` : ""}
+                    ${allKeys.length > 1 ? `<button class="btn btn-red btn-sm" data-delete-profile="${escapeHtml(k)}" title="Supprimer">✕</button>` : ""}
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+
+          <label class="field-label" for="new-pseudo-input">Ajouter un autre pseudo (ex. radio-club, famille)</label>
+          <div class="flex-row">
+            <input class="input" id="new-pseudo-input" placeholder="Pseudo (ex: F4ABC)" maxlength="24" style="flex:1" />
+            <button class="btn btn-amber" id="create-pseudo-btn">+ Créer</button>
+          </div>
+        </div>
+
+        <!-- Envoyer vers une autre machine -->
+        <div class="card">
+          <h2 style="margin:0 0 8px;font-size:1.12rem;color:var(--text-strong)">📤 Continuer sur une autre machine</h2>
+          <p style="margin:0 0 14px;font-size:0.88rem;color:var(--text-muted)">
+            Copie ton <strong>lien magique</strong> (envoie-le par mail, SMS ou WhatsApp) et ouvre-le sur ton autre appareil pour reprendre instantanément le profil <strong>${escapeHtml(prof.pseudo)}</strong>.
+          </p>
+
+          <div class="flex-row mb-16">
+            <button class="btn btn-primary" id="copy-magic-link">🔗 Copier le lien magique</button>
+            ${navigator.share ? `<button class="btn btn-amber" id="share-magic-link">📲 Partager</button>` : ""}
+            <button class="btn" id="download-json-backup">💾 Fichier .json</button>
+          </div>
+
+          <label class="field-label" for="export-sync-code">Ou copie ton code de transfert compact (inclut une vérification anti-erreur)</label>
+          <textarea class="sync-code-box" id="export-sync-code" rows="3" readonly>${escapeHtml(syncCode)}</textarea>
+          <div class="flex-between mt-12">
+            <span style="font-size:0.78rem;color:var(--text-muted)">Taille : ${syncCode.length} caractères · URL : ${magicUrl.length} car.</span>
+            <button class="btn btn-sm" id="copy-sync-code">📋 Copier le code</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Importer depuis une autre machine -->
+      <div class="card">
+        <h2 style="margin:0 0 8px;font-size:1.12rem;color:var(--text-strong)">📥 Reprendre une progression depuis une autre machine</h2>
+        <p style="margin:0 0 12px;font-size:0.88rem;color:var(--text-muted)">
+          Colle ci-dessous un <strong>code QSO1…</strong> ou un <strong>lien magique complet</strong>, ou charge un fichier <code>.json</code>.
+          Le mode <strong>Fusionner</strong> conserve tes réussites des deux appareils sans rien écraser !
+        </p>
+
+        <textarea class="sync-code-box" id="import-sync-input" rows="3" placeholder="Colle ici ton code QSO1.... ou ton lien magique https://...#sync=QSO1..."></textarea>
+
+        <div class="flex-between mt-16">
+          <div class="flex-row">
+            <button class="btn btn-primary" id="import-code-merge">🔀 Importer &amp; Fusionner (recommandé)</button>
+            <button class="btn" id="import-code-replace">📥 Importer en remplaçant</button>
+          </div>
+          <label class="btn btn-sm" style="cursor:pointer">
+            📂 Charger un fichier .json
+            <input type="file" id="import-json-file" accept=".json,application/json" style="display:none" />
+          </label>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderIncomingSyncBanner() {
+    if (!pendingUrlSync) return "";
+    if (pendingUrlSync.error) {
+      return `
+        <div class="sync-banner" style="border-color:var(--red)">
+          <div class="flex-between">
+            <div>
+              <strong style="color:var(--red)">❌ Lien de synchronisation invalide</strong>
+              <div style="font-size:0.88rem;color:var(--text-muted)">${escapeHtml(pendingUrlSync.error)}</div>
+            </div>
+            <button class="btn btn-sm" id="url-sync-dismiss">Fermer</button>
+          </div>
+        </div>
+      `;
+    }
+    const pst = computeStatsFor(pendingUrlSync.data);
+    return `
+      <div class="sync-banner">
+        <div class="flex-between" style="gap:14px">
+          <div>
+            <span class="badge badge-green mb-12">🔄 Progression détectée dans le lien</span>
+            <div style="font-size:1.05rem;font-weight:800;color:var(--text-strong)">
+              Reprendre le profil « ${escapeHtml(pendingUrlSync.pseudo)} » sur cette machine ?
+            </div>
+            <div style="font-size:0.86rem;color:var(--text-muted);margin-top:4px">
+              ${pst.overallPct} % prêt · ${pendingUrlSync.data.completedCourses.length}/${App.COURSES.length} cours ·
+              ${pst.regMastered + pst.techMastered}/${App.QUESTIONS.length} QCM maîtrisés ·
+              ${pendingUrlSync.data.examHistory.length} examen(s) blanc(s)
+            </div>
+          </div>
+          <div class="flex-row">
+            <button class="btn btn-primary" id="url-sync-merge">✓ Importer &amp; Fusionner</button>
+            <button class="btn btn-sm" id="url-sync-replace">Remplacer</button>
+            <button class="btn btn-sm" id="url-sync-dismiss">Ignorer</button>
+          </div>
+        </div>
+      </div>
+    `;
   }
 
   function render() {
@@ -1554,9 +1976,10 @@
       case "flashcards": html = renderFlashcards(); break;
       case "tools": html = renderTools(); break;
       case "reference": html = renderReference(); break;
+      case "profile": html = renderProfile(); break;
       default: html = renderDashboard();
     }
-    root.innerHTML = html;
+    root.innerHTML = renderIncomingSyncBanner() + html;
     bindViewEvents();
   }
 
@@ -1566,6 +1989,18 @@
   document.addEventListener("DOMContentLoaded", () => {
     applyTheme();
     updateSidebarProgress();
+
+    // Detect incoming #sync=QSO1... link
+    pendingUrlSync = App.Sync.extractSyncFromUrl();
+    window.addEventListener("hashchange", () => {
+      const detected = App.Sync.extractSyncFromUrl();
+      if (detected) {
+        pendingUrlSync = detected;
+        render();
+      }
+    });
+
+    $("#sidebar-profile-pill")?.addEventListener("click", () => navigate("profile"));
 
     $$(".nav-item").forEach(btn => {
       btn.addEventListener("click", () => navigate(btn.dataset.view));
@@ -1580,14 +2015,15 @@
     $("#theme-toggle-mobile").addEventListener("click", toggleTheme);
 
     $("#reset-progress-btn").addEventListener("click", () => {
-      if (!confirm("Effacer toute votre progression, vos favoris et l'historique des examens blancs ?")) return;
-      localStorage.removeItem(STORAGE_KEY);
-      state = loadState();
+      const prof = activeProfile();
+      if (!confirm(`Effacer la progression du profil « ${prof.pseudo} » (cours, QCM, favoris, examens) ?`)) return;
+      state = App.Sync.createEmptyProgress(state.theme);
+      prof.data = state;
       practiceSession = null;
       examSession = null;
       stopExamTimer();
       saveState();
-      toast("Progression réinitialisée.");
+      toast(`Progression de « ${prof.pseudo} » réinitialisée.`);
       render();
     });
 
@@ -1599,7 +2035,7 @@
 
     // Keyboard shortcut: Space flips flashcard
     document.addEventListener("keydown", (e) => {
-      if (currentView === "flashcards" && e.code === "Space" && document.activeElement.tagName !== "INPUT") {
+      if (currentView === "flashcards" && e.code === "Space" && document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "TEXTAREA") {
         e.preventDefault();
         const el = $("#flashcard-el");
         if (el) { flashcardFlipped = !flashcardFlipped; el.classList.toggle("flipped", flashcardFlipped); }
