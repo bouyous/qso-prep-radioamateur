@@ -4,6 +4,202 @@ window.RadioApp = window.RadioApp || {};
 // 1. SCHÉMAS SVG PÉDAGOGIQUES POUR LES COURS
 // ============================================================
 window.RadioApp.DIAGRAMS = {
+  regExam: () => `
+    <div class="diagram-box">
+      <svg viewBox="0 0 660 205" width="100%" style="max-width:660px" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Ligne 1 : Qui fait quoi ? -->
+        <text x="330" y="18" fill="#f59e0b" font-size="13" font-weight="800" text-anchor="middle">QUI FAIT QUOI ? (Du niveau mondial à la France)</text>
+
+        <rect x="16" y="30" width="142" height="58" rx="8" stroke="#8b5cf6" stroke-width="1.8" fill="rgba(139,92,246,0.1)"/>
+        <text x="87" y="51" fill="#c4b5fd" font-size="13" font-weight="800" text-anchor="middle">UIT (Mondial)</text>
+        <text x="87" y="68" fill="#cbd5e1" font-size="10" text-anchor="middle">3 Régions · RR · Classes</text>
+        <text x="87" y="81" fill="#94a3b8" font-size="9.5" text-anchor="middle">France métro = Région 1</text>
+
+        <path d="M158 59 L178 59" stroke="#94a3b8" stroke-width="2"/>
+        <polygon points="178,55 186,59 178,63" fill="#94a3b8"/>
+
+        <rect x="186" y="30" width="142" height="58" rx="8" stroke="#06b6d4" stroke-width="1.8" fill="rgba(6,182,212,0.1)"/>
+        <text x="257" y="51" fill="#67e8f9" font-size="13" font-weight="800" text-anchor="middle">CEPT (Europe)</text>
+        <text x="257" y="68" fill="#cbd5e1" font-size="10" text-anchor="middle">T/R 61-02 : HAREC</text>
+        <text x="257" y="81" fill="#94a3b8" font-size="9.5" text-anchor="middle">T/R 61-01 : Voyage ≤ 3 mois</text>
+
+        <path d="M328 59 L348 59" stroke="#94a3b8" stroke-width="2"/>
+        <polygon points="348,55 356,59 348,63" fill="#94a3b8"/>
+
+        <rect x="356" y="30" width="136" height="58" rx="8" stroke="#f59e0b" stroke-width="1.8" fill="rgba(245,158,11,0.1)"/>
+        <text x="424" y="51" fill="#fcd34d" font-size="13" font-weight="800" text-anchor="middle">ARCEP (Règles)</text>
+        <text x="424" y="68" fill="#cbd5e1" font-size="10" text-anchor="middle">Décision 2012-1241</text>
+        <text x="424" y="81" fill="#94a3b8" font-size="9.5" text-anchor="middle">Bandes, puissances, log</text>
+
+        <path d="M492 59 L510 59" stroke="#94a3b8" stroke-width="2"/>
+        <polygon points="510,55 518,59 510,63" fill="#94a3b8"/>
+
+        <rect x="518" y="30" width="126" height="58" rx="8" stroke="#10b981" stroke-width="1.8" fill="rgba(16,185,129,0.1)"/>
+        <text x="581" y="51" fill="#6ee7b7" font-size="13" font-weight="800" text-anchor="middle">ANFR (Terrain)</text>
+        <text x="581" y="68" fill="#cbd5e1" font-size="10" text-anchor="middle">Examen &amp; Indicatifs</text>
+        <text x="581" y="81" fill="#94a3b8" font-size="9.5" text-anchor="middle">Contrôle &amp; TNRBF</text>
+
+        <!-- Ligne 2 : Décodeur Classe d'émission -->
+        <text x="330" y="116" fill="#06b6d4" font-size="12.5" font-weight="800" text-anchor="middle">DÉCODER UNE CLASSE D'ÉMISSION UIT (Ex : J 3 E = BLU Phonie)</text>
+
+        <rect x="40" y="128" width="180" height="64" rx="8" stroke="#f59e0b" stroke-width="1.8" fill="rgba(245,158,11,0.08)"/>
+        <text x="130" y="148" fill="#f59e0b" font-size="15" font-weight="800" text-anchor="middle" font-family="monospace">1er : J (Modulation)</text>
+        <text x="130" y="165" fill="#e2e8f0" font-size="10" text-anchor="middle">A=AM · J=BLU · F=FM · G=PM</text>
+        <text x="130" y="180" fill="#94a3b8" font-size="9.5" text-anchor="middle">C=TV résiduelle · R=BLU réd.</text>
+
+        <rect x="240" y="128" width="180" height="64" rx="8" stroke="#06b6d4" stroke-width="1.8" fill="rgba(6,182,212,0.08)"/>
+        <text x="330" y="148" fill="#06b6d4" font-size="15" font-weight="800" text-anchor="middle" font-family="monospace">2e : 3 (Signal)</text>
+        <text x="330" y="165" fill="#e2e8f0" font-size="10" text-anchor="middle">1 = Num. sans sous-porteuse</text>
+        <text x="330" y="180" fill="#94a3b8" font-size="9.5" text-anchor="middle">2 = Num. + SP · 3 = Analogique</text>
+
+        <rect x="440" y="128" width="180" height="64" rx="8" stroke="#10b981" stroke-width="1.8" fill="rgba(16,185,129,0.08)"/>
+        <text x="530" y="148" fill="#10b981" font-size="15" font-weight="800" text-anchor="middle" font-family="monospace">3e : E (Information)</text>
+        <text x="530" y="165" fill="#e2e8f0" font-size="10" text-anchor="middle">A=CW oreille · B=Auto (RTTY)</text>
+        <text x="530" y="180" fill="#94a3b8" font-size="9.5" text-anchor="middle">E = Voix (Écoute) · F = TV</text>
+      </svg>
+      <div class="diagram-caption">Architecture réglementaire (UIT → CEPT → ARCEP / ANFR) et lecture en 3 blocs des classes d'émission</div>
+    </div>`,
+
+  regCallsign: () => `
+    <div class="diagram-box">
+      <svg viewBox="0 0 650 185" width="100%" style="max-width:650px" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <text x="325" y="20" fill="#f59e0b" font-size="13" font-weight="800" text-anchor="middle">ANATOMIE D'UN INDICATIF EN VOYAGE CEPT (Exemple en Allemagne portable)</text>
+
+        <!-- DL / -->
+        <rect x="45" y="38" width="110" height="46" rx="8" stroke="#8b5cf6" stroke-width="2" fill="rgba(139,92,246,0.14)"/>
+        <text x="100" y="68" fill="#c4b5fd" font-size="22" font-weight="800" text-anchor="middle" font-family="monospace">DL /</text>
+        <text x="100" y="102" fill="#c4b5fd" font-size="10.5" font-weight="700" text-anchor="middle">Pays visité DEVANT</text>
+        <text x="100" y="116" fill="#94a3b8" font-size="9.5" text-anchor="middle">(CEPT T/R 61-01)</text>
+
+        <!-- F -->
+        <rect x="172" y="38" width="76" height="46" rx="8" stroke="#06b6d4" stroke-width="2" fill="rgba(6,182,212,0.14)"/>
+        <text x="210" y="68" fill="#67e8f9" font-size="22" font-weight="800" text-anchor="middle" font-family="monospace">F</text>
+        <text x="210" y="102" fill="#67e8f9" font-size="10.5" font-weight="700" text-anchor="middle">Préfixe pays</text>
+        <text x="210" y="116" fill="#94a3b8" font-size="9.5" text-anchor="middle">F, TK, FG, FM…</text>
+
+        <!-- 4 -->
+        <rect x="262" y="38" width="76" height="46" rx="8" stroke="#f59e0b" stroke-width="2" fill="rgba(245,158,11,0.14)"/>
+        <text x="300" y="68" fill="#fcd34d" font-size="22" font-weight="800" text-anchor="middle" font-family="monospace">4</text>
+        <text x="300" y="102" fill="#fcd34d" font-size="10.5" font-weight="700" text-anchor="middle">Chiffre série</text>
+        <text x="300" y="116" fill="#94a3b8" font-size="9.5" text-anchor="middle">F4 = HAREC</text>
+
+        <!-- XYZ -->
+        <rect x="352" y="38" width="124" height="46" rx="8" stroke="#10b981" stroke-width="2" fill="rgba(16,185,129,0.14)"/>
+        <text x="414" y="68" fill="#6ee7b7" font-size="22" font-weight="800" text-anchor="middle" font-family="monospace">XYZ</text>
+        <text x="414" y="102" fill="#6ee7b7" font-size="10.5" font-weight="700" text-anchor="middle">Suffixe perso</text>
+        <text x="414" y="116" fill="#94a3b8" font-size="9.5" text-anchor="middle">2 ou 3 lettres (K = club)</text>
+
+        <!-- / P -->
+        <rect x="492" y="38" width="112" height="46" rx="8" stroke="#ef4444" stroke-width="2" fill="rgba(239,68,68,0.12)"/>
+        <text x="548" y="68" fill="#fca5a5" font-size="22" font-weight="800" text-anchor="middle" font-family="monospace">/ P</text>
+        <text x="548" y="102" fill="#fca5a5" font-size="10.5" font-weight="700" text-anchor="middle">Statut exploitation</text>
+        <text x="548" y="116" fill="#94a3b8" font-size="9.5" text-anchor="middle">/P · /M · /MM · /AM</text>
+
+        <!-- Bandeau piège QRM/QRN/QSB -->
+        <rect x="28" y="136" width="190" height="36" rx="7" fill="rgba(239,68,68,0.1)" stroke="rgba(239,68,68,0.4)"/>
+        <text x="123" y="159" fill="#fca5a5" font-size="11.5" font-weight="700" text-anchor="middle" font-family="monospace">QRM = Man-made (Brouillage)</text>
+
+        <rect x="230" y="136" width="190" height="36" rx="7" fill="rgba(245,158,11,0.1)" stroke="rgba(245,158,11,0.4)"/>
+        <text x="325" y="159" fill="#fcd34d" font-size="11.5" font-weight="700" text-anchor="middle" font-family="monospace">QRN = Nature (Parasites)</text>
+
+        <rect x="432" y="136" width="190" height="36" rx="7" fill="rgba(6,182,212,0.1)" stroke="rgba(6,182,212,0.4)"/>
+        <text x="527" y="159" fill="#67e8f9" font-size="11.5" font-weight="700" text-anchor="middle" font-family="monospace">QSB = Signal Bouge (Fading)</text>
+      </svg>
+      <div class="diagram-caption">Structure complète d'un indicatif et trio QRM / QRN / QSB à ne jamais confondre</div>
+    </div>`,
+
+  regPower: () => `
+    <div class="diagram-box">
+      <svg viewBox="0 0 660 200" width="100%" style="max-width:660px" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <text x="330" y="18" fill="#f59e0b" font-size="13" font-weight="800" text-anchor="middle">L'ESCALIER DES PUISSANCES MAX EN FRANCE (HAREC · Sortie émetteur)</text>
+
+        <!-- Marche 1 : 500 W -->
+        <rect x="24" y="34" width="235" height="92" rx="10" stroke="#10b981" stroke-width="2" fill="rgba(16,185,129,0.13)"/>
+        <text x="141" y="64" fill="#6ee7b7" font-size="26" font-weight="800" text-anchor="middle" font-family="monospace">500 W</text>
+        <text x="141" y="85" fill="#f8fafc" font-size="11.5" font-weight="700" text-anchor="middle">HF : 1,8 MHz → 24,99 MHz</text>
+        <text x="141" y="102" fill="#cbd5e1" font-size="10" text-anchor="middle">160m · 80m · 40m · 30m · 20m · 17m · 15m · 12m</text>
+        <text x="141" y="117" fill="#fcd34d" font-size="9.5" text-anchor="middle">⚠ Sauf 60 m : 15 W PIRE (et 2200/630 m : 1 W)</text>
+
+        <!-- Marche 2 : 250 W -->
+        <rect x="275" y="56" width="160" height="70" rx="10" stroke="#f59e0b" stroke-width="2" fill="rgba(245,158,11,0.14)"/>
+        <text x="355" y="84" fill="#fcd34d" font-size="24" font-weight="800" text-anchor="middle" font-family="monospace">250 W</text>
+        <text x="355" y="103" fill="#f8fafc" font-size="11" font-weight="700" text-anchor="middle">Bande 10 m uniquement</text>
+        <text x="355" y="117" fill="#cbd5e1" font-size="10" text-anchor="middle">28,000 – 29,700 MHz</text>
+
+        <!-- Marche 3 : 120 W -->
+        <rect x="451" y="74" width="185" height="52" rx="10" stroke="#06b6d4" stroke-width="2" fill="rgba(6,182,212,0.14)"/>
+        <text x="543" y="99" fill="#67e8f9" font-size="22" font-weight="800" text-anchor="middle" font-family="monospace">120 W</text>
+        <text x="543" y="117" fill="#cbd5e1" font-size="10" text-anchor="middle">≥ 50 MHz (6m, 2m, 70cm, 23cm…)</text>
+
+        <!-- Barre LSB / USB -->
+        <rect x="24" y="144" width="240" height="38" rx="8" stroke="#8b5cf6" stroke-width="1.8" fill="rgba(139,92,246,0.12)"/>
+        <text x="144" y="162" fill="#c4b5fd" font-size="12" font-weight="800" text-anchor="middle">LSB (&lt; 10 MHz)</text>
+        <text x="144" y="176" fill="#cbd5e1" font-size="9.5" text-anchor="middle">160 m · 80 m · 40 m (sauf 60 m en USB)</text>
+
+        <line x1="274" y1="142" x2="274" y2="184" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4 3"/>
+        <text x="274" y="196" fill="#f59e0b" font-size="10" font-weight="800" text-anchor="middle" font-family="monospace">10 MHz</text>
+
+        <rect x="284" y="144" width="352" height="38" rx="8" stroke="#06b6d4" stroke-width="1.8" fill="rgba(6,182,212,0.12)"/>
+        <text x="460" y="162" fill="#67e8f9" font-size="12" font-weight="800" text-anchor="middle">USB (≥ 10 MHz — et 60 m)</text>
+        <text x="460" y="176" fill="#cbd5e1" font-size="9.5" text-anchor="middle">20 m · 17 m · 15 m · 12 m · 10 m · 6 m · 2 m · 70 cm</text>
+      </svg>
+      <div class="diagram-caption">Escalier des puissances ARCEP (500 → 250 → 120 W) et frontière LSB / USB à 10 MHz</div>
+    </div>`,
+
+  regCem: () => `
+    <div class="diagram-box">
+      <svg viewBox="0 0 650 185" width="100%" style="max-width:650px" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <text x="325" y="18" fill="#10b981" font-size="13" font-weight="800" text-anchor="middle">CHAÎNE CEM, PROTECTION ÉLECTRIQUE &amp; OBLIGATIONS STATION</text>
+
+        <!-- Secteur 30 mA -->
+        <rect x="18" y="34" width="128" height="58" rx="8" stroke="#ef4444" stroke-width="1.8" fill="rgba(239,68,68,0.1)"/>
+        <text x="82" y="55" fill="#fca5a5" font-size="11.5" font-weight="800" text-anchor="middle">Secteur 230 V</text>
+        <text x="82" y="71" fill="#e2e8f0" font-size="10" text-anchor="middle">Différentiel 30 mA</text>
+        <text x="82" y="84" fill="#94a3b8" font-size="9" text-anchor="middle">Terre vert/jaune</text>
+
+        <line x1="146" y1="63" x2="174" y2="63" stroke="#94a3b8" stroke-width="2"/>
+
+        <!-- TX -->
+        <rect x="174" y="34" width="112" height="58" rx="8" stroke="#06b6d4" stroke-width="1.8" fill="rgba(6,182,212,0.1)"/>
+        <text x="230" y="57" fill="#67e8f9" font-size="12" font-weight="800" text-anchor="middle">Émetteur TX</text>
+        <text x="230" y="74" fill="#cbd5e1" font-size="9.5" text-anchor="middle">Test brouillage :</text>
+        <text x="230" y="86" fill="#fcd34d" font-size="9.5" text-anchor="middle">Charge fictive 50 Ω</text>
+
+        <line x1="286" y1="63" x2="314" y2="63" stroke="#94a3b8" stroke-width="2"/>
+
+        <!-- Filtre Passe-Bas -->
+        <rect x="314" y="34" width="150" height="58" rx="8" stroke="#f59e0b" stroke-width="2" fill="rgba(245,158,11,0.12)"/>
+        <text x="389" y="54" fill="#fcd34d" font-size="12" font-weight="800" text-anchor="middle">Filtre PASSE-BAS</text>
+        <text x="389" y="70" fill="#e2e8f0" font-size="9.5" text-anchor="middle">Bloque les harmoniques</text>
+        <text x="389" y="83" fill="#94a3b8" font-size="9" text-anchor="middle">(2f, 3f… vers la TV)</text>
+
+        <line x1="464" y1="63" x2="492" y2="63" stroke="#94a3b8" stroke-width="2"/>
+
+        <!-- Antenne + Parafoudre -->
+        <rect x="492" y="34" width="140" height="58" rx="8" stroke="#10b981" stroke-width="1.8" fill="rgba(16,185,129,0.1)"/>
+        <text x="562" y="54" fill="#6ee7b7" font-size="12" font-weight="800" text-anchor="middle">Parafoudre + Ant.</text>
+        <text x="562" y="70" fill="#e2e8f0" font-size="9.5" text-anchor="middle">Débrancher si orage</text>
+        <text x="562" y="83" fill="#fcd34d" font-size="9.5" text-anchor="middle">&gt; 5 W PAR → ANFR</text>
+
+        <!-- Bas : 3 rappels clés -->
+        <rect x="18" y="114" width="196" height="56" rx="8" fill="rgba(6,182,212,0.08)" stroke="rgba(6,182,212,0.35)"/>
+        <text x="116" y="135" fill="#67e8f9" font-size="11" font-weight="800" text-anchor="middle">📺 Côté TV victime</text>
+        <text x="116" y="151" fill="#cbd5e1" font-size="9.5" text-anchor="middle">Filtre PASSE-HAUT en entrée TV</text>
+        <text x="116" y="163" fill="#94a3b8" font-size="9" text-anchor="middle">+ ferrites sur câbles BF / secteur</text>
+
+        <rect x="228" y="114" width="196" height="56" rx="8" fill="rgba(245,158,11,0.08)" stroke="rgba(245,158,11,0.35)"/>
+        <text x="326" y="135" fill="#fcd34d" font-size="11" font-weight="800" text-anchor="middle">📒 Journal de trafic</text>
+        <text x="326" y="151" fill="#cbd5e1" font-size="9.5" text-anchor="middle">Obligatoire (Art. 6 ARCEP)</text>
+        <text x="326" y="163" fill="#94a3b8" font-size="9" text-anchor="middle">Conservé 1 an · Heure UTC</text>
+
+        <rect x="438" y="114" width="194" height="56" rx="8" fill="rgba(239,68,68,0.08)" stroke="rgba(239,68,68,0.35)"/>
+        <text x="535" y="135" fill="#fca5a5" font-size="11" font-weight="800" text-anchor="middle">⚡ Haute tension (Ampli)</text>
+        <text x="535" y="151" fill="#cbd5e1" font-size="9.5" text-anchor="middle">Toujours décharger les</text>
+        <text x="535" y="163" fill="#94a3b8" font-size="9" text-anchor="middle">condensateurs HT avant d'ouvrir</text>
+      </svg>
+      <div class="diagram-caption">Protection CEM (Passe-Bas TX / Passe-Haut TV), sécurité électrique et obligations station</div>
+    </div>`,
+
   ohm: () => `
     <div class="diagram-box">
       <svg viewBox="0 0 560 170" width="100%" style="max-width:560px" fill="none" xmlns="http://www.w3.org/2000/svg">
