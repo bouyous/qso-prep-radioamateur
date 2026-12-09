@@ -653,6 +653,89 @@ code {
   padding-left: 18px;
 }
 
+.mnemonics-box {
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.14), rgba(6, 182, 212, 0.08));
+  border: 1px solid rgba(139, 92, 246, 0.36);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  margin: 18px 0;
+}
+
+.mnemonics-box h3 {
+  margin: 0 0 12px;
+  font-size: 1rem;
+  color: var(--violet);
+}
+
+.mnemonic-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.mnemonic-item {
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--violet);
+  border-radius: var(--radius-sm);
+  padding: 10px 13px;
+  font-size: 0.89rem;
+}
+
+.mnemonic-label {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--cyan);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  margin-bottom: 4px;
+}
+
+.example-box {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(6, 182, 212, 0.06));
+  border: 1px solid rgba(16, 185, 129, 0.34);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  margin: 18px 0;
+}
+
+.example-box h3 {
+  margin: 0 0 10px;
+  font-size: 0.98rem;
+  color: var(--green);
+}
+
+.example-box ol {
+  margin: 0;
+  padding-left: 20px;
+  font-size: 0.92rem;
+}
+
+.traps-box {
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.12), rgba(245, 158, 11, 0.06));
+  border: 1px solid rgba(239, 68, 68, 0.34);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  margin: 18px 0;
+}
+
+.traps-box h3 {
+  margin: 0 0 10px;
+  font-size: 0.98rem;
+  color: var(--red);
+}
+
+.traps-box ul {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 0.91rem;
+}
+
+@media (max-width: 780px) {
+  .mnemonic-grid { grid-template-columns: 1fr; }
+}
+
 .diagram-box {
   background: var(--bg-input);
   border: 1px solid var(--border);
