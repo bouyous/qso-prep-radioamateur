@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QSO Prep — Révision Licence Radioamateur ANFR / HAREC</title>
+  <meta name="description" content="Application complète pour apprendre et réviser le certificat d'opérateur radioamateur français (ANFR / HAREC) : cours, QCM, examen blanc chronométré, flashcards, outils RF et Morse CW." />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="32" height="32" fill="none">
+            <rect x="2" y="2" width="32" height="32" rx="9" fill="url(#brandGrad)" opacity="0.18" stroke="url(#brandGrad)" stroke-width="1.5"/>
+            <path d="M18 27V16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+            <circle cx="18" cy="14" r="2.2" fill="currentColor"/>
+            <path d="M12.5 18.5a7.8 7.8 0 0 1 0-9" stroke="#06b6d4" stroke-width="2" stroke-linecap="round"/>
+            <path d="M23.5 9.5a7.8 7.8 0 0 1 0 9" stroke="#06b6d4" stroke-width="2" stroke-linecap="round"/>
+            <path d="M9 21.5a12.5 12.5 0 0 1 0-15" stroke="#f59e0b" stroke-width="1.8" stroke-linecap="round" opacity="0.85"/>
+            <path d="M27 6.5a12.5 12.5 0 0 1 0 15" stroke="#f59e0b" stroke-width="1.8" stroke-linecap="round" opacity="0.85"/>
+            <defs>
+              <linearGradient id="brandGrad" x1="2" y1="2" x2="34" y2="34">
+                <stop stop-color="#06b6d4"/>
+                <stop offset="1" stop-color="#f59e0b"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">QSO Prep</div>
+          <div class="brand-sub">Licence HAREC · ANFR</div>
+        </div>
+      </div>
+
+      <nav class="nav-list" aria-label="Navigation principale">
+        <button class="nav-item active" data-view="dashboard">
+          <span class="nav-icon">📡</span>
+          <span>Tableau de bord</span>
+        </button>
+        <button class="nav-item" data-view="courses">
+          <span class="nav-icon">📘</span>
+          <span>Cours HAREC</span>
+        </button>
+        <button class="nav-item" data-view="practice">
+          <span class="nav-icon">🎯</span>
+          <span>Entraînement QCM</span>
+        </button>
+        <button class="nav-item" data-view="exam">
+          <span class="nav-icon">⏱️</span>
+          <span>Examen Blanc ANFR</span>
+        </button>
+        <button class="nav-item" data-view="flashcards">
+          <span class="nav-icon">🃏</span>
+          <span>Flashcards</span>
+        </button>
+        <button class="nav-item" data-view="tools">
+          <span class="nav-icon">🛠️</span>
+          <span>Outils RF &amp; Morse</span>
+        </button>
+        <button class="nav-item" data-view="reference">
+          <span class="nav-icon">📋</span>
+          <span>Mémentos &amp; Bandes</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="mini-status" id="sidebar-readiness">
+          <div class="mini-status-top">
+            <span>Préparation globale</span>
+            <strong id="sidebar-pct">0 %</strong>
+          </div>
+          <div class="progress-bar small">
+            <div class="progress-fill" id="sidebar-bar" style="width: 0%"></div>
+          </div>
+        </div>
+        <div class="sidebar-actions">
+          <button class="icon-btn" id="theme-toggle" title="Changer le thème clair/sombre">🌓 Thème</button>
+          <button class="icon-btn danger-ghost" id="reset-progress-btn" title="Réinitialiser la progression">↺ Reset</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Mobile Topbar -->
+    <header class="mobile-header">
+      <button class="menu-toggle" id="menu-toggle" aria-label="Ouvrir le menu">☰</button>
+      <div class="mobile-title">QSO Prep · HAREC</div>
+      <button class="icon-btn compact" id="theme-toggle-mobile" aria-label="Thème">🌓</button>
+    </header>
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+    <!-- Main Workspace -->
+    <main class="main-content" id="main-content">
+      <!-- Dynamic view content rendered here -->
+    </main>
+  </div>
+
+  <!-- Toast container -->
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <!-- Classic defer scripts for full file:// and http:// compatibility -->
+  <script defer src="js/data-reference.js"></script>
+  <script defer src="js/data-courses.js"></script>
+  <script defer src="js/data-questions.js"></script>
+  <script defer src="js/tools.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
