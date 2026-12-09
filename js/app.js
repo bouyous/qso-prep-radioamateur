@@ -1,0 +1,1611 @@
+(function () {
+  "use strict";
+
+  const STORAGE_KEY = "qso_prep_harec_v1";
+  const App = window.RadioApp;
+
+  // ============================================================
+  // ÉTAT PERSISTANT (localStorage)
+  // ============================================================
+  const defaultState = {
+    theme: "dark",
+    completedCourses: [],
+    answeredQuestions: {}, // { qId: { correct: bool, attempts: n, wrongCount: n } }
+    bookmarks: [],
+    flashcardStatus: {}, // { fcId: 'again' | 'good' | 'mastered' }
+    examHistory: [], // [{ date, type, scoreReg, scoreTech, passed, total, score }]
+    streakDays: 1,
+    lastStudyDate: new Date().toISOString().slice(0, 10)
+  };
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return structuredClone ? structuredClone(defaultState) : JSON.parse(JSON.stringify(defaultState));
+      const parsed = JSON.parse(raw);
+      const merged = Object.assign(JSON.parse(JSON.stringify(defaultState)), parsed);
+      // Update daily streak
+      const today = new Date().toISOString().slice(0, 10);
+      if (merged.lastStudyDate !== today) {
+        const diff = (new Date(today) - new Date(merged.lastStudyDate)) / 86400000;
+        merged.streakDays = diff === 1 ? (merged.streakDays || 1) + 1 : 1;
+        merged.lastStudyDate = today;
+      }
+      return merged;
+    } catch {
+      return JSON.parse(JSON.stringify(defaultState));
+    }
+  }
+
+  let state = loadState();
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    updateSidebarProgress();
+  }
+
+  // Runtime session states
+  let currentView = "dashboard";
+  let activeCourseId = null;
+  let courseFilter = "all";
+
+  let practiceSession = null;
+  let examSession = null;
+  let examTimerHandle = null;
+
+  let flashcardDeckType = "all";
+  let flashcardList = [];
+  let flashcardIndex = 0;
+  let flashcardFlipped = false;
+
+  let activeToolTab = "calc";
+  let activeRefTab = "bands";
+  let refSearchQuery = "";
+
+  // Resistor tool state
+  let resBands = [4, 7, 2, 10]; // Jaune Violet Rouge Or = 4.7 kΩ ±5%
+  let resQuizTarget = null;
+
+  // Morse quiz state
+  let morseQuizTarget = null;
+  let morseQuizScore = { ok: 0, total: 0 };
+
+  // ============================================================
+  // UTILITAIRES UI
+  // ============================================================
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+  function toast(msg) {
+    const container = $("#toast-container");
+    const el = document.createElement("div");
+    el.className = "toast";
+    el.textContent = msg;
+    container.appendChild(el);
+    setTimeout(() => el.remove(), 2900);
+  }
+
+  function shuffle(arr) {
+    const copy = arr.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  function formatTime(sec) {
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  }
+
+  function computeStats() {
+    const regQs = App.QUESTIONS.filter(q => q.category === "reglementation");
+    const techQs = App.QUESTIONS.filter(q => q.category === "technique");
+    const countMastered = (qs) => qs.filter(q => state.answeredQuestions[q.id]?.correct).length;
+    const regMastered = countMastered(regQs);
+    const techMastered = countMastered(techQs);
+    const wrongIds = Object.keys(state.answeredQuestions).filter(id => !state.answeredQuestions[id].correct);
+
+    const coursePct = Math.round((state.completedCourses.length / App.COURSES.length) * 100);
+    const qcmPct = Math.round(((regMastered + techMastered) / App.QUESTIONS.length) * 100);
+    const overallPct = Math.round(coursePct * 0.35 + qcmPct * 0.65);
+
+    return {
+      regTotal: regQs.length,
+      techTotal: techQs.length,
+      regMastered,
+      techMastered,
+      regPct: Math.round((regMastered / regQs.length) * 100),
+      techPct: Math.round((techMastered / techQs.length) * 100),
+      wrongIds,
+      coursePct,
+      qcmPct,
+      overallPct
+    };
+  }
+
+  function updateSidebarProgress() {
+    const st = computeStats();
+    const pctEl = $("#sidebar-pct");
+    const barEl = $("#sidebar-bar");
+    if (pctEl) pctEl.textContent = `${st.overallPct} %`;
+    if (barEl) barEl.style.width = `${st.overallPct}%`;
+  }
+
+  function applyTheme() {
+    document.documentElement.setAttribute("data-theme", state.theme);
+  }
+
+  function closeMobileSidebar() {
+    $("#sidebar").classList.remove("open");
+    $("#sidebar-backdrop").classList.remove("open");
+  }
+
+  function navigate(view) {
+    if (examSession && !examSession.finished && view !== "exam") {
+      if (!confirm("Un examen blanc est en cours. Quitter cet examen ?")) return;
+      stopExamTimer();
+      examSession = null;
+    }
+    App.MorseEngine.stop();
+    currentView = view;
+    $$(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.view === view));
+    closeMobileSidebar();
+    render();
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  // ============================================================
+  // 1. VUE TABLEAU DE BORD
+  // ============================================================
+  function renderDashboard() {
+    const st = computeStats();
+    const lastExams = state.examHistory.slice(-4).reverse();
+
+    return `
+      <div class="hero-banner">
+        <div>
+          <div class="hero-badge">🇫🇷 EXAMEN ANFR · HAREC (CLASSE UNIQUE) · BARÈME +1 / 0</div>
+          <h1 class="hero-title">Prêt à décrocher votre indicatif F4 ?</h1>
+          <p class="hero-text">
+            Révisez les deux épreuves officielles (Réglementation 20 Q / 15 min &amp; Technique 20 Q / 30 min),
+            entraînez-vous aux calculs radio et passez des examens blancs chronométrés sans points négatifs.
+          </p>
+        </div>
+        <div class="hero-actions">
+          <button class="btn btn-primary" data-go="exam">⏱️ Lancer un examen blanc</button>
+          <button class="btn btn-amber" data-go="practice">🎯 QCM rapide</button>
+        </div>
+      </div>
+
+      <div class="grid-4 mb-16">
+        <div class="card stat-card">
+          <span class="stat-label">Préparation globale</span>
+          <span class="stat-value" style="color:var(--cyan)">${st.overallPct}%</span>
+          <span class="stat-hint">${state.completedCourses.length}/${App.COURSES.length} chapitres lus</span>
+        </div>
+        <div class="card stat-card">
+          <span class="stat-label">Réglementation</span>
+          <span class="stat-value" style="color:var(--amber)">${st.regMastered}/${st.regTotal}</span>
+          <div class="progress-bar small mt-12"><div class="progress-fill amber" style="width:${st.regPct}%"></div></div>
+        </div>
+        <div class="card stat-card">
+          <span class="stat-label">Technique</span>
+          <span class="stat-value" style="color:var(--cyan)">${st.techMastered}/${st.techTotal}</span>
+          <div class="progress-bar small mt-12"><div class="progress-fill cyan" style="width:${st.techPct}%"></div></div>
+        </div>
+        <div class="card stat-card">
+          <span class="stat-label">Série active</span>
+          <span class="stat-value" style="color:var(--green)">🔥 ${state.streakDays} j</span>
+          <span class="stat-hint">${st.wrongIds.length} erreur(s) à retravailler</span>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="flex-between mb-12">
+            <h2 style="margin:0;font-size:1.12rem;color:var(--text-strong)">Accès rapides recommandés</h2>
+            <span class="badge badge-tech">Programme officiel</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <button class="btn" style="justify-content:space-between" id="dash-start-wrong" ${st.wrongIds.length === 0 ? "disabled" : ""}>
+              <span>🔁 Revoir mes erreurs (${st.wrongIds.length} questions)</span>
+              <span>→</span>
+            </button>
+            <button class="btn" style="justify-content:space-between" id="dash-start-calc">
+              <span>🧮 Exercices illimités de calculs techniques (Ohm, dB, λ, ROS)</span>
+              <span>→</span>
+            </button>
+            <button class="btn" style="justify-content:space-between" data-go="flashcards">
+              <span>🃏 Réviser les Flashcards (Code Q, Bandes, Formules)</span>
+              <span>→</span>
+            </button>
+            <button class="btn" style="justify-content:space-between" data-go="tools">
+              <span>📻 Boîte à outils RF, Code couleurs &amp; Morse CW audio</span>
+              <span>→</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="flex-between mb-12">
+            <h2 style="margin:0;font-size:1.12rem;color:var(--text-strong)">Derniers examens blancs</h2>
+            <span class="badge badge-reg">Seuil : 10 / 20</span>
+          </div>
+          ${lastExams.length === 0 ? `
+            <p style="color:var(--text-muted);font-size:0.92rem;margin:8px 0 16px">
+              Aucun examen blanc enregistré pour l'instant. Simulez une vraie session ANFR pour évaluer votre niveau !
+            </p>
+            <button class="btn btn-primary btn-sm" data-go="exam">Passer mon premier examen blanc</button>
+          ` : `
+            <div style="display:flex;flex-direction:column;gap:8px">
+              ${lastExams.map(ex => `
+                <div class="flex-between" style="padding:10px 12px;border-radius:8px;background:var(--bg-input);border:1px solid var(--border)">
+                  <div>
+                    <strong style="color:var(--text-strong)">${ex.label}</strong>
+                    <div style="font-size:0.78rem;color:var(--text-muted)">${ex.date}</div>
+                  </div>
+                  <div class="flex-row">
+                    <span class="mono" style="font-weight:700">${ex.score}/${ex.total}</span>
+                    <span class="badge ${ex.passed ? "badge-green" : "badge-red"}">${ex.passed ? "ADMIS" : "AJOURNÉ"}</span>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          `}
+        </div>
+      </div>
+
+      <div class="card mt-20">
+        <h2 style="margin:0 0 10px;font-size:1.08rem;color:var(--text-strong)">Rappel des conditions officielles de l'examen ANFR</h2>
+        <div class="grid-3">
+          <div style="padding:12px;border-radius:10px;background:var(--bg-input);border:1px solid var(--border)">
+            <div class="badge badge-reg mb-12">Épreuve 1 · Réglementation</div>
+            <div style="font-size:0.9rem"><strong>20 questions</strong> en <strong>15 minutes</strong>.<br/>Conditions d'utilisation, bandes, puissances, code Q, CEPT, sécurité et CEM.</div>
+          </div>
+          <div style="padding:12px;border-radius:10px;background:var(--bg-input);border:1px solid var(--border)">
+            <div class="badge badge-tech mb-12">Épreuve 2 · Technique</div>
+            <div style="font-size:0.9rem"><strong>20 questions</strong> en <strong>30 minutes</strong>.<br/>Électricité, composants, décibels, filtres, émetteurs/récepteurs, antennes, propagation.</div>
+          </div>
+          <div style="padding:12px;border-radius:10px;background:var(--bg-input);border:1px solid var(--border)">
+            <div class="badge badge-green mb-12">Notation &amp; Validation</div>
+            <div style="font-size:0.9rem"><strong>+1 pt</strong> bonne réponse · <strong>0 pt</strong> mauvaise/blanche (aucun point négatif !). Seuil <strong>10/20</strong> par épreuve. Examen gratuit.</div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  // ============================================================
+  // 2. VUE COURS HAREC
+  // ============================================================
+  function renderCourses() {
+    if (activeCourseId) {
+      const course = App.COURSES.find(c => c.id === activeCourseId);
+      if (course) {
+        const done = state.completedCourses.includes(course.id);
+        const chapterQs = App.QUESTIONS.filter(q => q.courseId === course.id).length;
+        const diagramHtml = course.diagram && App.DIAGRAMS[course.diagram] ? App.DIAGRAMS[course.diagram]() : "";
+        return `
+          <div class="flex-between mb-16">
+            <button class="btn btn-sm" id="course-back">← Retour aux chapitres</button>
+            <div class="flex-row">
+              <button class="btn btn-sm ${done ? "btn-green" : ""}" id="course-toggle-done">
+                ${done ? "✓ Chapitre maîtrisé" : "○ Marquer comme maîtrisé"}
+              </button>
+              <button class="btn btn-primary btn-sm" id="course-practice-btn">
+                🎯 S'entraîner (${chapterQs} QCM)
+              </button>
+            </div>
+          </div>
+
+          <article class="card course-article">
+            <div class="flex-row mb-12">
+              <span class="badge ${course.category === "reglementation" ? "badge-reg" : "badge-tech"}">
+                ${course.category === "reglementation" ? "Réglementation" : "Technique"}
+              </span>
+              <span class="badge badge-violet">Chapitre ${course.order} · ${course.duration}</span>
+            </div>
+            <h1 class="page-title" style="font-size:1.55rem">${course.title}</h1>
+            <p class="page-subtitle">${course.summary}</p>
+
+            <div class="keypoints-box">
+              <h3>⭐ L'essentiel à retenir pour l'examen ANFR</h3>
+              <ul>
+                ${course.keyPoints.map(kp => `<li>${kp}</li>`).join("")}
+              </ul>
+            </div>
+
+            ${diagramHtml}
+
+            ${course.sections.map(sec => `
+              <h2>${sec.heading}</h2>
+              <div>${sec.body}</div>
+            `).join("")}
+
+            <div class="flex-between mt-20" style="padding-top:16px;border-top:1px solid var(--border)">
+              <button class="btn" id="course-back-bottom">← Tous les cours</button>
+              <button class="btn btn-primary" id="course-practice-bottom">Tester mes connaissances sur ce chapitre →</button>
+            </div>
+          </article>
+        `;
+      }
+    }
+
+    const filtered = App.COURSES.filter(c => courseFilter === "all" || c.category === courseFilter);
+    return `
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Cours structurés HAREC</h1>
+          <p class="page-subtitle">Tout le programme officiel synthétisé avec schémas, formules et points clés ANFR.</p>
+        </div>
+        <div class="badge badge-green">${state.completedCourses.length} / ${App.COURSES.length} chapitres validés</div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn ${courseFilter === "all" ? "active" : ""}" data-cfilter="all">Tous (${App.COURSES.length})</button>
+        <button class="tab-btn ${courseFilter === "reglementation" ? "active" : ""}" data-cfilter="reglementation">Réglementation (4)</button>
+        <button class="tab-btn ${courseFilter === "technique" ? "active" : ""}" data-cfilter="technique">Technique (6)</button>
+      </div>
+
+      <div class="grid-2">
+        ${filtered.map(c => {
+          const done = state.completedCourses.includes(c.id);
+          const qCount = App.QUESTIONS.filter(q => q.courseId === c.id).length;
+          return `
+            <div class="card card-interactive course-card" data-open-course="${c.id}">
+              <div>
+                <div class="flex-between">
+                  <span class="badge ${c.category === "reglementation" ? "badge-reg" : "badge-tech"}">
+                    ${c.category === "reglementation" ? "Réglementation" : "Technique"} · Ch. ${c.order}
+                  </span>
+                  ${done ? `<span class="badge badge-green">✓ Maîtrisé</span>` : `<span style="font-size:0.8rem;color:var(--text-muted)">⏱ ${c.duration}</span>`}
+                </div>
+                <h3>${c.title}</h3>
+                <p>${c.summary}</p>
+              </div>
+              <div class="flex-between" style="font-size:0.82rem;color:var(--text-muted);padding-top:8px;border-top:1px solid var(--border)">
+                <span>${qCount} questions liées</span>
+                <span style="color:var(--cyan);font-weight:700">Lire le cours →</span>
+              </div>
+            </div>
+          `;
+        }).join("")}
+      </div>
+    `;
+  }
+
+  // ============================================================
+  // 3. VUE ENTRAÎNEMENT QCM (+ GÉNÉRATEUR CALCULS INFINIS)
+  // ============================================================
+  function startPractice(mode, extra = null) {
+    let qs = [];
+    let title = "";
+    let isInfiniteCalc = false;
+
+    if (mode === "calc") {
+      isInfiniteCalc = true;
+      title = "Calculs techniques aléatoires (illimité)";
+      qs = [App.generateCalcQuestion()];
+    } else if (mode === "reglementation") {
+      title = "Entraînement Réglementation";
+      qs = shuffle(App.QUESTIONS.filter(q => q.category === "reglementation"));
+    } else if (mode === "technique") {
+      title = "Entraînement Technique";
+      qs = shuffle(App.QUESTIONS.filter(q => q.category === "technique"));
+    } else if (mode === "wrong") {
+      const wrongIds = Object.keys(state.answeredQuestions).filter(id => !state.answeredQuestions[id].correct);
+      title = "Révision de mes erreurs";
+      qs = shuffle(App.QUESTIONS.filter(q => wrongIds.includes(q.id)));
+    } else if (mode === "bookmarks") {
+      title = "Mes questions favorites";
+      qs = shuffle(App.QUESTIONS.filter(q => state.bookmarks.includes(q.id)));
+    } else if (mode === "chapter" && extra) {
+      const c = App.COURSES.find(x => x.id === extra);
+      title = c ? `Chapitre : ${c.title}` : "Chapitre";
+      qs = shuffle(App.QUESTIONS.filter(q => q.courseId === extra));
+    } else {
+      title = "Entraînement Mixte complet";
+      qs = shuffle(App.QUESTIONS);
+    }
+
+    if (qs.length === 0) {
+      toast("Aucune question disponible pour ce filtre.");
+      return;
+    }
+
+    practiceSession = {
+      title,
+      isInfiniteCalc,
+      questions: qs,
+      index: 0,
+      selected: null,
+      score: 0,
+      answeredCount: 0,
+      finished: false
+    };
+    currentView = "practice";
+    $$(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.view === "practice"));
+    render();
+  }
+
+  function renderPractice() {
+    if (!practiceSession) {
+      const st = computeStats();
+      return `
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Entraînement QCM libre</h1>
+            <p class="page-subtitle">Correction immédiate, explications détaillées et suivi automatique de vos lacunes.</p>
+          </div>
+          <span class="badge badge-tech">${App.QUESTIONS.length} questions + calculs infinis</span>
+        </div>
+
+        <div class="grid-3 mb-16">
+          <div class="card card-interactive" data-start-practice="reglementation">
+            <div class="badge badge-reg mb-12">40 questions</div>
+            <h3 style="margin:0 0 6px;color:var(--text-strong)">Réglementation</h3>
+            <p style="margin:0;color:var(--text-muted);font-size:0.88rem">Bandes, puissances, UIT/CEPT, code Q, classes d'émission, sécurité &amp; CEM.</p>
+          </div>
+          <div class="card card-interactive" data-start-practice="technique">
+            <div class="badge badge-tech mb-12">42 questions</div>
+            <h3 style="margin:0 0 6px;color:var(--text-strong)">Technique</h3>
+            <p style="margin:0;color:var(--text-muted);font-size:0.88rem">Loi d'Ohm, dB, réactance, RLC, superhétérodyne, antennes, ROS et propagation.</p>
+          </div>
+          <div class="card card-interactive" data-start-practice="calc">
+            <div class="badge badge-violet mb-12">∞ Infini</div>
+            <h3 style="margin:0 0 6px;color:var(--text-strong)">Calculs RF générés</h3>
+            <p style="margin:0;color:var(--text-muted);font-size:0.88rem">Série infinie de problèmes chiffrés aléatoires (Ohm, λ, dipôle, dB, ROS, FI, Carson).</p>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="card card-interactive" data-start-practice="all">
+            <div class="badge badge-green mb-12">Complet</div>
+            <h3 style="margin:0 0 6px;color:var(--text-strong)">Mixte Réglementation + Technique</h3>
+            <p style="margin:0;color:var(--text-muted);font-size:0.88rem">Toute la banque mélangée pour varier les sujets.</p>
+          </div>
+          <div class="card ${st.wrongIds.length ? "card-interactive" : ""}" ${st.wrongIds.length ? 'data-start-practice="wrong"' : 'style="opacity:0.6"'}>
+            <div class="badge badge-red mb-12">${st.wrongIds.length} question(s)</div>
+            <h3 style="margin:0 0 6px;color:var(--text-strong)">Mes erreurs à revoir</h3>
+            <p style="margin:0;color:var(--text-muted);font-size:0.88rem">Cible uniquement les questions auxquelles vous avez échoué.</p>
+          </div>
+          <div class="card ${state.bookmarks.length ? "card-interactive" : ""}" ${state.bookmarks.length ? 'data-start-practice="bookmarks"' : 'style="opacity:0.6"'}>
+            <div class="badge badge-reg mb-12">${state.bookmarks.length} favori(s)</div>
+            <h3 style="margin:0 0 6px;color:var(--text-strong)">Mes favoris ⭐</h3>
+            <p style="margin:0;color:var(--text-muted);font-size:0.88rem">Retrouvez les questions marquées pour une révision rapide.</p>
+          </div>
+        </div>
+      `;
+    }
+
+    if (practiceSession.finished) {
+      const pct = Math.round((practiceSession.score / practiceSession.answeredCount) * 100) || 0;
+      return `
+        <div class="card qcm-box" style="text-align:center;padding:34px">
+          <div class="badge ${pct >= 50 ? "badge-green" : "badge-red"} mb-12">Session terminée</div>
+          <h1 class="page-title">${practiceSession.score} / ${practiceSession.answeredCount} (${pct} %)</h1>
+          <p class="page-subtitle mb-16">${practiceSession.title}</p>
+          <div class="flex-row" style="justify-content:center">
+            <button class="btn btn-primary" id="practice-quit">Retour aux modes</button>
+            <button class="btn" data-go="dashboard">Tableau de bord</button>
+          </div>
+        </div>
+      `;
+    }
+
+    const q = practiceSession.questions[practiceSession.index];
+    const isBookmarked = state.bookmarks.includes(q.id);
+    const letters = ["A", "B", "C", "D"];
+    const answered = practiceSession.selected !== null;
+
+    return `
+      <div class="qcm-box">
+        <div class="qcm-meta">
+          <button class="btn btn-sm" id="practice-quit">← Changer de mode</button>
+          <div class="flex-row">
+            <span class="badge ${q.category === "reglementation" ? "badge-reg" : "badge-tech"}">
+              ${q.category === "reglementation" ? "Réglementation" : "Technique"}
+            </span>
+            <span class="mono" style="font-size:0.86rem;color:var(--text-muted)">
+              ${practiceSession.isInfiniteCalc ? `Exercice #${practiceSession.index + 1}` : `Question ${practiceSession.index + 1} / ${practiceSession.questions.length}`}
+            </span>
+            <span class="badge badge-green">Score : ${practiceSession.score}/${practiceSession.answeredCount}</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="flex-between mb-12">
+            <span class="mono" style="font-size:0.78rem;color:var(--text-muted)">ID : ${q.id}</span>
+            ${!practiceSession.isInfiniteCalc ? `
+              <button class="btn btn-sm" id="practice-bookmark">${isBookmarked ? "★ Dans mes favoris" : "☆ Favori"}</button>
+            ` : `<span class="badge badge-violet">Généré dynamiquement</span>`}
+          </div>
+
+          <h2 class="qcm-question">${q.question}</h2>
+
+          <div class="choices-list">
+            ${q.choices.map((ch, idx) => {
+              let cls = "choice-btn";
+              if (answered) {
+                if (idx === q.answer) cls += " correct";
+                else if (idx === practiceSession.selected) cls += " wrong";
+              }
+              return `
+                <button class="${cls}" data-practice-choice="${idx}" ${answered ? "disabled" : ""}>
+                  <span class="choice-key">${letters[idx]}</span>
+                  <span>${ch}</span>
+                </button>
+              `;
+            }).join("")}
+          </div>
+
+          ${answered ? `
+            <div class="explanation-box ${practiceSession.selected === q.answer ? "is-correct" : "is-wrong"}">
+              <strong>${practiceSession.selected === q.answer ? "✅ Bonne réponse !" : "❌ Mauvaise réponse."}</strong>
+              <p style="margin:6px 0 0">${q.explanation}</p>
+            </div>
+            <div class="flex-between mt-16">
+              <button class="btn btn-sm" id="practice-finish">Terminer la session</button>
+              <button class="btn btn-primary" id="practice-next">
+                ${practiceSession.isInfiniteCalc ? "Nouvel exercice →" : (practiceSession.index + 1 < practiceSession.questions.length ? "Question suivante →" : "Voir le bilan →")}
+              </button>
+            </div>
+          ` : ""}
+        </div>
+      </div>
+    `;
+  }
+
+  // ============================================================
+  // 4. VUE EXAMEN BLANC ANFR CHRONOMÉTRÉ
+  // ============================================================
+  function stopExamTimer() {
+    if (examTimerHandle) {
+      clearInterval(examTimerHandle);
+      examTimerHandle = null;
+    }
+  }
+
+  function startExam(type) {
+    stopExamTimer();
+    let questions = [];
+    let durationSec = 900;
+    let label = "";
+
+    if (type === "reglementation") {
+      label = "Réglementation ANFR";
+      questions = shuffle(App.QUESTIONS.filter(q => q.category === "reglementation")).slice(0, 20);
+      durationSec = 15 * 60;
+    } else if (type === "technique") {
+      label = "Technique ANFR";
+      questions = shuffle(App.QUESTIONS.filter(q => q.category === "technique")).slice(0, 20);
+      durationSec = 30 * 60;
+    } else {
+      label = "Examen Complet HAREC (Réglementation + Technique)";
+      const r = shuffle(App.QUESTIONS.filter(q => q.category === "reglementation")).slice(0, 20);
+      const t = shuffle(App.QUESTIONS.filter(q => q.category === "technique")).slice(0, 20);
+      questions = [...r, ...t];
+      durationSec = 45 * 60;
+    }
+
+    examSession = {
+      type,
+      label,
+      questions,
+      answers: new Array(questions.length).fill(null),
+      flagged: new Array(questions.length).fill(false),
+      index: 0,
+      remainingSec: durationSec,
+      totalSec: durationSec,
+      finished: false,
+      reviewFilter: "all"
+    };
+
+    examTimerHandle = setInterval(() => {
+      if (!examSession || examSession.finished) return stopExamTimer();
+      examSession.remainingSec--;
+      const timerEl = $("#exam-timer-val");
+      if (timerEl) {
+        timerEl.textContent = formatTime(Math.max(0, examSession.remainingSec));
+        timerEl.classList.toggle("urgent", examSession.remainingSec <= 120);
+      }
+      if (examSession.remainingSec <= 0) {
+        finishExam(true);
+      }
+    }, 1000);
+
+    render();
+  }
+
+  function finishExam(auto = false) {
+    if (!examSession || examSession.finished) return;
+    stopExamTimer();
+    examSession.finished = true;
+
+    let regScore = 0, regTotal = 0, techScore = 0, techTotal = 0;
+    examSession.questions.forEach((q, idx) => {
+      const ok = examSession.answers[idx] === q.answer;
+      if (q.category === "reglementation") { regTotal++; if (ok) regScore++; }
+      else { techTotal++; if (ok) techScore++; }
+
+      // Save to question history
+      const prev = state.answeredQuestions[q.id] || { attempts: 0, wrongCount: 0, correct: false };
+      prev.attempts++;
+      prev.correct = ok;
+      if (!ok) prev.wrongCount++;
+      state.answeredQuestions[q.id] = prev;
+    });
+
+    const total = examSession.questions.length;
+    const score = regScore + techScore;
+    let passed = false;
+    if (examSession.type === "full") passed = regScore >= 10 && techScore >= 10;
+    else passed = score >= 10;
+
+    examSession.result = { regScore, regTotal, techScore, techTotal, score, total, passed };
+
+    state.examHistory.push({
+      date: new Date().toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }),
+      label: examSession.label,
+      score,
+      total,
+      passed
+    });
+    saveState();
+
+    if (auto) toast("⏱ Temps écoulé ! Votre examen blanc a été corrigé automatiquement.");
+    render();
+  }
+
+  function renderExam() {
+    if (!examSession) {
+      return `
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Simulateur d'Examen Blanc ANFR</h1>
+            <p class="page-subtitle">Conditions réelles d'examen : chronomètre, barème officiel (+1 / 0 sans points négatifs), seuil 10/20.</p>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:16px">
+            <div>
+              <div class="badge badge-reg mb-12">Épreuve 1</div>
+              <h2 style="margin:0 0 8px;font-size:1.2rem;color:var(--text-strong)">Réglementation</h2>
+              <p style="margin:0;color:var(--text-muted);font-size:0.9rem">
+                <strong>20 questions · 15 minutes</strong><br/>
+                Admission dès 10/20. Aucun point négatif : répondez à toutes les questions !
+              </p>
+            </div>
+            <button class="btn btn-amber" data-start-exam="reglementation">Démarrer (15 min)</button>
+          </div>
+
+          <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:16px">
+            <div>
+              <div class="badge badge-tech mb-12">Épreuve 2</div>
+              <h2 style="margin:0 0 8px;font-size:1.2rem;color:var(--text-strong)">Technique</h2>
+              <p style="margin:0;color:var(--text-muted);font-size:0.9rem">
+                <strong>20 questions · 30 minutes</strong><br/>
+                Admission dès 10/20. Préparez papier, stylo et calculatrice simple (non programmable).
+              </p>
+            </div>
+            <button class="btn btn-primary" data-start-exam="technique">Démarrer (30 min)</button>
+          </div>
+
+          <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:16px;border-color:rgba(6,182,212,0.4)">
+            <div>
+              <div class="badge badge-green mb-12">Simulation intégrale</div>
+              <h2 style="margin:0 0 8px;font-size:1.2rem;color:var(--text-strong)">Examen Complet HAREC</h2>
+              <p style="margin:0;color:var(--text-muted);font-size:0.9rem">
+                <strong>40 questions · 45 minutes</strong><br/>
+                20 Réglementation + 20 Technique. Il faut obtenir au moins 10/20 à chacune des deux parties.
+              </p>
+            </div>
+            <button class="btn btn-primary" data-start-exam="full">Lancer l'examen complet</button>
+          </div>
+        </div>
+      `;
+    }
+
+    if (examSession.finished) {
+      const r = examSession.result;
+      const elapsed = formatTime(examSession.totalSec - examSession.remainingSec);
+      const filtered = examSession.questions.map((q, i) => ({ q, i, userAns: examSession.answers[i] }))
+        .filter(item => examSession.reviewFilter === "all" || item.userAns !== item.q.answer);
+
+      return `
+        <div class="card mb-16" style="text-align:center;padding:28px">
+          <div class="badge ${r.passed ? "badge-green" : "badge-red"} mb-12" style="font-size:0.9rem;padding:6px 14px">
+            ${r.passed ? "🎉 ADMIS À L'ÉPREUVE !" : "📚 AJOURNÉ — ENCORE UN EFFORT"}
+          </div>
+          <h1 class="page-title">${r.score} / ${r.total}</h1>
+          <p class="page-subtitle">${examSession.label} · Temps utilisé : ${elapsed}</p>
+
+          ${examSession.type === "full" ? `
+            <div class="flex-row mt-16" style="justify-content:center">
+              <span class="badge ${r.regScore >= 10 ? "badge-green" : "badge-red"}">Réglementation : ${r.regScore}/${r.regTotal}</span>
+              <span class="badge ${r.techScore >= 10 ? "badge-green" : "badge-red"}">Technique : ${r.techScore}/${r.techTotal}</span>
+            </div>
+          ` : ""}
+
+          <div class="flex-row mt-20" style="justify-content:center">
+            <button class="btn btn-primary" id="exam-new">Nouvel examen blanc</button>
+            <button class="btn" data-go="dashboard">Tableau de bord</button>
+          </div>
+        </div>
+
+        <div class="flex-between mb-12">
+          <h2 style="margin:0;font-size:1.15rem;color:var(--text-strong)">Correction détaillée</h2>
+          <div class="tabs" style="margin:0">
+            <button class="tab-btn ${examSession.reviewFilter === "all" ? "active" : ""}" data-exam-rev="all">Toutes (${r.total})</button>
+            <button class="tab-btn ${examSession.reviewFilter === "wrong" ? "active" : ""}" data-exam-rev="wrong">Erreurs uniquement (${r.total - r.score})</button>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:12px">
+          ${filtered.map(({ q, i, userAns }) => {
+            const ok = userAns === q.answer;
+            return `
+              <div class="card" style="border-left:4px solid ${ok ? "var(--green)" : "var(--red)"}">
+                <div class="flex-between mb-12">
+                  <span class="badge ${q.category === "reglementation" ? "badge-reg" : "badge-tech"}">Q${i + 1} · ${q.category === "reglementation" ? "Réglementation" : "Technique"}</span>
+                  <span class="badge ${ok ? "badge-green" : "badge-red"}">${ok ? "+1 pt" : "0 pt"}</span>
+                </div>
+                <strong style="color:var(--text-strong);display:block;margin-bottom:8px">${q.question}</strong>
+                <div style="font-size:0.9rem;margin-bottom:6px">
+                  Votre réponse : <strong style="color:${ok ? "var(--green)" : "var(--red)"}">${userAns !== null ? q.choices[userAns] : "Aucune réponse"}</strong>
+                </div>
+                ${!ok ? `<div style="font-size:0.9rem;margin-bottom:6px">Bonne réponse : <strong style="color:var(--green)">${q.choices[q.answer]}</strong></div>` : ""}
+                <div style="font-size:0.86rem;color:var(--text-muted)">${q.explanation}</div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+    }
+
+    const q = examSession.questions[examSession.index];
+    const letters = ["A", "B", "C", "D"];
+    const answeredTotal = examSession.answers.filter(a => a !== null).length;
+
+    return `
+      <div class="qcm-box">
+        <div class="flex-between mb-16">
+          <div>
+            <div style="font-weight:800;color:var(--text-strong)">${examSession.label}</div>
+            <div style="font-size:0.84rem;color:var(--text-muted)">Répondu : ${answeredTotal} / ${examSession.questions.length} (aucun point négatif)</div>
+          </div>
+          <div class="flex-row">
+            <div class="exam-timer ${examSession.remainingSec <= 120 ? "urgent" : ""}" id="exam-timer-val">
+              ${formatTime(examSession.remainingSec)}
+            </div>
+            <button class="btn btn-amber btn-sm" id="exam-submit">Rendre la copie</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="flex-between mb-12">
+            <span class="badge ${q.category === "reglementation" ? "badge-reg" : "badge-tech"}">
+              Question ${examSession.index + 1} / ${examSession.questions.length} · ${q.category === "reglementation" ? "Réglementation" : "Technique"}
+            </span>
+            <button class="btn btn-sm" id="exam-flag">
+              ${examSession.flagged[examSession.index] ? "⚑ Marquée à revoir" : "⚐ Marquer à revoir"}
+            </button>
+          </div>
+
+          <h2 class="qcm-question">${q.question}</h2>
+
+          <div class="choices-list">
+            ${q.choices.map((ch, idx) => `
+              <button class="choice-btn ${examSession.answers[examSession.index] === idx ? "selected" : ""}" data-exam-choice="${idx}">
+                <span class="choice-key">${letters[idx]}</span>
+                <span>${ch}</span>
+              </button>
+            `).join("")}
+          </div>
+
+          <div class="flex-between mt-20">
+            <button class="btn" id="exam-prev" ${examSession.index === 0 ? "disabled" : ""}>← Précédente</button>
+            ${examSession.index < examSession.questions.length - 1
+              ? `<button class="btn btn-primary" id="exam-next">Suivante →</button>`
+              : `<button class="btn btn-amber" id="exam-submit-bottom">Terminer &amp; Corriger ✓</button>`}
+          </div>
+
+          <div class="exam-nav-grid">
+            ${examSession.questions.map((_, i) => {
+              const cls = [
+                "exam-dot",
+                i === examSession.index ? "current" : "",
+                examSession.answers[i] !== null ? "answered" : "",
+                examSession.flagged[i] ? "flagged" : ""
+              ].join(" ");
+              return `<button class="${cls}" data-exam-jump="${i}">${i + 1}</button>`;
+            }).join("")}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  // ============================================================
+  // 5. VUE FLASHCARDS (RÉPÉTITION ESPACÉE)
+  // ============================================================
+  function buildFlashcards(deck) {
+    flashcardDeckType = deck;
+    let cards = [];
+    if (deck === "qcodes") {
+      cards = App.REFERENCE.qCodes.map(q => ({
+        id: "QCODE-" + q.code,
+        category: "reglementation",
+        front: `Code Q : ${q.code}`,
+        back: `Question (?) : ${q.question}\nRéponse : ${q.answer}`
+      }));
+    } else if (deck === "phonetic") {
+      cards = App.REFERENCE.phonetic.slice(0, 26).map(p => ({
+        id: "NATO-" + p.letter,
+        category: "reglementation",
+        front: `Épellation OTAN & Morse de la lettre « ${p.letter} »`,
+        back: `Mot : ${p.word}\nCode Morse : ${p.morse}`
+      }));
+    } else if (deck === "reglementation") {
+      cards = App.FLASHCARDS.filter(c => c.category === "reglementation");
+    } else if (deck === "technique") {
+      cards = App.FLASHCARDS.filter(c => c.category === "technique");
+    } else {
+      cards = App.FLASHCARDS.slice();
+    }
+
+    // Prioritize cards not yet mastered
+    cards.sort((a, b) => {
+      const rank = (id) => state.flashcardStatus[id] === "mastered" ? 2 : (state.flashcardStatus[id] === "good" ? 1 : 0);
+      return rank(a.id) - rank(b.id);
+    });
+    flashcardList = cards;
+    flashcardIndex = 0;
+    flashcardFlipped = false;
+  }
+
+  function renderFlashcards() {
+    if (flashcardList.length === 0) buildFlashcards(flashcardDeckType);
+    const card = flashcardList[flashcardIndex] || flashcardList[0];
+    const masteredCount = flashcardList.filter(c => state.flashcardStatus[c.id] === "mastered").length;
+    const status = state.flashcardStatus[card.id];
+
+    return `
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Flashcards de mémorisation</h1>
+          <p class="page-subtitle">Cliquez sur la carte pour la retourner, puis auto-évaluez votre mémorisation.</p>
+        </div>
+        <span class="badge badge-green">${masteredCount} / ${flashcardList.length} maîtrisées</span>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn ${flashcardDeckType === "all" ? "active" : ""}" data-fc-deck="all">Essentiel HAREC (${App.FLASHCARDS.length})</button>
+        <button class="tab-btn ${flashcardDeckType === "reglementation" ? "active" : ""}" data-fc-deck="reglementation">Réglementation</button>
+        <button class="tab-btn ${flashcardDeckType === "technique" ? "active" : ""}" data-fc-deck="technique">Technique</button>
+        <button class="tab-btn ${flashcardDeckType === "qcodes" ? "active" : ""}" data-fc-deck="qcodes">Code Q (25)</button>
+        <button class="tab-btn ${flashcardDeckType === "phonetic" ? "active" : ""}" data-fc-deck="phonetic">Alphabet OTAN (26)</button>
+      </div>
+
+      <div class="flashcard-stage">
+        <div class="flashcard ${flashcardFlipped ? "flipped" : ""}" id="flashcard-el">
+          <div class="flashcard-face">
+            <div class="flex-row">
+              <span class="badge ${card.category === "reglementation" ? "badge-reg" : "badge-tech"}">
+                Carte ${flashcardIndex + 1} / ${flashcardList.length}
+              </span>
+              ${status === "mastered" ? `<span class="badge badge-green">✓ Maîtrisée</span>` : ""}
+            </div>
+            <div class="flashcard-front-text">${card.front}</div>
+            <div class="flashcard-hint">Cliquez ou appuyez sur Espace pour voir la réponse</div>
+          </div>
+          <div class="flashcard-face flashcard-back">
+            <span class="badge badge-tech mb-12">Réponse</span>
+            <div class="flashcard-back-text">${card.back}</div>
+            <div class="flashcard-hint">Évaluez votre connaissance ci-dessous</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex-row" style="justify-content:center;gap:12px">
+        <button class="btn btn-red" data-fc-rate="again">✕ À revoir</button>
+        <button class="btn btn-amber" data-fc-rate="good">~ Moyen</button>
+        <button class="btn btn-green" data-fc-rate="mastered">✓ Maîtrisé</button>
+      </div>
+
+      <div class="flex-row mt-16" style="justify-content:center">
+        <button class="btn btn-sm" id="fc-prev">← Précédente</button>
+        <button class="btn btn-sm" id="fc-shuffle">🔀 Mélanger</button>
+        <button class="btn btn-sm" id="fc-next">Suivante →</button>
+      </div>
+    `;
+  }
+
+  // ============================================================
+  // 6. VUE OUTILS RF, CODE COULEURS & MORSE CW
+  // ============================================================
+  function formatOhms(val) {
+    if (val >= 1e6) return +(val / 1e6).toFixed(2) + " MΩ";
+    if (val >= 1e3) return +(val / 1e3).toFixed(2) + " kΩ";
+    return +val.toFixed(2) + " Ω";
+  }
+
+  function renderResistorSVG(bands) {
+    const colors = App.REFERENCE.resistorColors;
+    const c1 = colors[bands[0]].hex;
+    const c2 = colors[bands[1]].hex;
+    const c3 = colors[bands[2]].hex;
+    const c4 = colors[bands[3]].hex;
+    return `
+      <svg viewBox="0 0 360 100" width="100%" style="max-width:360px;display:block;margin:0 auto">
+        <line x1="12" y1="50" x2="72" y2="50" stroke="#94a3b8" stroke-width="6" stroke-linecap="round"/>
+        <line x1="288" y1="50" x2="348" y2="50" stroke="#94a3b8" stroke-width="6" stroke-linecap="round"/>
+        <rect x="68" y="22" width="224" height="56" rx="18" fill="#d9b99b" stroke="#9c7a56" stroke-width="2"/>
+        <rect x="100" y="23" width="18" height="54" fill="${c1}"/>
+        <rect x="140" y="23" width="18" height="54" fill="${c2}"/>
+        <rect x="180" y="23" width="18" height="54" fill="${c3}"/>
+        <rect x="242" y="23" width="18" height="54" fill="${c4}"/>
+      </svg>
+    `;
+  }
+
+  function renderTools() {
+    const colors = App.REFERENCE.resistorColors;
+    const d1 = colors[resBands[0]].digit;
+    const d2 = colors[resBands[1]].digit;
+    const mult = colors[resBands[2]].mult;
+    const tol = colors[resBands[3]].tol || "±20 %";
+    const resValue = (d1 * 10 + d2) * mult;
+
+    return `
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Boîte à outils Radioamateur &amp; Morse CW</h1>
+          <p class="page-subtitle">Calculateurs RF temps réel, décodeur de résistances et entraîneur Morse avec audio Web Audio.</p>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn ${activeToolTab === "calc" ? "active" : ""}" data-tool-tab="calc">🧮 Calculateurs RF</button>
+        <button class="tab-btn ${activeToolTab === "resistor" ? "active" : ""}" data-tool-tab="resistor">🎨 Code couleurs résistances</button>
+        <button class="tab-btn ${activeToolTab === "morse" ? "active" : ""}" data-tool-tab="morse">🔊 Entraîneur Morse CW</button>
+      </div>
+
+      ${activeToolTab === "calc" ? `
+        <div class="grid-2">
+          <!-- Calculateur Longueur d'onde & Dipôle -->
+          <div class="card">
+            <h3 style="margin:0 0 12px;color:var(--text-strong)">📡 Fréquence ↔ Longueur d'onde &amp; Antennes</h3>
+            <label class="field-label" for="calc-freq">Fréquence (MHz)</label>
+            <input class="input" id="calc-freq" type="number" step="0.01" value="14.2" />
+            <div class="calc-result" id="calc-freq-out"></div>
+          </div>
+
+          <!-- Calculateur Loi d'Ohm & Puissance -->
+          <div class="card">
+            <h3 style="margin:0 0 12px;color:var(--text-strong)">⚡ Loi d'Ohm &amp; Puissance HF</h3>
+            <div class="grid-2" style="gap:10px">
+              <div>
+                <label class="field-label" for="calc-p">Puissance P (W)</label>
+                <input class="input" id="calc-p" type="number" step="1" value="100" />
+              </div>
+              <div>
+                <label class="field-label" for="calc-r">Impédance R (Ω)</label>
+                <input class="input" id="calc-r" type="number" step="1" value="50" />
+              </div>
+            </div>
+            <div class="calc-result" id="calc-ohm-out"></div>
+          </div>
+
+          <!-- Calculateur Décibels & dBm -->
+          <div class="card">
+            <h3 style="margin:0 0 12px;color:var(--text-strong)">📊 Convertisseur Décibels (dB &amp; dBm)</h3>
+            <div class="grid-2" style="gap:10px;align-items:end">
+              <div>
+                <label class="field-label" for="calc-p1">Entrée P1 (W)</label>
+                <input class="input" id="calc-p1" type="number" step="0.1" value="5" />
+              </div>
+              <div>
+                <label class="field-label" for="calc-p2">Sortie P2 (W)</label>
+                <input class="input" id="calc-p2" type="number" step="0.1" value="100" />
+              </div>
+            </div>
+            <div class="calc-result" id="calc-db-out"></div>
+          </div>
+
+          <!-- Calculateur Résonance LC (Thomson) -->
+          <div class="card">
+            <h3 style="margin:0 0 12px;color:var(--text-strong)">🌀 Résonance LC (Formule de Thomson)</h3>
+            <div class="grid-2" style="gap:10px">
+              <div>
+                <label class="field-label" for="calc-l">Inductance L (µH)</label>
+                <input class="input" id="calc-l" type="number" step="0.1" value="2.5" />
+              </div>
+              <div>
+                <label class="field-label" for="calc-c">Capacité C (pF)</label>
+                <input class="input" id="calc-c" type="number" step="1" value="50" />
+              </div>
+            </div>
+            <div class="calc-result" id="calc-lc-out"></div>
+          </div>
+        </div>
+      ` : ""}
+
+      ${activeToolTab === "resistor" ? `
+        <div class="grid-2">
+          <div class="card">
+            <h3 style="margin:0 0 12px;color:var(--text-strong)">Décodeur interactif (4 anneaux)</h3>
+            <div class="diagram-box" style="margin-top:0">${renderResistorSVG(resBands)}</div>
+            <div class="calc-result" style="text-align:center;font-size:1.35rem;font-weight:800">
+              ${formatOhms(resValue)} &nbsp; ${tol}
+            </div>
+            <div class="grid-2 mt-16" style="gap:10px">
+              <div>
+                <label class="field-label">1er anneau (Dizaine)</label>
+                <select id="res-b0">${colors.slice(0, 10).map((c, i) => `<option value="${i}" ${resBands[0] === i ? "selected" : ""}>${i} — ${c.name}</option>`).join("")}</select>
+              </div>
+              <div>
+                <label class="field-label">2e anneau (Unité)</label>
+                <select id="res-b1">${colors.slice(0, 10).map((c, i) => `<option value="${i}" ${resBands[1] === i ? "selected" : ""}>${i} — ${c.name}</option>`).join("")}</select>
+              </div>
+              <div>
+                <label class="field-label">3e anneau (Mult.)</label>
+                <select id="res-b2">${colors.map((c, i) => c.mult !== null ? `<option value="${i}" ${resBands[2] === i ? "selected" : ""}>${c.name} (×${c.mult})</option>` : "").join("")}</select>
+              </div>
+              <div>
+                <label class="field-label">4e anneau (Tolérance)</label>
+                <select id="res-b3">${colors.map((c, i) => c.tol ? `<option value="${i}" ${resBands[3] === i ? "selected" : ""}>${c.name} (${c.tol})</option>` : "").join("")}</select>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="flex-between mb-12">
+              <h3 style="margin:0;color:var(--text-strong)">🎯 Mini-Quiz Code Couleurs</h3>
+              <button class="btn btn-primary btn-sm" id="res-quiz-new">Nouvelle résistance</button>
+            </div>
+            ${!resQuizTarget ? `
+              <p style="color:var(--text-muted)">Testez votre lecture rapide des résistances comme le jour de l'examen technique ANFR.</p>
+              <button class="btn btn-amber" id="res-quiz-start">Lancer un défi</button>
+            ` : `
+              <div class="diagram-box" style="margin-top:0">${renderResistorSVG(resQuizTarget.bands)}</div>
+              <div class="choices-list">
+                ${resQuizTarget.choices.map((ch, idx) => {
+                  let cls = "choice-btn";
+                  if (resQuizTarget.picked !== null) {
+                    if (idx === resQuizTarget.answer) cls += " correct";
+                    else if (idx === resQuizTarget.picked) cls += " wrong";
+                  }
+                  return `<button class="${cls}" data-res-pick="${idx}" ${resQuizTarget.picked !== null ? "disabled" : ""}>${ch}</button>`;
+                }).join("")}
+              </div>
+            `}
+          </div>
+        </div>
+      ` : ""}
+
+      ${activeToolTab === "morse" ? `
+        <div class="grid-2">
+          <div class="card">
+            <div class="flex-between mb-12">
+              <h3 style="margin:0;color:var(--text-strong)">🔊 Synthétiseur Morse (CW)</h3>
+              <div class="flex-row">
+                <span style="font-size:0.8rem;color:var(--text-muted)">Voyant TX</span>
+                <div class="morse-lamp" id="morse-lamp"></div>
+              </div>
+            </div>
+            <label class="field-label" for="morse-text">Texte à transmettre</label>
+            <input class="input" id="morse-text" value="CQ CQ DE F4QSO K" />
+
+            <div class="grid-2 mt-12" style="gap:10px">
+              <div>
+                <label class="field-label" for="morse-wpm">Vitesse : <span id="morse-wpm-val">15</span> WPM</label>
+                <input type="range" id="morse-wpm" min="8" max="28" value="15" style="width:100%" />
+              </div>
+              <div>
+                <label class="field-label" for="morse-freq">Tonalité : <span id="morse-freq-val">700</span> Hz</label>
+                <input type="range" id="morse-freq" min="450" max="950" step="25" value="700" style="width:100%" />
+              </div>
+            </div>
+
+            <div class="morse-display mt-12" id="morse-encoded">${App.MorseEngine.encode("CQ CQ DE F4QSO K")}</div>
+
+            <div class="flex-row mt-16">
+              <button class="btn btn-amber" id="morse-play">▶ Écouter en CW</button>
+              <button class="btn" id="morse-stop">■ Stop</button>
+              <button class="btn btn-sm" data-morse-preset="SOS">SOS</button>
+              <button class="btn btn-sm" data-morse-preset="QTH QSL 73">QTH QSL 73</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="flex-between mb-12">
+              <h3 style="margin:0;color:var(--text-strong)">🎧 Quiz auditif CW (Décodage)</h3>
+              <span class="badge badge-green">Score : ${morseQuizScore.ok} / ${morseQuizScore.total}</span>
+            </div>
+            <p style="color:var(--text-muted);font-size:0.9rem;margin-top:0">
+              Même si la CW n'est plus obligatoire pour l'examen HAREC, savoir reconnaître les balises, SOS et indicatifs reste un super atout sur l'air !
+            </p>
+            <div class="flex-row mb-16">
+              <button class="btn btn-primary" id="morse-quiz-play">🔊 Jouer un caractère / code</button>
+              ${morseQuizTarget ? `<button class="btn btn-sm" id="morse-quiz-replay">↺ Réécouter</button>` : ""}
+            </div>
+            ${morseQuizTarget ? `
+              <div class="choices-list">
+                ${morseQuizTarget.choices.map((ch, idx) => {
+                  let cls = "choice-btn";
+                  if (morseQuizTarget.picked !== null) {
+                    if (idx === morseQuizTarget.answer) cls += " correct";
+                    else if (idx === morseQuizTarget.picked) cls += " wrong";
+                  }
+                  return `<button class="${cls}" data-morse-pick="${idx}" ${morseQuizTarget.picked !== null ? "disabled" : ""}><strong>${ch.letter}</strong> &nbsp; (${ch.word}) ${morseQuizTarget.picked !== null ? `<span class="mono" style="margin-left:auto;color:var(--amber)">${ch.morse}</span>` : ""}</button>`;
+                }).join("")}
+              </div>
+            ` : ""}
+          </div>
+        </div>
+      ` : ""}
+    `;
+  }
+
+  // ============================================================
+  // 7. VUE MÉMENTOS & TABLES DE RÉFÉRENCE
+  // ============================================================
+  function renderReference() {
+    const q = refSearchQuery.trim().toLowerCase();
+    const ref = App.REFERENCE;
+
+    let tableHtml = "";
+    if (activeRefTab === "bands") {
+      const rows = ref.bands.filter(b => !q || Object.values(b).join(" ").toLowerCase().includes(q));
+      tableHtml = `
+        <table>
+          <thead><tr><th>Bande</th><th>Fréquences (France / R1)</th><th>Statut</th><th>Puissance max</th><th>Usage &amp; Remarques</th></tr></thead>
+          <tbody>
+            ${rows.map(b => `
+              <tr>
+                <td><strong class="mono" style="color:var(--cyan)">${b.band}</strong></td>
+                <td class="mono">${b.range}</td>
+                <td><span class="badge ${b.regionStatus.includes("Primaire") ? "badge-green" : "badge-reg"}">${b.regionStatus}</span></td>
+                <td><strong class="mono">${b.power}</strong></td>
+                <td style="font-size:0.86rem;color:var(--text-muted)">${b.notes}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>`;
+    } else if (activeRefTab === "qcodes") {
+      const rows = ref.qCodes.filter(x => !q || (x.code + x.question + x.answer).toLowerCase().includes(q));
+      tableHtml = `
+        <table>
+          <thead><tr><th>Code</th><th>Question (avec ?)</th><th>Réponse / Affirmation</th></tr></thead>
+          <tbody>
+            ${rows.map(x => `
+              <tr>
+                <td><strong class="mono" style="color:var(--amber)">${x.code}</strong></td>
+                <td>${x.question}</td>
+                <td style="color:var(--text-muted)">${x.answer}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>`;
+    } else if (activeRefTab === "phonetic") {
+      const rows = ref.phonetic.filter(x => !q || (x.letter + x.word + x.morse).toLowerCase().includes(q));
+      tableHtml = `
+        <table>
+          <thead><tr><th>Caractère</th><th>Épellation OTAN / UIT</th><th>Code Morse (CW)</th></tr></thead>
+          <tbody>
+            ${rows.map(x => `
+              <tr>
+                <td><strong class="mono" style="font-size:1.05rem;color:var(--cyan)">${x.letter}</strong></td>
+                <td><strong>${x.word}</strong></td>
+                <td class="mono" style="color:var(--amber);letter-spacing:0.15em">${x.morse}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>`;
+    } else if (activeRefTab === "classes") {
+      const rows = ref.emissionClasses.filter(x => !q || (x.code + x.mode + x.detail).toLowerCase().includes(q));
+      tableHtml = `
+        <table>
+          <thead><tr><th>Classe UIT</th><th>Mode usuel</th><th>Décomposition des 3 caractères</th></tr></thead>
+          <tbody>
+            ${rows.map(x => `
+              <tr>
+                <td><strong class="mono" style="color:var(--amber)">${x.code}</strong></td>
+                <td><strong>${x.mode}</strong></td>
+                <td style="font-size:0.86rem;color:var(--text-muted)">${x.detail}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>`;
+    } else if (activeRefTab === "prefixes") {
+      const rows = ref.prefixes.filter(x => !q || (x.prefix + x.zone + x.note).toLowerCase().includes(q));
+      tableHtml = `
+        <table>
+          <thead><tr><th>Préfixe</th><th>Territoire / Pays</th><th>Précisions</th></tr></thead>
+          <tbody>
+            ${rows.map(x => `
+              <tr>
+                <td><strong class="mono" style="color:var(--cyan)">${x.prefix}</strong></td>
+                <td><strong>${x.zone}</strong></td>
+                <td style="font-size:0.86rem;color:var(--text-muted)">${x.note}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>`;
+    } else if (activeRefTab === "formulas") {
+      const rows = ref.formulas.filter(x => !q || (x.name + x.formula + x.tip).toLowerCase().includes(q));
+      tableHtml = `
+        <table>
+          <thead><tr><th>Grandeur</th><th>Formule</th><th>Unités</th><th>Astuce examen</th></tr></thead>
+          <tbody>
+            ${rows.map(x => `
+              <tr>
+                <td><strong>${x.name}</strong></td>
+                <td class="mono" style="color:var(--cyan);font-weight:700">${x.formula}</td>
+                <td class="mono" style="font-size:0.82rem;color:var(--text-muted)">${x.units}</td>
+                <td style="font-size:0.85rem;color:var(--text-muted)">${x.tip}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>`;
+    }
+
+    return `
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Mémentos &amp; Tables de référence</h1>
+          <p class="page-subtitle">Toutes les fiches indispensables à connaître sur le bout des doigts.</p>
+        </div>
+        <div style="min-width:270px">
+          <input class="input" id="ref-search" placeholder="🔍 Filtrer (40 m, QRM, J3E, dB...)" value="${refSearchQuery.replace(/"/g, "&quot;")}" />
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn ${activeRefTab === "bands" ? "active" : ""}" data-ref-tab="bands">📻 Bandes France</button>
+        <button class="tab-btn ${activeRefTab === "qcodes" ? "active" : ""}" data-ref-tab="qcodes">💬 Code Q</button>
+        <button class="tab-btn ${activeRefTab === "phonetic" ? "active" : ""}" data-ref-tab="phonetic">🔤 Alphabet OTAN</button>
+        <button class="tab-btn ${activeRefTab === "classes" ? "active" : ""}" data-ref-tab="classes">📶 Classes d'émission</button>
+        <button class="tab-btn ${activeRefTab === "prefixes" ? "active" : ""}" data-ref-tab="prefixes">🌍 Préfixes</button>
+        <button class="tab-btn ${activeRefTab === "formulas" ? "active" : ""}" data-ref-tab="formulas">📐 Formulaire complet</button>
+      </div>
+
+      <div class="table-wrap">${tableHtml}</div>
+    `;
+  }
+
+  // ============================================================
+  // RENDU PRINCIPAL & BINDING DES ÉVÉNEMENTS
+  // ============================================================
+  function bindCalculators() {
+    const updateFreq = () => {
+      const f = parseFloat($("#calc-freq")?.value);
+      const out = $("#calc-freq-out");
+      if (!out) return;
+      if (!f || f <= 0) { out.innerHTML = "Entrez une fréquence > 0 MHz"; return; }
+      const lam = 300 / f;
+      const dip = 142.5 / f;
+      const gp = 71.25 / f;
+      out.innerHTML = `λ (vide) = <strong>${lam.toFixed(3)} m</strong><br/>Dipôle λ/2 (k=0,95) ≈ <strong>${dip.toFixed(2)} m</strong> (2 × ${(dip / 2).toFixed(2)} m)<br/>Quart d'onde GP (λ/4) ≈ <strong>${gp.toFixed(2)} m</strong>`;
+    };
+
+    const updateOhm = () => {
+      const p = parseFloat($("#calc-p")?.value);
+      const r = parseFloat($("#calc-r")?.value);
+      const out = $("#calc-ohm-out");
+      if (!out) return;
+      if (!p || !r || p < 0 || r <= 0) { out.innerHTML = "Valeurs invalides"; return; }
+      const u = Math.sqrt(p * r);
+      const i = Math.sqrt(p / r);
+      const umax = u * Math.SQRT2;
+      out.innerHTML = `Ueff = <strong>${u.toFixed(2)} V</strong> (Ucrête = ${umax.toFixed(1)} V)<br/>Ieff = <strong>${i.toFixed(3)} A</strong>`;
+    };
+
+    const updateDb = () => {
+      const p1 = parseFloat($("#calc-p1")?.value);
+      const p2 = parseFloat($("#calc-p2")?.value);
+      const out = $("#calc-db-out");
+      if (!out) return;
+      if (!p1 || !p2 || p1 <= 0 || p2 <= 0) { out.innerHTML = "Puissances > 0 requises"; return; }
+      const db = 10 * Math.log10(p2 / p1);
+      const dbm2 = 10 * Math.log10(p2 * 1000);
+      out.innerHTML = `Gain / Perte = <strong>${db >= 0 ? "+" : ""}${db.toFixed(2)} dB</strong> (rapport ×${(p2 / p1).toFixed(2)})<br/>Niveau de P2 = <strong>${dbm2.toFixed(1)} dBm</strong>`;
+    };
+
+    const updateLC = () => {
+      const l = parseFloat($("#calc-l")?.value);
+      const c = parseFloat($("#calc-c")?.value);
+      const out = $("#calc-lc-out");
+      if (!out) return;
+      if (!l || !c || l <= 0 || c <= 0) { out.innerHTML = "L et C > 0 requis"; return; }
+      const fMHz = 159.15494 / Math.sqrt(l * c);
+      const xl = 2 * Math.PI * (fMHz * 1e6) * (l * 1e-6);
+      out.innerHTML = `f0 = <strong>${fMHz >= 1 ? fMHz.toFixed(3) + " MHz" : (fMHz * 1000).toFixed(1) + " kHz"}</strong><br/>Réactance à f0 : XL = XC = <strong>${xl.toFixed(1)} Ω</strong>`;
+    };
+
+    $("#calc-freq")?.addEventListener("input", updateFreq);
+    $("#calc-p")?.addEventListener("input", updateOhm);
+    $("#calc-r")?.addEventListener("input", updateOhm);
+    $("#calc-p1")?.addEventListener("input", updateDb);
+    $("#calc-p2")?.addEventListener("input", updateDb);
+    $("#calc-l")?.addEventListener("input", updateLC);
+    $("#calc-c")?.addEventListener("input", updateLC);
+
+    updateFreq();
+    updateOhm();
+    updateDb();
+    updateLC();
+  }
+
+  function startResistorQuiz() {
+    const colors = App.REFERENCE.resistorColors;
+    const d1 = 1 + Math.floor(Math.random() * 9);
+    const d2 = Math.floor(Math.random() * 10);
+    const mIdx = Math.floor(Math.random() * 6); // ×1 à ×100k
+    const tIdx = Math.random() < 0.7 ? 10 : 11; // Or ou Argent
+    const val = (d1 * 10 + d2) * colors[mIdx].mult;
+    const correctStr = `${formatOhms(val)} ${colors[tIdx].tol}`;
+    const rawWrongs = [
+      `${formatOhms(val * 10)} ${colors[tIdx].tol}`,
+      `${formatOhms(val / 10)} ${colors[tIdx].tol}`,
+      `${formatOhms((d2 * 10 + d1 || 15) * colors[mIdx].mult)} ${colors[tIdx].tol}`,
+      `${formatOhms(val * 2)} ${colors[tIdx].tol}`,
+      `${formatOhms(val * 100)} ${colors[tIdx].tol}`
+    ];
+    const wrongs = [...new Set(rawWrongs.filter(w => w !== correctStr))];
+    const choices = shuffle([correctStr, ...wrongs.slice(0, 3)]);
+    resQuizTarget = { bands: [d1, d2, mIdx, tIdx], choices, answer: choices.indexOf(correctStr), picked: null };
+    render();
+  }
+
+  function startMorseQuiz() {
+    const pool = App.REFERENCE.phonetic.slice(0, 26);
+    const pickedItems = shuffle(pool).slice(0, 4);
+    const ansIdx = Math.floor(Math.random() * 4);
+    morseQuizTarget = { choices: pickedItems, answer: ansIdx, picked: null };
+    render();
+    App.MorseEngine.play(pickedItems[ansIdx].letter, 14, 700, null);
+  }
+
+  function bindViewEvents() {
+    // Quick navigation buttons
+    $$("[data-go]").forEach(btn => btn.addEventListener("click", () => navigate(btn.dataset.go)));
+
+    // Dashboard actions
+    $("#dash-start-wrong")?.addEventListener("click", () => startPractice("wrong"));
+    $("#dash-start-calc")?.addEventListener("click", () => startPractice("calc"));
+
+    // Courses
+    $$("[data-cfilter]").forEach(b => b.addEventListener("click", () => { courseFilter = b.dataset.cfilter; render(); }));
+    $$("[data-open-course]").forEach(el => el.addEventListener("click", () => { activeCourseId = el.dataset.openCourse; render(); window.scrollTo({ top: 0 }); }));
+    $("#course-back")?.addEventListener("click", () => { activeCourseId = null; render(); });
+    $("#course-back-bottom")?.addEventListener("click", () => { activeCourseId = null; render(); });
+    $("#course-toggle-done")?.addEventListener("click", () => {
+      const idx = state.completedCourses.indexOf(activeCourseId);
+      if (idx >= 0) { state.completedCourses.splice(idx, 1); toast("Chapitre retiré des maîtrisés."); }
+      else { state.completedCourses.push(activeCourseId); toast("✓ Chapitre marqué comme maîtrisé !"); }
+      saveState();
+      render();
+    });
+    const launchChapterPractice = () => { const cid = activeCourseId; activeCourseId = null; startPractice("chapter", cid); };
+    $("#course-practice-btn")?.addEventListener("click", launchChapterPractice);
+    $("#course-practice-bottom")?.addEventListener("click", launchChapterPractice);
+
+    // Practice QCM
+    $$("[data-start-practice]").forEach(el => el.addEventListener("click", () => startPractice(el.dataset.startPractice)));
+    $("#practice-quit")?.addEventListener("click", () => { practiceSession = null; render(); });
+    $("#practice-finish")?.addEventListener("click", () => { if (practiceSession) { practiceSession.finished = true; render(); } });
+    $("#practice-bookmark")?.addEventListener("click", () => {
+      const q = practiceSession.questions[practiceSession.index];
+      const i = state.bookmarks.indexOf(q.id);
+      if (i >= 0) { state.bookmarks.splice(i, 1); toast("Retiré des favoris."); }
+      else { state.bookmarks.push(q.id); toast("★ Question ajoutée aux favoris."); }
+      saveState();
+      render();
+    });
+    $$("[data-practice-choice]").forEach(btn => btn.addEventListener("click", () => {
+      if (!practiceSession || practiceSession.selected !== null) return;
+      const choiceIdx = Number(btn.dataset.practiceChoice);
+      const q = practiceSession.questions[practiceSession.index];
+      const ok = choiceIdx === q.answer;
+      practiceSession.selected = choiceIdx;
+      practiceSession.answeredCount++;
+      if (ok) practiceSession.score++;
+
+      if (!practiceSession.isInfiniteCalc) {
+        const prev = state.answeredQuestions[q.id] || { attempts: 0, wrongCount: 0, correct: false };
+        prev.attempts++;
+        prev.correct = ok;
+        if (!ok) prev.wrongCount++;
+        state.answeredQuestions[q.id] = prev;
+        saveState();
+      }
+      render();
+    }));
+    $("#practice-next")?.addEventListener("click", () => {
+      if (!practiceSession) return;
+      if (practiceSession.isInfiniteCalc) {
+        practiceSession.questions.push(App.generateCalcQuestion());
+        practiceSession.index++;
+        practiceSession.selected = null;
+      } else if (practiceSession.index + 1 < practiceSession.questions.length) {
+        practiceSession.index++;
+        practiceSession.selected = null;
+      } else {
+        practiceSession.finished = true;
+      }
+      render();
+    });
+
+    // Exam simulator
+    $$("[data-start-exam]").forEach(b => b.addEventListener("click", () => startExam(b.dataset.startExam)));
+    $("#exam-new")?.addEventListener("click", () => { examSession = null; render(); });
+    $$("[data-exam-rev]").forEach(b => b.addEventListener("click", () => { examSession.reviewFilter = b.dataset.examRev; render(); }));
+    $$("[data-exam-choice]").forEach(b => b.addEventListener("click", () => {
+      examSession.answers[examSession.index] = Number(b.dataset.examChoice);
+      render();
+    }));
+    $("#exam-flag")?.addEventListener("click", () => {
+      examSession.flagged[examSession.index] = !examSession.flagged[examSession.index];
+      render();
+    });
+    $("#exam-prev")?.addEventListener("click", () => { if (examSession.index > 0) { examSession.index--; render(); } });
+    $("#exam-next")?.addEventListener("click", () => { if (examSession.index < examSession.questions.length - 1) { examSession.index++; render(); } });
+    $$("[data-exam-jump]").forEach(b => b.addEventListener("click", () => { examSession.index = Number(b.dataset.examJump); render(); }));
+    const confirmSubmit = () => {
+      const unanswered = examSession.answers.filter(a => a === null).length;
+      if (unanswered > 0 && !confirm(`Il reste ${unanswered} question(s) sans réponse (rappel : aucun point négatif !). Corriger quand même ?`)) return;
+      finishExam(false);
+    };
+    $("#exam-submit")?.addEventListener("click", confirmSubmit);
+    $("#exam-submit-bottom")?.addEventListener("click", confirmSubmit);
+
+    // Flashcards
+    $$("[data-fc-deck]").forEach(b => b.addEventListener("click", () => { buildFlashcards(b.dataset.fcDeck); render(); }));
+    $("#flashcard-el")?.addEventListener("click", () => { flashcardFlipped = !flashcardFlipped; $("#flashcard-el").classList.toggle("flipped", flashcardFlipped); });
+    $$("[data-fc-rate]").forEach(b => b.addEventListener("click", () => {
+      const card = flashcardList[flashcardIndex];
+      state.flashcardStatus[card.id] = b.dataset.fcRate;
+      saveState();
+      flashcardIndex = (flashcardIndex + 1) % flashcardList.length;
+      flashcardFlipped = false;
+      render();
+    }));
+    $("#fc-prev")?.addEventListener("click", () => { flashcardIndex = (flashcardIndex - 1 + flashcardList.length) % flashcardList.length; flashcardFlipped = false; render(); });
+    $("#fc-next")?.addEventListener("click", () => { flashcardIndex = (flashcardIndex + 1) % flashcardList.length; flashcardFlipped = false; render(); });
+    $("#fc-shuffle")?.addEventListener("click", () => { flashcardList = shuffle(flashcardList); flashcardIndex = 0; flashcardFlipped = false; toast("Cartes mélangées !"); render(); });
+
+    // Tools
+    $$("[data-tool-tab]").forEach(b => b.addEventListener("click", () => { App.MorseEngine.stop(); activeToolTab = b.dataset.toolTab; render(); }));
+    if (currentView === "tools" && activeToolTab === "calc") bindCalculators();
+
+    [0, 1, 2, 3].forEach(idx => {
+      $(`#res-b${idx}`)?.addEventListener("change", (e) => { resBands[idx] = Number(e.target.value); render(); });
+    });
+    $("#res-quiz-start")?.addEventListener("click", startResistorQuiz);
+    $("#res-quiz-new")?.addEventListener("click", startResistorQuiz);
+    $$("[data-res-pick]").forEach(b => b.addEventListener("click", () => {
+      resQuizTarget.picked = Number(b.dataset.resPick);
+      render();
+    }));
+
+    // Morse controls
+    const morseTextEl = $("#morse-text");
+    const morseWpmEl = $("#morse-wpm");
+    const morseFreqEl = $("#morse-freq");
+    morseTextEl?.addEventListener("input", () => {
+      const enc = $("#morse-encoded");
+      if (enc) enc.textContent = App.MorseEngine.encode(morseTextEl.value);
+    });
+    morseWpmEl?.addEventListener("input", () => { $("#morse-wpm-val").textContent = morseWpmEl.value; });
+    morseFreqEl?.addEventListener("input", () => { $("#morse-freq-val").textContent = morseFreqEl.value; });
+    $("#morse-play")?.addEventListener("click", () => {
+      const lamp = $("#morse-lamp");
+      App.MorseEngine.play(
+        morseTextEl.value,
+        Number(morseWpmEl.value),
+        Number(morseFreqEl.value),
+        (on) => lamp && lamp.classList.toggle("on", on)
+      );
+    });
+    $("#morse-stop")?.addEventListener("click", () => App.MorseEngine.stop());
+    $$("[data-morse-preset]").forEach(b => b.addEventListener("click", () => {
+      morseTextEl.value = b.dataset.morsePreset;
+      $("#morse-encoded").textContent = App.MorseEngine.encode(morseTextEl.value);
+    }));
+    $("#morse-quiz-play")?.addEventListener("click", startMorseQuiz);
+    $("#morse-quiz-replay")?.addEventListener("click", () => {
+      if (morseQuizTarget) App.MorseEngine.play(morseQuizTarget.choices[morseQuizTarget.answer].letter, 14, 700, null);
+    });
+    $$("[data-morse-pick]").forEach(b => b.addEventListener("click", () => {
+      if (!morseQuizTarget || morseQuizTarget.picked !== null) return;
+      morseQuizTarget.picked = Number(b.dataset.morsePick);
+      morseQuizScore.total++;
+      if (morseQuizTarget.picked === morseQuizTarget.answer) morseQuizScore.ok++;
+      render();
+    }));
+
+    // Reference tabs & search
+    $$("[data-ref-tab]").forEach(b => b.addEventListener("click", () => { activeRefTab = b.dataset.refTab; render(); }));
+    const searchEl = $("#ref-search");
+    if (searchEl) {
+      searchEl.addEventListener("input", (e) => {
+        refSearchQuery = e.target.value;
+        const pos = searchEl.selectionStart;
+        render();
+        const newEl = $("#ref-search");
+        if (newEl) { newEl.focus(); newEl.setSelectionRange(pos, pos); }
+      });
+    }
+  }
+
+  function render() {
+    const root = $("#main-content");
+    let html = "";
+    switch (currentView) {
+      case "dashboard": html = renderDashboard(); break;
+      case "courses": html = renderCourses(); break;
+      case "practice": html = renderPractice(); break;
+      case "exam": html = renderExam(); break;
+      case "flashcards": html = renderFlashcards(); break;
+      case "tools": html = renderTools(); break;
+      case "reference": html = renderReference(); break;
+      default: html = renderDashboard();
+    }
+    root.innerHTML = html;
+    bindViewEvents();
+  }
+
+  // ============================================================
+  // INITIALISATION GLOBALE
+  // ============================================================
+  document.addEventListener("DOMContentLoaded", () => {
+    applyTheme();
+    updateSidebarProgress();
+
+    $$(".nav-item").forEach(btn => {
+      btn.addEventListener("click", () => navigate(btn.dataset.view));
+    });
+
+    const toggleTheme = () => {
+      state.theme = state.theme === "dark" ? "light" : "dark";
+      applyTheme();
+      saveState();
+    };
+    $("#theme-toggle").addEventListener("click", toggleTheme);
+    $("#theme-toggle-mobile").addEventListener("click", toggleTheme);
+
+    $("#reset-progress-btn").addEventListener("click", () => {
+      if (!confirm("Effacer toute votre progression, vos favoris et l'historique des examens blancs ?")) return;
+      localStorage.removeItem(STORAGE_KEY);
+      state = loadState();
+      practiceSession = null;
+      examSession = null;
+      stopExamTimer();
+      saveState();
+      toast("Progression réinitialisée.");
+      render();
+    });
+
+    $("#menu-toggle").addEventListener("click", () => {
+      $("#sidebar").classList.toggle("open");
+      $("#sidebar-backdrop").classList.toggle("open");
+    });
+    $("#sidebar-backdrop").addEventListener("click", closeMobileSidebar);
+
+    // Keyboard shortcut: Space flips flashcard
+    document.addEventListener("keydown", (e) => {
+      if (currentView === "flashcards" && e.code === "Space" && document.activeElement.tagName !== "INPUT") {
+        e.preventDefault();
+        const el = $("#flashcard-el");
+        if (el) { flashcardFlipped = !flashcardFlipped; el.classList.toggle("flipped", flashcardFlipped); }
+      }
+    });
+
+    render();
+  });
+})();
