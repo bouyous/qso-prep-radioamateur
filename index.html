@@ -3,9 +3,154 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>QSO Prep — Révision Licence Radioamateur ANFR / HAREC</title>
-  <meta name="description" content="Application complète pour apprendre et réviser le certificat d'opérateur radioamateur français (ANFR / HAREC) : cours, QCM, examen blanc chronométré, flashcards, outils RF et Morse CW." />
-  <link rel="stylesheet" href="css/style.css?v=4" />
+  <title>QSO Prep — Licence Radioamateur ANFR / HAREC : Cours, 180 QCM &amp; Examen Blanc Gratuit</title>
+  <meta name="description" content="Préparez gratuitement la licence radioamateur française (examen ANFR HAREC) : 12 cours complets inspirés d'Exam'1 / F6KGL, 180 QCM d'annales 2016-2026 avec schémas, examens blancs chronométrés (+1/0), flashcards, calculateurs RF, code Q, bandes France et Morse CW." />
+  <meta name="keywords" content="licence radioamateur, examen radioamateur ANFR, certificat opérateur HAREC, cours radioamateur gratuit, QCM radioamateur, examen blanc radioamateur, Exam1, F6KGL, réglementation radioamateur France, technique radioélectricité, bandes fréquences radioamateur ARCEP, code Q, alphabet phonétique OTAN, ROS SWR, antenne dipôle, code Morse CW" />
+  <meta name="author" content="QSO Prep" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+  <meta name="theme-color" content="#06b6d4" />
+
+  <!-- Canonical & Langue -->
+  <link rel="canonical" href="https://bouyous.github.io/qso-prep-radioamateur/" />
+  <link rel="alternate" hreflang="fr-FR" href="https://bouyous.github.io/qso-prep-radioamateur/" />
+  <link rel="alternate" hreflang="fr" href="https://bouyous.github.io/qso-prep-radioamateur/" />
+  <link rel="alternate" hreflang="x-default" href="https://bouyous.github.io/qso-prep-radioamateur/" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="manifest" href="manifest.webmanifest" />
+
+  <!-- Open Graph (Google, Bing, Facebook, WhatsApp, Discord, LinkedIn) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="fr_FR" />
+  <meta property="og:site_name" content="QSO Prep — Licence Radioamateur ANFR / HAREC" />
+  <meta property="og:url" content="https://bouyous.github.io/qso-prep-radioamateur/" />
+  <meta property="og:title" content="QSO Prep — Apprendre et réviser la Licence Radioamateur (ANFR / HAREC)" />
+  <meta property="og:description" content="Application gratuite de formation radioamateur : 12 cours illustrés (Réglementation + Technique), 180 QCM d'annales ANFR 2016–2026, examens blancs chronométrés, flashcards, calculateurs RF et entraîneur Morse CW." />
+  <meta property="og:image" content="https://bouyous.github.io/qso-prep-radioamateur/og-image.svg" />
+  <meta property="og:image:alt" content="QSO Prep — Formation gratuite à la licence radioamateur ANFR HAREC" />
+
+  <!-- Twitter / X Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="QSO Prep — Révision Licence Radioamateur ANFR / HAREC" />
+  <meta name="twitter:description" content="12 cours complets HAREC, 180 QCM d'annales ANFR avec schémas, examens blancs chronométrés, outils RF et Morse CW. 100 % gratuit." />
+  <meta name="twitter:image" content="https://bouyous.github.io/qso-prep-radioamateur/og-image.svg" />
+
+  <!-- Données structurées JSON-LD (Google, Bing & IA de recherche GEO) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://bouyous.github.io/qso-prep-radioamateur/#website",
+        "url": "https://bouyous.github.io/qso-prep-radioamateur/",
+        "name": "QSO Prep — Licence Radioamateur ANFR / HAREC",
+        "description": "Plateforme gratuite d'apprentissage et de révision pour l'examen du certificat d'opérateur radioamateur français (ANFR / HAREC).",
+        "inLanguage": "fr-FR"
+      },
+      {
+        "@type": "WebApplication",
+        "@id": "https://bouyous.github.io/qso-prep-radioamateur/#app",
+        "name": "QSO Prep — Révision Licence Radioamateur ANFR / HAREC",
+        "url": "https://bouyous.github.io/qso-prep-radioamateur/",
+        "applicationCategory": "EducationalApplication",
+        "operatingSystem": "Web, Windows, macOS, Linux, Android, iOS",
+        "inLanguage": "fr-FR",
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "EUR"
+        },
+        "featureList": [
+          "12 cours complets HAREC (Réglementation et Technique)",
+          "180 questions QCM d'annales ANFR 2016-2026 avec schémas SVG",
+          "Simulateur d'examen blanc ANFR chronométré (+1 / 0 sans points négatifs)",
+          "Générateur infini d'exercices de calculs radioélectriques",
+          "Flashcards 3D (HAREC, Code Q, Alphabet OTAN)",
+          "Calculateurs RF (longueur d'onde, dipôle, loi d'Ohm, décibels, Thomson LC)",
+          "Décodeur et quiz du code couleurs des résistances",
+          "Synthétiseur et quiz auditif Code Morse CW (Web Audio)",
+          "Mémento des bandes de fréquences radioamateur en France (ARCEP 2012-1241)"
+        ]
+      },
+      {
+        "@type": "Course",
+        "@id": "https://bouyous.github.io/qso-prep-radioamateur/#course",
+        "name": "Formation complète au certificat d'opérateur radioamateur (ANFR / HAREC)",
+        "description": "Cours structuré en 12 chapitres couvrant la réglementation (UIT, CEPT, ARCEP, ANFR, bandes, puissances, indicatifs, code Q, sécurité, CEM) et la technique radioélectrique (électricité, alternatif, RLC, semi-conducteurs, AOP, superhétérodyne, DSP/SDR, antennes, lignes coaxiales/ROS, propagation ionosphérique, mesures).",
+        "inLanguage": "fr-FR",
+        "isAccessibleForFree": true,
+        "educationalLevel": "Débutant à Confirmé (HAREC CEPT T/R 61-02)",
+        "provider": {
+          "@type": "Organization",
+          "name": "QSO Prep",
+          "url": "https://bouyous.github.io/qso-prep-radioamateur/"
+        },
+        "hasCourseInstance": {
+          "@type": "CourseInstance",
+          "courseMode": "online",
+          "courseWorkload": "PT15H"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://bouyous.github.io/qso-prep-radioamateur/#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Comment se déroule l'examen de la licence radioamateur ANFR en France ?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "L'examen officiel organisé gratuitement par l'ANFR (niveau européen HAREC) se déroule sur ordinateur et comprend deux épreuves QCM : Réglementation (20 questions en 15 minutes) et Technique (20 questions en 30 minutes). Il faut obtenir au moins 10/20 à chaque épreuve. En cas de réussite à une seule épreuve, son bénéfice est conservé 1 an (avec un délai de carence de 2 mois avant de repasser l'épreuve échouée)."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Y a-t-il des points négatifs à l'examen radioamateur ANFR ?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Non. Depuis juin 2021, les points négatifs ont été supprimés : chaque bonne réponse rapporte +1 point, et une mauvaise réponse ou une absence de réponse vaut 0 point. Il est donc conseillé de répondre à toutes les questions."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Combien coûte la licence radioamateur en France ?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "La licence radioamateur est totalement gratuite en France : l'examen ANFR et la délivrance de l'indicatif sont gratuits, et la taxe annuelle (ancienne redevance de 46 €) a été supprimée par la loi de finances pour 2019. Le certificat HAREC est valable à vie."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Quelles sont les puissances maximales autorisées aux radioamateurs en France (HAREC) ?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Selon la décision ARCEP n° 2012-1241, la puissance crête maximale à la sortie de l'émetteur (PCSE) pour un opérateur HAREC est de 500 W de 1,8 à 24,99 MHz (HF), 250 W sur la bande des 10 m (28 à 29,7 MHz) et 120 W à partir de 50 MHz (VHF, UHF, SHF). Exceptions en PIRE : 15 W PIRE sur la bande des 60 m (5 351,5 à 5 366,5 kHz) et 1 W PIRE sur les bandes 2200 m et 630 m."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Que signifient les classes d'émission A1A, A3E, J3E, F3E, G3E et F1B ?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Les classes d'émission UIT comportent 3 caractères (modulation, nature du signal, information) : A1A = télégraphie Morse (CW), A3E = téléphonie AM, J3E = téléphonie en bande latérale unique à porteuse supprimée (BLU/SSB), F3E = téléphonie FM, G3E = téléphonie en modulation de phase (PM), et F1B = télégraphie automatique en FSK (RTTY)."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Comment calculer la longueur d'onde et la taille d'une antenne dipôle ?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "La longueur d'onde dans le vide est donnée par λ (en mètres) = 300 / f (en MHz). Pour un dipôle demi-onde physique (facteur de raccourcissement 0,95), la longueur totale vaut L ≈ 142,5 / f (en MHz), soit environ 10 m sur la bande des 20 m (14,2 MHz) et 20 m sur la bande des 40 m (7,1 MHz)."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <link rel="stylesheet" href="css/style.css?v=5" />
 </head>
 <body>
   <div class="app-shell">
@@ -104,9 +249,27 @@
     </header>
     <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
 
-    <!-- Main Workspace -->
+    <!-- Main Workspace (pré-rendu sémantique indexable pour Google, Bing et moteurs IA avant hydratation JS) -->
     <main class="main-content" id="main-content">
-      <!-- Dynamic view content rendered here -->
+      <article class="card">
+        <h1>QSO Prep — Apprendre et réviser la Licence Radioamateur ANFR (HAREC)</h1>
+        <p>
+          <strong>QSO Prep</strong> est une application web gratuite et complète pour préparer l'examen officiel du
+          <strong>certificat d'opérateur des services d'amateur (HAREC)</strong> organisé par l'<strong>ANFR</strong> en France.
+          Inspirée des cours de référence <strong>Exam'1 / F6KGL (F6GPX)</strong>, elle réunit cours illustrés,
+          <strong>180 QCM d'annales (2016–2026)</strong>, examens blancs chronométrés, flashcards, calculateurs RF et entraîneur Morse CW.
+        </p>
+
+        <h2>Programme officiel ANFR HAREC : 12 cours complets</h2>
+        <ul>
+          <li><strong>Réglementation (20 questions / 15 min)</strong> : UIT, CEPT (T/R 61-01 &amp; 61-02), ARCEP (décision 2012-1241), ANFR, classes d'émission (A1A, A3E, J3E, F3E, G3E, F1B, J2B, C3F), indicatifs français et DROM-COM, alphabet phonétique OTAN, Code Q, bandes de fréquences France (500 W / 250 W / 120 W / 15 W PIRE 60 m), journal de trafic obligatoire (1 an), déclaration &gt; 5 W PAR, sécurité électrique (30 mA) et CEM.</li>
+          <li><strong>Technique (20 questions / 30 min)</strong> : loi d'Ohm, puissance, code couleurs des résistances, pont de Wheatstone, courant alternatif, Fourier, bobines, condensateurs, transformateurs, décibels (dB / dBm), résonance LC (Thomson), filtres, diodes (Zener, Varicap, LED), transistors, AOP, portes logiques, récepteur superhétérodyne, DSP / SDR (Nyquist-Shannon, CAN/CNA, I/Q), antennes (dipôle λ/2, Ground Plane λ/4, Yagi-Uda, dBi/dBd, PAR/PIRE), câbles coaxiaux, ROS/SWR, baluns, propagation ionosphérique (couches D, E, F1, F2, MUF/FOT/LUF, E-sporadique) et appareils de mesure.</li>
+        </ul>
+
+        <h2>Questions fréquentes sur la licence radioamateur en France</h2>
+        <p><strong>Barème ANFR :</strong> +1 point par bonne réponse, 0 point négatif depuis juin 2021, seuil 10/20 par épreuve. Examen et indicatif 100 % gratuits (redevance supprimée en 2019), certificat valable à vie.</p>
+        <p><strong>Outils gratuits inclus :</strong> calculateur longueur d'onde et dipôle (λ = 300 / f), calculateur Ohm/puissance, convertisseur décibels, résonance LC, décodeur code couleurs résistances, synthétiseur et quiz auditif Code Morse CW, et mémento complet des bandes radioamateur en France.</p>
+      </article>
     </main>
   </div>
 
@@ -114,12 +277,12 @@
   <div class="toast-container" id="toast-container" aria-live="polite"></div>
 
   <!-- Classic defer scripts for full file:// and http:// compatibility -->
-  <script defer src="js/data-reference.js?v=4"></script>
-  <script defer src="js/data-courses.js?v=4"></script>
-  <script defer src="js/data-questions.js?v=4"></script>
-  <script defer src="js/data-annales.js?v=4"></script>
-  <script defer src="js/tools.js?v=4"></script>
-  <script defer src="js/sync.js?v=4"></script>
-  <script defer src="js/app.js?v=4"></script>
+  <script defer src="js/data-reference.js?v=5"></script>
+  <script defer src="js/data-courses.js?v=5"></script>
+  <script defer src="js/data-questions.js?v=5"></script>
+  <script defer src="js/data-annales.js?v=5"></script>
+  <script defer src="js/tools.js?v=5"></script>
+  <script defer src="js/sync.js?v=5"></script>
+  <script defer src="js/app.js?v=5"></script>
 </body>
 </html>
