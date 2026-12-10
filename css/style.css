@@ -808,6 +808,7 @@ code {
 }
 
 .diagram-box {
+  position: relative;
   background: var(--bg-input);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -815,6 +816,115 @@ code {
   margin: 18px 0;
   overflow-x: auto;
   text-align: center;
+  cursor: zoom-in;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.diagram-box:hover,
+.diagram-box:focus-visible {
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 2px var(--cyan-soft);
+  outline: none;
+}
+
+.diagram-zoom-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 8px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--cyan-soft);
+  border: 1px solid rgba(6, 182, 212, 0.35);
+  color: var(--cyan);
+  font-size: 0.76rem;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  pointer-events: none;
+}
+
+/* Fullscreen Diagram Lightbox */
+.diagram-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: rgba(7, 11, 20, 0.95);
+  backdrop-filter: blur(8px);
+  display: flex;
+  flex-direction: column;
+  padding: 12px;
+  animation: fadeInUp 0.18s ease;
+}
+
+.diagram-lightbox-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.diagram-lightbox-title {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--text-strong);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 55vw;
+}
+
+.diagram-lightbox-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.diagram-lightbox-stage {
+  flex: 1;
+  margin-top: 10px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--bg-input);
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y pinch-zoom;
+  display: flex;
+  padding: 16px;
+}
+
+.diagram-lightbox-inner {
+  flex-shrink: 0;
+  transition: width 0.15s ease;
+  margin: auto;
+}
+
+.diagram-lightbox-inner svg {
+  width: 100% !important;
+  max-width: none !important;
+  height: auto !important;
+  display: block;
+}
+
+@media (max-width: 1024px) {
+  .diagram-lightbox {
+    padding: 8px;
+  }
+  .diagram-lightbox-title {
+    max-width: 100%;
+    order: 2;
+    width: 100%;
+    font-size: 0.82rem;
+  }
+  .diagram-lightbox-controls {
+    width: 100%;
+    justify-content: space-between;
+  }
 }
 
 .diagram-caption {
