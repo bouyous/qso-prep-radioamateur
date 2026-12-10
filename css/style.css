@@ -927,6 +927,132 @@ code {
   }
 }
 
+/* ============================================================
+   LECTEUR AUDIO FLOTTANT & MODE PODCAST TRANSPORTS EN COMMUN
+   ============================================================ */
+body.has-audio-bar .main-content {
+  padding-bottom: 120px;
+}
+
+.podcast-banner {
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.14), rgba(6, 182, 212, 0.1));
+  border: 1px solid rgba(139, 92, 246, 0.36);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  margin-bottom: 18px;
+}
+
+.audio-player-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 150;
+  background: var(--bg-elevated);
+  border-top: 1px solid var(--cyan);
+  box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.42);
+}
+
+.audio-progress-line {
+  width: 100%;
+  height: 3px;
+  background: var(--bg-input);
+}
+
+.audio-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--cyan), var(--amber));
+  transition: width 0.25s ease;
+}
+
+.audio-bar-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 10px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.audio-bar-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 220px;
+}
+
+.audio-pulse {
+  font-size: 1.25rem;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--cyan-soft);
+  flex-shrink: 0;
+}
+
+.audio-pulse.playing {
+  animation: pulse 1.4s infinite;
+  background: linear-gradient(135deg, var(--cyan-soft), var(--amber-soft));
+}
+
+.audio-bar-text {
+  min-width: 0;
+}
+
+.audio-bar-title {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--text-strong);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.audio-bar-sub {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.audio-bar-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.audio-voice-select {
+  width: auto !important;
+  max-width: 155px;
+  padding: 6px 8px !important;
+  font-size: 0.78rem !important;
+}
+
+@media (max-width: 780px) {
+  body.has-audio-bar .main-content {
+    padding-bottom: 148px;
+  }
+  .audio-bar-inner {
+    padding: 9px 12px;
+    gap: 8px;
+  }
+  .audio-bar-controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .audio-voice-select {
+    display: none;
+  }
+}
+
 .diagram-caption {
   font-size: 0.82rem;
   color: var(--text-muted);
