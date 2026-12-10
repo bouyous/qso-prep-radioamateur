@@ -442,61 +442,55 @@ window.RadioApp.DIAGRAMS = {
 
   propagation: () => `
     <div class="diagram-box">
-      <svg viewBox="0 0 670 230" width="100%" style="max-width:670px" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <svg viewBox="0 0 670 245" width="100%" style="max-width:670px" fill="none" xmlns="http://www.w3.org/2000/svg">
         <!-- Séparation JOUR (gauche) / NUIT (droite) -->
-        <text x="205" y="16" fill="#fcd34d" font-size="11.5" font-weight="800" text-anchor="middle">☀️ JOUR (Soleil ionise D, E, F1, F2)</text>
-        <text x="530" y="16" fill="#a78bfa" font-size="11.5" font-weight="800" text-anchor="middle">🌙 NUIT (D disparaît · F1+F2 = F)</text>
-        <line x1="406" y1="6" x2="406" y2="148" stroke="rgba(148,163,184,0.35)" stroke-dasharray="4 4" stroke-width="1.5"/>
+        <text x="208" y="18" fill="#fcd34d" font-size="11.5" font-weight="800" text-anchor="middle">☀️ JOUR (Soleil ionise D, E, F1, F2)</text>
+        <text x="532" y="18" fill="#a78bfa" font-size="11.5" font-weight="800" text-anchor="middle">🌙 NUIT (D disparaît · F1+F2 = F)</text>
+        <line x1="406" y1="8" x2="406" y2="152" stroke="rgba(148,163,184,0.35)" stroke-dasharray="4 4" stroke-width="1.5"/>
 
-        <!-- Couche F2 / F -->
-        <rect x="18" y="26" width="382" height="28" rx="6" fill="rgba(6,182,212,0.16)" stroke="rgba(6,182,212,0.45)"/>
-        <text x="28" y="44" fill="#67e8f9" font-size="10.5" font-weight="700">F2 (220–400 km) : DX 20 m / 15 m / 10 m</text>
+        <!-- Couches ionosphériques (fond) -->
+        <rect x="18" y="30" width="382" height="28" rx="6" fill="rgba(6,182,212,0.16)" stroke="rgba(6,182,212,0.45)"/>
+        <rect x="414" y="30" width="238" height="44" rx="6" fill="rgba(139,92,246,0.18)" stroke="rgba(139,92,246,0.5)"/>
+        <rect x="18" y="62" width="382" height="22" rx="5" fill="rgba(6,182,212,0.1)" stroke="rgba(6,182,212,0.3)"/>
+        <rect x="18" y="88" width="382" height="22" rx="5" fill="rgba(139,92,246,0.13)" stroke="rgba(139,92,246,0.35)"/>
+        <rect x="18" y="114" width="382" height="24" rx="5" fill="rgba(239,68,68,0.13)" stroke="rgba(239,68,68,0.45)"/>
 
-        <rect x="414" y="26" width="238" height="44" rx="6" fill="rgba(139,92,246,0.18)" stroke="rgba(139,92,246,0.5)"/>
-        <text x="424" y="45" fill="#c4b5fd" font-size="10.5" font-weight="700">Couche F unique (~300 km)</text>
-        <text x="424" y="61" fill="#cbd5e1" font-size="9.5">Ouvre le 80 m / 40 m au DX !</text>
+        <!-- Trajectoires (dessinées SOUS les textes) -->
+        <path d="M80 206 L34 26" stroke="#ef4444" stroke-width="1.8" stroke-dasharray="4 3" opacity="0.85"/>
+        <path d="M80 206 L250 48 L368 196 L496 58 L612 206" stroke="#06b6d4" stroke-width="2.4" opacity="0.82"/>
+        <path d="M84 209 Q136 198 182 200" stroke="#f59e0b" stroke-width="2.5"/>
 
-        <!-- Couche F1 (jour) -->
-        <rect x="18" y="58" width="382" height="22" rx="5" fill="rgba(6,182,212,0.1)" stroke="rgba(6,182,212,0.3)"/>
-        <text x="28" y="73" fill="#94a3b8" font-size="10">F1 (150–220 km, jour)</text>
+        <!-- Textes des couches (au premier plan, bien lisibles) -->
+        <text x="54" y="48" fill="#67e8f9" font-size="10.5" font-weight="700">F2 (220–400 km) : DX 20 m / 15 m / 10 m</text>
+        <text x="424" y="49" fill="#c4b5fd" font-size="10.5" font-weight="700">Couche F unique (~300 km)</text>
+        <text x="424" y="65" fill="#cbd5e1" font-size="9.5">Ouvre le 80 m / 40 m au DX !</text>
+        <text x="54" y="77" fill="#cbd5e1" font-size="10">F1 (150–220 km, jour)</text>
+        <text x="54" y="103" fill="#c4b5fd" font-size="10" font-weight="700">E (90–130 km) : rebonds moyens &amp; E-sporadique (été)</text>
+        <text x="54" y="130" fill="#fca5a5" font-size="10" font-weight="700">D (50–90 km) : ABSORBE 160 m / 80 m le jour !</text>
+        <text x="532" y="124" fill="#6ee7b7" font-size="10" font-weight="700" text-anchor="middle">Pas de couche D → plus d'absorption !</text>
 
-        <!-- Couche E (jour + Es) -->
-        <rect x="18" y="84" width="382" height="22" rx="5" fill="rgba(139,92,246,0.13)" stroke="rgba(139,92,246,0.35)"/>
-        <text x="28" y="99" fill="#c4b5fd" font-size="10" font-weight="700">E (90–130 km) : rebonds moyens &amp; E-sporadique (été)</text>
-
-        <!-- Couche D (jour uniquement) -->
-        <rect x="18" y="110" width="382" height="24" rx="5" fill="rgba(239,68,68,0.13)" stroke="rgba(239,68,68,0.45)"/>
-        <text x="28" y="126" fill="#fca5a5" font-size="10" font-weight="700">D (50–90 km) : ABSORBE 160 m / 80 m le jour !</text>
-
-        <text x="530" y="118" fill="#6ee7b7" font-size="10" font-weight="700" text-anchor="middle">Pas de couche D → plus d'absorption !</text>
+        <!-- Étiquette f > MUF placée bien à l'écart sous la couche D -->
+        <rect x="20" y="148" width="112" height="18" rx="4" fill="rgba(15,23,42,0.85)" stroke="rgba(239,68,68,0.5)"/>
+        <text x="76" y="160" fill="#fca5a5" font-size="9.5" font-weight="700" text-anchor="middle">f &gt; MUF → espace</text>
 
         <!-- Terre courbe -->
-        <path d="M18 206 Q335 164 652 206" stroke="#10b981" stroke-width="3" fill="rgba(16,185,129,0.08)"/>
-        <circle cx="80" cy="196" r="5.5" fill="#f59e0b"/>
-        <text x="80" y="218" fill="#f59e0b" font-size="11" font-weight="800" text-anchor="middle">TX</text>
+        <path d="M18 220 Q335 178 652 220" stroke="#10b981" stroke-width="3" fill="rgba(16,185,129,0.08)"/>
+        <circle cx="80" cy="210" r="5.5" fill="#f59e0b"/>
+        <text x="80" y="234" fill="#f59e0b" font-size="11" font-weight="800" text-anchor="middle">TX</text>
 
-        <circle cx="348" cy="184" r="5" fill="#10b981"/>
-        <text x="348" y="216" fill="#10b981" font-size="10.5" font-weight="700" text-anchor="middle">RX (1er bond)</text>
+        <circle cx="368" cy="199" r="5" fill="#10b981"/>
+        <text x="368" y="232" fill="#10b981" font-size="10.5" font-weight="700" text-anchor="middle">RX (1er bond)</text>
 
-        <circle cx="604" cy="196" r="5" fill="#06b6d4"/>
-        <text x="604" y="218" fill="#06b6d4" font-size="10.5" font-weight="700" text-anchor="middle">RX (DX 2e bond)</text>
+        <circle cx="612" cy="210" r="5" fill="#06b6d4"/>
+        <text x="612" y="234" fill="#06b6d4" font-size="10.5" font-weight="700" text-anchor="middle">RX (DX 2e bond)</text>
 
-        <!-- Onde > MUF traverse vers l'espace -->
-        <path d="M80 192 L145 14" stroke="#ef4444" stroke-width="1.8" stroke-dasharray="4 3"/>
-        <text x="154" y="22" fill="#fca5a5" font-size="9.5" font-weight="700">f &gt; MUF (espace)</text>
-
-        <!-- Trajet onde de ciel 2 bonds -->
-        <path d="M80 192 L214 40 L348 182 L476 48 L604 192" stroke="#06b6d4" stroke-width="2.4"/>
-
-        <!-- Onde de sol -->
-        <path d="M84 195 Q132 184 176 186" stroke="#f59e0b" stroke-width="2.5"/>
-        <text x="130" y="177" fill="#fcd34d" font-size="9.5" font-weight="700" text-anchor="middle">Onde de sol</text>
+        <text x="136" y="191" fill="#fcd34d" font-size="9.5" font-weight="700" text-anchor="middle">Onde de sol</text>
 
         <!-- Zone de silence -->
-        <line x1="184" y1="188" x2="336" y2="184" stroke="#ef4444" stroke-width="2" stroke-dasharray="3 3"/>
-        <text x="260" y="203" fill="#fca5a5" font-size="10" font-weight="800" text-anchor="middle">Zone de silence (Skip)</text>
+        <line x1="190" y1="202" x2="356" y2="199" stroke="#ef4444" stroke-width="2" stroke-dasharray="3 3"/>
+        <text x="273" y="218" fill="#fca5a5" font-size="10" font-weight="800" text-anchor="middle">Zone de silence (Skip)</text>
       </svg>
-      <div class="diagram-caption">Propagation ionosphérique Jour vs Nuit, phénomène de dépassement de la MUF, multi-bonds et zone de silence</div>
+      <div class="diagram-caption">Propagation ionosphérique Jour vs Nuit, dépassement de la MUF, multi-bonds et zone de silence</div>
     </div>`
 };
 
