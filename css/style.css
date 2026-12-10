@@ -1042,6 +1042,46 @@ body.has-audio-bar .main-content {
   cursor: pointer;
 }
 
+.audio-vol-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px 2px 4px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+}
+
+.audio-vol-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-strong);
+  font-size: 0.92rem;
+  line-height: 1;
+  padding: 2px 4px;
+  cursor: pointer;
+  border-radius: 5px;
+}
+
+.audio-vol-btn:hover {
+  background: var(--bg-card-hover);
+}
+
+.audio-vol-wrap input[type="range"] {
+  width: 72px;
+  accent-color: var(--amber);
+  cursor: pointer;
+  margin: 0;
+}
+
+.audio-vol-pct {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  min-width: 31px;
+  text-align: right;
+}
+
 .audio-voice-select {
   width: auto !important;
   max-width: 155px;

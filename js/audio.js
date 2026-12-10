@@ -17,18 +17,30 @@
       const raw = localStorage.getItem(PREFS_KEY);
       if (raw) return JSON.parse(raw);
     } catch {}
-    return { voice: "siwis", rate: 1.0 };
+    return { voice: "siwis", rate: 1.0, volume: 1.0, muted: false };
   }
 
   function savePrefs() {
     try {
-      localStorage.setItem(PREFS_KEY, JSON.stringify({ voice: activeVoice, rate }));
+      localStorage.setItem(PREFS_KEY, JSON.stringify({ voice: activeVoice, rate, volume, muted }));
     } catch {}
   }
 
   const prefs = loadPrefs();
   let activeVoice = NEURAL_VOICES[prefs.voice] ? prefs.voice : "siwis";
   let rate = Number(prefs.rate) || 1.0;
+  let volume = Number.isFinite(Number(prefs.volume)) ? Math.max(0, Math.min(1, Number(prefs.volume))) : 1.0;
+  let muted = Boolean(prefs.muted);
+
+  function effectiveVolume() {
+    return muted ? 0 : volume;
+  }
+
+  function volumeIcon(v) {
+    if (v <= 0.001) return "🔇";
+    if (v < 0.5) return "🔉";
+    return "🔊";
+  }
 
   // ============================================================
   // MOTEUR 1 : LECTEUR PODCAST MP3 (VOIX NEURONALES HD SIWIS & TOM)
@@ -36,6 +48,7 @@
   const audioEl = new Audio();
   audioEl.preload = "metadata";
   audioEl.preservesPitch = true;
+  audioEl.volume = effectiveVolume();
 
   let mode = null; // "mp3" | "tts" | null
   let playlist = []; // [{ id, title, order }]
@@ -84,6 +97,7 @@
     audioEl.src = url;
     audioEl.playbackRate = rate;
     audioEl.preservesPitch = true;
+    audioEl.volume = effectiveVolume();
 
     const onMeta = () => {
       audioEl.removeEventListener("loadedmetadata", onMeta);
@@ -147,6 +161,7 @@
       audioEl.src = currentMp3Url(tr.id, activeVoice);
       audioEl.playbackRate = rate;
       audioEl.preservesPitch = true;
+      audioEl.volume = effectiveVolume();
       const resumeAt = () => {
         audioEl.removeEventListener("loadedmetadata", resumeAt);
         if (prevRatio > 0 && Number.isFinite(audioEl.duration)) {
@@ -217,6 +232,42 @@
     } else {
       renderBar();
     }
+  }
+
+  function applyVolumeUi() {
+    const v = effectiveVolume();
+    audioEl.volume = v;
+    const bar = document.getElementById("audio-player-bar");
+    if (!bar) return;
+    const btn = bar.querySelector("#ap-mute");
+    const slider = bar.querySelector("#ap-vol");
+    const pct = bar.querySelector("#ap-vol-pct");
+    if (btn) btn.textContent = volumeIcon(v);
+    if (slider) slider.value = String(Math.round(v * 100));
+    if (pct) pct.textContent = `${Math.round(v * 100)}%`;
+  }
+
+  function setVolume(val) {
+    const clamped = Math.max(0, Math.min(1, Number(val)));
+    if (clamped <= 0.001) {
+      muted = true;
+    } else {
+      muted = false;
+      volume = clamped;
+    }
+    savePrefs();
+    applyVolumeUi();
+  }
+
+  function toggleMute() {
+    if (muted || volume <= 0.001) {
+      muted = false;
+      if (volume <= 0.001) volume = 0.7;
+    } else {
+      muted = true;
+    }
+    savePrefs();
+    applyVolumeUi();
   }
 
   function stopAll() {
@@ -317,6 +368,7 @@
     const utt = new SpeechSynthesisUtterance(item.text);
     utt.lang = "fr-FR";
     utt.rate = rate;
+    utt.volume = effectiveVolume();
     const allV = synth.getVoices() || [];
     const fr = allV.filter(v => (v.lang || "").toLowerCase().startsWith("fr"));
     if (fr.length) {
@@ -431,6 +483,15 @@
     document.body.classList.add("has-audio-bar");
 
     const rateLabel = `${String(Number(rate.toFixed(2))).replace(".", ",")}×`;
+    const effVol = effectiveVolume();
+    const volPct = Math.round(effVol * 100);
+    const volControlHtml = `
+      <div class="audio-vol-wrap" title="Volume de la voix (${volPct}%)">
+        <button class="audio-vol-btn" id="ap-mute" type="button" aria-label="Couper ou réactiver le son">${volumeIcon(effVol)}</button>
+        <input type="range" id="ap-vol" min="0" max="100" value="${volPct}" aria-label="Volume de la voix" />
+        <span class="audio-vol-pct mono" id="ap-vol-pct">${volPct}%</span>
+      </div>
+    `;
 
     if (mode === "mp3") {
       const tr = playlist[trackIdx] || playlist[0];
@@ -483,6 +544,7 @@
             <button class="btn btn-sm mono" id="ap-fwd15" title="Avancer de 15 s">+15s</button>
             <button class="btn btn-sm" id="ap-next" title="Chapitre suivant" ${trackIdx >= playlist.length - 1 ? "disabled" : ""}>⏭</button>
             <button class="btn btn-sm mono" id="ap-rate" title="Vitesse de lecture">${rateLabel}</button>
+            ${volControlHtml}
             <button class="btn btn-sm ${voiceMenuOpen ? "btn-amber" : ""}" id="ap-voice-btn" title="Choisir parmi les 5 voix neuronales HD">${NEURAL_VOICES[activeVoice].short} ▾</button>
             <button class="btn btn-red btn-sm" id="ap-stop" title="Fermer le lecteur">✕</button>
           </div>
@@ -495,6 +557,8 @@
       bar.querySelector("#ap-fwd15")?.addEventListener("click", () => seekBy(15));
       bar.querySelector("#ap-next")?.addEventListener("click", nextTrack);
       bar.querySelector("#ap-rate")?.addEventListener("click", cycleRate);
+      bar.querySelector("#ap-mute")?.addEventListener("click", toggleMute);
+      bar.querySelector("#ap-vol")?.addEventListener("input", (e) => setVolume(Number(e.target.value) / 100));
       bar.querySelector("#ap-stop")?.addEventListener("click", stopAll);
       bar.querySelector("#ap-voice-btn")?.addEventListener("click", () => { voiceMenuOpen = !voiceMenuOpen; renderBar(); });
       bar.querySelector("#ap-close-drawer")?.addEventListener("click", () => { voiceMenuOpen = false; renderBar(); });
@@ -545,6 +609,7 @@
           <button class="btn btn-primary btn-sm" id="ap-toggle">${ttsPlaying && !ttsPaused ? "⏸ Pause" : "▶ Lire"}</button>
           <button class="btn btn-sm" id="ap-next" ${safeIdx >= ttsQueue.length - 1 ? "disabled" : ""}>⏭</button>
           <button class="btn btn-sm mono" id="ap-rate">${rateLabel}</button>
+          ${volControlHtml}
           <button class="btn btn-red btn-sm" id="ap-stop">✕</button>
         </div>
       </div>
@@ -553,6 +618,8 @@
     bar.querySelector("#ap-toggle")?.addEventListener("click", togglePlayPause);
     bar.querySelector("#ap-next")?.addEventListener("click", nextTrack);
     bar.querySelector("#ap-rate")?.addEventListener("click", cycleRate);
+    bar.querySelector("#ap-mute")?.addEventListener("click", toggleMute);
+    bar.querySelector("#ap-vol")?.addEventListener("input", (e) => setVolume(Number(e.target.value) / 100));
     bar.querySelector("#ap-stop")?.addEventListener("click", stopAll);
   }
 
@@ -566,6 +633,8 @@
     prev: prevTrack,
     seekBy,
     cycleRate,
+    setVolume,
+    toggleMute,
     cleanForSpeech,
     stop: stopAll
   };
