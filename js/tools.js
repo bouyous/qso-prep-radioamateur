@@ -495,6 +495,126 @@ window.RadioApp.DIAGRAMS = {
 };
 
 // ============================================================
+// 1b. SCHÉMAS SVG POUR QUESTIONS D'EXAMEN ANFR (SYMBOLES & CIRCUITS)
+// ============================================================
+window.RadioApp.Q_SCHEMATICS = {
+  sym_zener: () => `<svg viewBox="0 0 220 90" width="220" height="90" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <line x1="20" y1="45" x2="86" y2="45" stroke="#94a3b8" stroke-width="2.6"/>
+    <polygon points="86,25 86,65 128,45" stroke="#06b6d4" stroke-width="2.6" fill="rgba(6,182,212,0.18)"/>
+    <path d="M120,23 L130,27 L130,63 L140,67" stroke="#f59e0b" stroke-width="2.8" stroke-linecap="round"/>
+    <line x1="130" y1="45" x2="200" y2="45" stroke="#94a3b8" stroke-width="2.6"/>
+  </svg>`,
+
+  sym_varicap: () => `<svg viewBox="0 0 220 90" width="220" height="90" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <line x1="20" y1="45" x2="82" y2="45" stroke="#94a3b8" stroke-width="2.6"/>
+    <polygon points="82,25 82,65 120,45" stroke="#06b6d4" stroke-width="2.6" fill="rgba(6,182,212,0.18)"/>
+    <line x1="122" y1="22" x2="122" y2="68" stroke="#f59e0b" stroke-width="3"/>
+    <line x1="134" y1="22" x2="134" y2="68" stroke="#f59e0b" stroke-width="3"/>
+    <line x1="134" y1="45" x2="200" y2="45" stroke="#94a3b8" stroke-width="2.6"/>
+  </svg>`,
+
+  sym_led: () => `<svg viewBox="0 0 220 95" width="220" height="95" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <line x1="20" y1="54" x2="84" y2="54" stroke="#94a3b8" stroke-width="2.6"/>
+    <polygon points="84,34 84,74 126,54" stroke="#10b981" stroke-width="2.6" fill="rgba(16,185,129,0.2)"/>
+    <line x1="126" y1="34" x2="126" y2="74" stroke="#10b981" stroke-width="2.8"/>
+    <line x1="126" y1="54" x2="200" y2="54" stroke="#94a3b8" stroke-width="2.6"/>
+    <path d="M110,28 L128,12 M122,12 L128,12 L128,18" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M126,32 L144,16 M138,16 L144,16 L144,22" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round"/>
+  </svg>`,
+
+  sym_npn: () => `<svg viewBox="0 0 220 110" width="220" height="110" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="112" cy="55" r="36" stroke="rgba(148,163,184,0.35)" stroke-width="1.6"/>
+    <line x1="40" y1="55" x2="96" y2="55" stroke="#94a3b8" stroke-width="2.6"/>
+    <line x1="96" y1="32" x2="96" y2="78" stroke="#06b6d4" stroke-width="3.6"/>
+    <line x1="96" y1="43" x2="132" y2="20" stroke="#94a3b8" stroke-width="2.6"/>
+    <line x1="132" y1="20" x2="132" y2="8" stroke="#94a3b8" stroke-width="2.6"/>
+    <line x1="96" y1="67" x2="132" y2="90" stroke="#94a3b8" stroke-width="2.6"/>
+    <line x1="132" y1="90" x2="132" y2="102" stroke="#94a3b8" stroke-width="2.6"/>
+    <polygon points="126,86 116,85 121,76" fill="#f59e0b"/>
+  </svg>`,
+
+  sym_pnp: () => `<svg viewBox="0 0 220 110" width="220" height="110" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="112" cy="55" r="36" stroke="rgba(148,163,184,0.35)" stroke-width="1.6"/>
+    <line x1="40" y1="55" x2="96" y2="55" stroke="#94a3b8" stroke-width="2.6"/>
+    <line x1="96" y1="32" x2="96" y2="78" stroke="#06b6d4" stroke-width="3.6"/>
+    <line x1="96" y1="43" x2="132" y2="20" stroke="#94a3b8" stroke-width="2.6"/>
+    <line x1="132" y1="20" x2="132" y2="8" stroke="#94a3b8" stroke-width="2.6"/>
+    <line x1="96" y1="67" x2="132" y2="90" stroke="#94a3b8" stroke-width="2.6"/>
+    <line x1="132" y1="90" x2="132" y2="102" stroke="#94a3b8" stroke-width="2.6"/>
+    <polygon points="103,71 113,72 108,81" fill="#f59e0b"/>
+  </svg>`,
+
+  sym_mosfet: () => `<svg viewBox="0 0 220 110" width="220" height="110" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="114" cy="55" r="36" stroke="rgba(148,163,184,0.35)" stroke-width="1.6"/>
+    <line x1="40" y1="74" x2="90" y2="74" stroke="#94a3b8" stroke-width="2.4"/>
+    <line x1="90" y1="34" x2="90" y2="76" stroke="#f59e0b" stroke-width="2.8"/>
+    <line x1="100" y1="32" x2="100" y2="44" stroke="#06b6d4" stroke-width="3"/>
+    <line x1="100" y1="49" x2="100" y2="61" stroke="#06b6d4" stroke-width="3"/>
+    <line x1="100" y1="66" x2="100" y2="78" stroke="#06b6d4" stroke-width="3"/>
+    <line x1="100" y1="38" x2="132" y2="38" stroke="#94a3b8" stroke-width="2.4"/>
+    <line x1="132" y1="38" x2="132" y2="10" stroke="#94a3b8" stroke-width="2.4"/>
+    <line x1="100" y1="72" x2="132" y2="72" stroke="#94a3b8" stroke-width="2.4"/>
+    <line x1="132" y1="55" x2="132" y2="100" stroke="#94a3b8" stroke-width="2.4"/>
+    <line x1="100" y1="55" x2="132" y2="55" stroke="#94a3b8" stroke-width="2.4"/>
+    <polygon points="103,55 112,50 112,60" fill="#10b981"/>
+  </svg>`,
+
+  sym_aop: () => `<svg viewBox="0 0 240 100" width="240" height="100" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <line x1="24" y1="34" x2="74" y2="34" stroke="#94a3b8" stroke-width="2.4"/>
+    <line x1="24" y1="66" x2="74" y2="66" stroke="#94a3b8" stroke-width="2.4"/>
+    <polygon points="74,16 74,84 166,50" stroke="#06b6d4" stroke-width="2.6" fill="rgba(6,182,212,0.12)"/>
+    <text x="86" y="40" fill="#f59e0b" font-size="16" font-weight="800" font-family="monospace">−</text>
+    <text x="86" y="72" fill="#10b981" font-size="16" font-weight="800" font-family="monospace">+</text>
+    <line x1="166" y1="50" x2="216" y2="50" stroke="#94a3b8" stroke-width="2.4"/>
+  </svg>`,
+
+  sym_quartz: () => `<svg viewBox="0 0 220 90" width="220" height="90" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <line x1="24" y1="45" x2="84" y2="45" stroke="#94a3b8" stroke-width="2.6"/>
+    <line x1="84" y1="24" x2="84" y2="66" stroke="#06b6d4" stroke-width="3"/>
+    <rect x="96" y="20" width="28" height="50" rx="2" stroke="#f59e0b" stroke-width="2.6" fill="rgba(245,158,11,0.14)"/>
+    <line x1="136" y1="24" x2="136" y2="66" stroke="#06b6d4" stroke-width="3"/>
+    <line x1="136" y1="45" x2="196" y2="45" stroke="#94a3b8" stroke-width="2.6"/>
+  </svg>`,
+
+  ckt_lowpass: () => `<svg viewBox="0 0 290 110" width="290" height="110" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <text x="18" y="34" fill="#94a3b8" font-size="11" font-family="monospace">IN</text>
+    <text x="262" y="34" fill="#94a3b8" font-size="11" font-family="monospace">OUT</text>
+    <line x1="36" y1="30" x2="96" y2="30" stroke="#94a3b8" stroke-width="2.2"/>
+    <path d="M96 30 Q106 10 116 30 Q126 10 136 30 Q146 10 156 30 Q166 10 176 30" stroke="#f59e0b" stroke-width="2.6" fill="none"/>
+    <line x1="176" y1="30" x2="254" y2="30" stroke="#94a3b8" stroke-width="2.2"/>
+    <!-- C1 à la masse -->
+    <line x1="72" y1="30" x2="72" y2="54" stroke="#94a3b8" stroke-width="2"/>
+    <line x1="58" y1="54" x2="86" y2="54" stroke="#06b6d4" stroke-width="2.8"/>
+    <line x1="58" y1="64" x2="86" y2="64" stroke="#06b6d4" stroke-width="2.8"/>
+    <line x1="72" y1="64" x2="72" y2="88" stroke="#94a3b8" stroke-width="2"/>
+    <!-- C2 à la masse -->
+    <line x1="208" y1="30" x2="208" y2="54" stroke="#94a3b8" stroke-width="2"/>
+    <line x1="194" y1="54" x2="222" y2="54" stroke="#06b6d4" stroke-width="2.8"/>
+    <line x1="194" y1="64" x2="222" y2="64" stroke="#06b6d4" stroke-width="2.8"/>
+    <line x1="208" y1="64" x2="208" y2="88" stroke="#94a3b8" stroke-width="2"/>
+    <!-- Ligne de masse -->
+    <line x1="36" y1="88" x2="254" y2="88" stroke="#64748b" stroke-width="2.4"/>
+  </svg>`,
+
+  ckt_highpass: () => `<svg viewBox="0 0 290 110" width="290" height="110" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <text x="18" y="34" fill="#94a3b8" font-size="11" font-family="monospace">IN</text>
+    <text x="262" y="34" fill="#94a3b8" font-size="11" font-family="monospace">OUT</text>
+    <line x1="36" y1="30" x2="88" y2="30" stroke="#94a3b8" stroke-width="2.2"/>
+    <line x1="88" y1="16" x2="88" y2="44" stroke="#06b6d4" stroke-width="2.8"/>
+    <line x1="98" y1="16" x2="98" y2="44" stroke="#06b6d4" stroke-width="2.8"/>
+    <line x1="98" y1="30" x2="188" y2="30" stroke="#94a3b8" stroke-width="2.2"/>
+    <line x1="188" y1="16" x2="188" y2="44" stroke="#06b6d4" stroke-width="2.8"/>
+    <line x1="198" y1="16" x2="198" y2="44" stroke="#06b6d4" stroke-width="2.8"/>
+    <line x1="198" y1="30" x2="254" y2="30" stroke="#94a3b8" stroke-width="2.2"/>
+    <!-- Bobine L centrale vers la masse -->
+    <line x1="143" y1="30" x2="143" y2="42" stroke="#94a3b8" stroke-width="2"/>
+    <path d="M143 42 Q158 47 143 52 Q158 57 143 62 Q158 67 143 72 Q158 77 143 82" stroke="#f59e0b" stroke-width="2.6" fill="none"/>
+    <line x1="143" y1="82" x2="143" y2="90" stroke="#94a3b8" stroke-width="2"/>
+    <line x1="36" y1="90" x2="254" y2="90" stroke="#64748b" stroke-width="2.4"/>
+  </svg>`
+};
+
+// ============================================================
 // 2. GÉNÉRATEUR INFINI D'EXERCICES DE CALCUL TECHNIQUE ANFR
 // ============================================================
 window.RadioApp.generateCalcQuestion = function () {
