@@ -2188,6 +2188,106 @@
     document.title = titles[currentView] || titles.dashboard;
   }
 
+  // ============================================================
+  // VISIONNEUSE PLEIN ÉCRAN & ZOOM POUR TOUS LES SCHÉMAS SVG
+  // ============================================================
+  function closeDiagramLightbox() {
+    const existing = $("#diagram-lightbox");
+    if (existing) {
+      existing.remove();
+      document.body.style.overflow = "";
+    }
+  }
+
+  function openDiagramLightbox(boxEl) {
+    const svg = boxEl.querySelector("svg");
+    if (!svg) return;
+    closeDiagramLightbox();
+
+    const caption = boxEl.querySelector(".diagram-caption")?.textContent?.trim() || "Schéma agrandi";
+    let zoomPct = 100;
+
+    const overlay = document.createElement("div");
+    overlay.id = "diagram-lightbox";
+    overlay.className = "diagram-lightbox";
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-modal", "true");
+    overlay.setAttribute("aria-label", caption);
+
+    overlay.innerHTML = `
+      <div class="diagram-lightbox-bar">
+        <div class="diagram-lightbox-title">${escapeHtml(caption)}</div>
+        <div class="diagram-lightbox-controls">
+          <button class="btn btn-sm" id="lb-zoom-out" aria-label="Dézoomer">−</button>
+          <span class="mono" id="lb-zoom-val" style="min-width:46px;text-align:center;font-size:0.84rem;font-weight:700;color:var(--cyan)">100%</span>
+          <button class="btn btn-sm" id="lb-zoom-in" aria-label="Zoomer">+</button>
+          <button class="btn btn-sm" id="lb-zoom-reset" aria-label="Réinitialiser le zoom">↺</button>
+          <button class="btn btn-amber btn-sm" id="lb-close" aria-label="Fermer le plein écran">✕ Fermer</button>
+        </div>
+      </div>
+      <div class="diagram-lightbox-stage" id="lb-stage">
+        <div class="diagram-lightbox-inner" id="lb-inner"></div>
+      </div>
+    `;
+
+    const clonedSvg = svg.cloneNode(true);
+    clonedSvg.removeAttribute("width");
+    clonedSvg.removeAttribute("height");
+    clonedSvg.style.maxWidth = "none";
+
+    const inner = overlay.querySelector("#lb-inner");
+    inner.appendChild(clonedSvg);
+    document.body.appendChild(overlay);
+    document.body.style.overflow = "hidden";
+
+    const applyZoom = () => {
+      const stage = overlay.querySelector("#lb-stage");
+      const baseW = Math.max(stage.clientWidth - 32, 320);
+      // On narrow mobile portrait, start at 100% of stage width and allow zooming up to 300%
+      inner.style.width = `${Math.round(baseW * (zoomPct / 100))}px`;
+      overlay.querySelector("#lb-zoom-val").textContent = `${zoomPct}%`;
+    };
+
+    applyZoom();
+    // On small mobile screens, automatically give a slight readable boost if SVG viewBox is wide (>550px)
+    const vb = clonedSvg.getAttribute("viewBox");
+    if (vb && window.innerWidth <= 640) {
+      const vbW = Number(vb.split(/\s+/)[2]) || 0;
+      if (vbW >= 550) {
+        zoomPct = 150;
+        applyZoom();
+      }
+    }
+
+    overlay.querySelector("#lb-zoom-in").addEventListener("click", () => { zoomPct = Math.min(300, zoomPct + 25); applyZoom(); });
+    overlay.querySelector("#lb-zoom-out").addEventListener("click", () => { zoomPct = Math.max(75, zoomPct - 25); applyZoom(); });
+    overlay.querySelector("#lb-zoom-reset").addEventListener("click", () => { zoomPct = 100; applyZoom(); });
+    overlay.querySelector("#lb-close").addEventListener("click", closeDiagramLightbox);
+    overlay.addEventListener("click", (e) => { if (e.target === overlay || e.target.id === "lb-stage") closeDiagramLightbox(); });
+  }
+
+  function enhanceDiagrams() {
+    $$(".diagram-box").forEach(box => {
+      if (!box.querySelector("svg")) return;
+      box.setAttribute("role", "button");
+      box.setAttribute("tabindex", "0");
+      box.setAttribute("title", "Cliquer ou toucher pour agrandir en plein écran");
+      if (!box.querySelector(".diagram-zoom-hint")) {
+        const hint = document.createElement("div");
+        hint.className = "diagram-zoom-hint";
+        hint.textContent = "🔍 Agrandir en plein écran";
+        box.appendChild(hint);
+      }
+      box.addEventListener("click", () => openDiagramLightbox(box));
+      box.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openDiagramLightbox(box);
+        }
+      });
+    });
+  }
+
   function render() {
     const root = $("#main-content");
     let html = "";
@@ -2205,6 +2305,7 @@
     root.innerHTML = renderIncomingSyncBanner() + html;
     updateDocumentTitle();
     bindViewEvents();
+    enhanceDiagrams();
   }
 
   // ============================================================
@@ -2257,8 +2358,12 @@
     });
     $("#sidebar-backdrop").addEventListener("click", closeMobileSidebar);
 
-    // Keyboard shortcut: Space flips flashcard
+    // Keyboard shortcuts: Escape closes diagram lightbox, Space flips flashcard
     document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && $("#diagram-lightbox")) {
+        closeDiagramLightbox();
+        return;
+      }
       if (currentView === "flashcards" && e.code === "Space" && document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "TEXTAREA") {
         e.preventDefault();
         const el = $("#flashcard-el");
