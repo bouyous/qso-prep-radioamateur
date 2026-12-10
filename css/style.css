@@ -944,7 +944,7 @@ body.has-audio-bar .main-content {
 
 .audio-player-bar {
   position: fixed;
-  left: 0;
+  left: 268px;
   right: 0;
   bottom: 0;
   z-index: 150;
@@ -1032,11 +1032,18 @@ body.has-audio-bar .main-content {
 .audio-voice-select {
   width: auto !important;
   max-width: 155px;
-  padding: 6px 8px !important;
+  height: 34px;
+  padding: 5px 8px !important;
   font-size: 0.78rem !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 @media (max-width: 780px) {
+  .audio-player-bar {
+    left: 0;
+  }
   body.has-audio-bar .main-content {
     padding-bottom: 148px;
   }
