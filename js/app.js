@@ -738,11 +738,16 @@
 
         <div class="card">
           <div class="flex-between mb-12">
-            <span class="mono" style="font-size:0.78rem;color:var(--text-muted)">ID : ${q.id}</span>
+            <div class="flex-row">
+              <span class="mono" style="font-size:0.78rem;color:var(--text-muted)">ID : ${q.id}</span>
+              ${q.period ? `<span class="badge badge-violet">${q.period}</span>` : ""}
+            </div>
             ${!practiceSession.isInfiniteCalc ? `
               <button class="btn btn-sm" id="practice-bookmark">${isBookmarked ? "★ Dans mes favoris" : "☆ Favori"}</button>
             ` : `<span class="badge badge-violet">Généré dynamiquement</span>`}
           </div>
+
+          ${q.schematic && App.Q_SCHEMATICS && App.Q_SCHEMATICS[q.schematic] ? `<div class="diagram-box" style="margin:8px 0 14px">${App.Q_SCHEMATICS[q.schematic]()}</div>` : ""}
 
           <h2 class="qcm-question">${q.question}</h2>
 
@@ -780,13 +785,63 @@
   }
 
   // ============================================================
-  // 4. VUE EXAMEN BLANC ANFR CHRONOMÉTRÉ
+  // 4. VUE EXAMEN BLANC ANFR CHRONOMÉTRÉ (TIRAGE PONDÉRÉ ANNALES 2016–2026)
   // ============================================================
+  let lastExamQuestionIds = new Set();
+
   function stopExamTimer() {
     if (examTimerHandle) {
       clearInterval(examTimerHandle);
       examTimerHandle = null;
     }
+  }
+
+  function pickFresh(pool, count, usedIds) {
+    const available = pool.filter(q => !usedIds.has(q.id));
+    const unseenLast = shuffle(available.filter(q => !lastExamQuestionIds.has(q.id)));
+    const seenLast = shuffle(available.filter(q => lastExamQuestionIds.has(q.id)));
+    const picked = [...unseenLast, ...seenLast].slice(0, count);
+    picked.forEach(q => usedIds.add(q.id));
+    return picked;
+  }
+
+  function drawOfficialExam(category) {
+    const used = new Set();
+    const out = [];
+    const byCourse = (cid) => App.QUESTIONS.filter(q => q.category === category && q.courseId === cid);
+
+    if (category === "reglementation") {
+      // Répartition pondérée ANFR officielle (20 questions)
+      const quotas = [
+        ["reg-1", 5], // UIT, CEPT, ANFR, Classes d'émission
+        ["reg-2", 5], // Indicatifs, Code Q, OTAN, Trafic
+        ["reg-3", 6], // Bandes, Puissances, Plans de bandes
+        ["reg-4", 4]  // Sécurité, CEM, Journal de trafic, Déclaration
+      ];
+      quotas.forEach(([cid, n]) => out.push(...pickFresh(byCourse(cid), n, used)));
+    } else {
+      // Répartition pondérée ANFR officielle Technique (20 questions, incluant 2-3 schémas SVG)
+      const schemPool = App.QUESTIONS.filter(q => q.category === "technique" && q.schematic);
+      out.push(...pickFresh(schemPool, 3, used));
+      const quotas = [
+        ["tech-1", 2], // Électricité / Loi d'Ohm / Résistances
+        ["tech-2", 3], // Alternatif / L-C / dB / Transfo
+        ["tech-3", 2], // RLC / Filtres / Semi-conducteurs (en plus des schémas)
+        ["tech-4", 3], // TX / RX / Modulations / DSP-SDR
+        ["tech-5", 2], // Antennes
+        ["tech-7", 2], // Lignes de transmission / Coax / ROS / Balun
+        ["tech-8", 2], // Propagation / Ionosphère
+        ["tech-6", 1]  // Mesures & Station
+      ];
+      quotas.forEach(([cid, n]) => out.push(...pickFresh(byCourse(cid), n, used)));
+    }
+
+    // Top up if ever under 20
+    if (out.length < 20) {
+      const rest = App.QUESTIONS.filter(q => q.category === category);
+      out.push(...pickFresh(rest, 20 - out.length, used));
+    }
+    return shuffle(out).slice(0, 20);
   }
 
   function startExam(type) {
@@ -796,20 +851,22 @@
     let label = "";
 
     if (type === "reglementation") {
-      label = "Réglementation ANFR";
-      questions = shuffle(App.QUESTIONS.filter(q => q.category === "reglementation")).slice(0, 20);
+      label = "Réglementation ANFR (Annales 2016–2026)";
+      questions = drawOfficialExam("reglementation");
       durationSec = 15 * 60;
     } else if (type === "technique") {
-      label = "Technique ANFR";
-      questions = shuffle(App.QUESTIONS.filter(q => q.category === "technique")).slice(0, 20);
+      label = "Technique ANFR (Annales 2016–2026)";
+      questions = drawOfficialExam("technique");
       durationSec = 30 * 60;
     } else {
-      label = "Examen Complet HAREC (Réglementation + Technique)";
-      const r = shuffle(App.QUESTIONS.filter(q => q.category === "reglementation")).slice(0, 20);
-      const t = shuffle(App.QUESTIONS.filter(q => q.category === "technique")).slice(0, 20);
+      label = "Examen Complet HAREC (Annales 2016–2026)";
+      const r = drawOfficialExam("reglementation");
+      const t = drawOfficialExam("technique");
       questions = [...r, ...t];
       durationSec = 45 * 60;
     }
+
+    lastExamQuestionIds = new Set(questions.map(q => q.id));
 
     examSession = {
       type,
@@ -881,23 +938,25 @@
   }
 
   function renderExam() {
+    const st = computeStats();
     if (!examSession) {
       return `
         <div class="page-header">
           <div>
             <h1 class="page-title">Simulateur d'Examen Blanc ANFR</h1>
-            <p class="page-subtitle">Conditions réelles d'examen : chronomètre, barème officiel (+1 / 0 sans points négatifs), seuil 10/20.</p>
+            <p class="page-subtitle">Tirage pondéré façon ANFR dans une banque de <strong>${App.QUESTIONS.length} questions d'annales (2016–2026)</strong>, chronomètre réel et barème officiel (+1 / 0 sans points négatifs).</p>
           </div>
+          <span class="badge badge-violet">Annales 2016–2026 · ${st.regTotal} Régl. + ${st.techTotal} Tech.</span>
         </div>
 
-        <div class="grid-3">
+        <div class="grid-3 mb-16">
           <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:16px">
             <div>
-              <div class="badge badge-reg mb-12">Épreuve 1</div>
+              <div class="badge badge-reg mb-12">Épreuve 1 · Tirage sur ${st.regTotal} Q</div>
               <h2 style="margin:0 0 8px;font-size:1.2rem;color:var(--text-strong)">Réglementation</h2>
               <p style="margin:0;color:var(--text-muted);font-size:0.9rem">
                 <strong>20 questions · 15 minutes</strong><br/>
-                Admission dès 10/20. Aucun point négatif : répondez à toutes les questions !
+                Tirage équilibré : 5 UIT/CEPT/Classes · 5 Indicatifs/Code Q · 6 Bandes/Puissances · 4 Sécurité/CEM. Seuil 10/20.
               </p>
             </div>
             <button class="btn btn-amber" data-start-exam="reglementation">Démarrer (15 min)</button>
@@ -905,11 +964,11 @@
 
           <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:16px">
             <div>
-              <div class="badge badge-tech mb-12">Épreuve 2</div>
-              <h2 style="margin:0 0 8px;font-size:1.2rem;color:var(--text-strong)">Technique</h2>
+              <div class="badge badge-tech mb-12">Épreuve 2 · Tirage sur ${st.techTotal} Q</div>
+              <h2 style="margin:0 0 8px;font-size:1.2rem;color:var(--text-strong)">Technique + Schémas SVG</h2>
               <p style="margin:0;color:var(--text-muted);font-size:0.9rem">
                 <strong>20 questions · 30 minutes</strong><br/>
-                Admission dès 10/20. Préparez papier, stylo et calculatrice simple (non programmable).
+                Tirage équilibré sur les 8 chapitres (dont 3 schémas de composants/filtres + DSP/SDR, Antennes, ROS, Propagation). Seuil 10/20.
               </p>
             </div>
             <button class="btn btn-primary" data-start-exam="technique">Démarrer (30 min)</button>
@@ -921,11 +980,16 @@
               <h2 style="margin:0 0 8px;font-size:1.2rem;color:var(--text-strong)">Examen Complet HAREC</h2>
               <p style="margin:0;color:var(--text-muted);font-size:0.9rem">
                 <strong>40 questions · 45 minutes</strong><br/>
-                20 Réglementation + 20 Technique. Il faut obtenir au moins 10/20 à chacune des deux parties.
+                20 Réglementation + 20 Technique avec anti-répétition entre sessions. Il faut ≥ 10/20 à chacune des deux parties.
               </p>
             </div>
             <button class="btn btn-primary" data-start-exam="full">Lancer l'examen complet</button>
           </div>
+        </div>
+
+        <div class="card" style="font-size:0.86rem;color:var(--text-muted)">
+          <strong style="color:var(--text-strong)">ℹ️ À propos de la banque d'annales (2016–2026) :</strong>
+          L'ANFR ne publie pas officiellement sa base confidentielle, mais cette banque de <strong>${App.QUESTIONS.length} questions vérifiées</strong> rassemble les thèmes, calculs, schémas normalisés et réformes issus des 10 dernières années de comptes-rendus d'examens de la communauté radioamateur française (F6KGL / Exam'1 / réformes 2019–2026 : gratuité, bande 60 m, suppression des points négatifs, notions DSP/SDR).
         </div>
       `;
     }
@@ -935,6 +999,18 @@
       const elapsed = formatTime(examSession.totalSec - examSession.remainingSec);
       const filtered = examSession.questions.map((q, i) => ({ q, i, userAns: examSession.answers[i] }))
         .filter(item => examSession.reviewFilter === "all" || item.userAns !== item.q.answer);
+
+      // Build chapter diagnostic breakdown
+      const byTheme = new Map();
+      examSession.questions.forEach((q, i) => {
+        const c = App.COURSES.find(x => x.id === q.courseId);
+        const key = q.courseId || q.category;
+        const name = c ? `Ch. ${c.order} — ${c.title.split("(")[0].trim()}` : q.category;
+        if (!byTheme.has(key)) byTheme.set(key, { name, ok: 0, total: 0 });
+        const entry = byTheme.get(key);
+        entry.total++;
+        if (examSession.answers[i] === q.answer) entry.ok++;
+      });
 
       return `
         <div class="card mb-16" style="text-align:center;padding:28px">
@@ -957,6 +1033,22 @@
           </div>
         </div>
 
+        <div class="card mb-16">
+          <h2 style="margin:0 0 12px;font-size:1.08rem;color:var(--text-strong)">📊 Diagnostic par chapitre</h2>
+          <div class="grid-2" style="gap:10px">
+            ${Array.from(byTheme.values()).map(th => {
+              const ratio = th.ok / th.total;
+              const cls = ratio >= 0.75 ? "badge-green" : (ratio >= 0.5 ? "badge-reg" : "badge-red");
+              return `
+                <div class="flex-between" style="padding:9px 12px;border-radius:8px;background:var(--bg-input);border:1px solid var(--border);font-size:0.86rem">
+                  <span style="color:var(--text)">${th.name}</span>
+                  <span class="badge ${cls}">${th.ok} / ${th.total}</span>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+
         <div class="flex-between mb-12">
           <h2 style="margin:0;font-size:1.15rem;color:var(--text-strong)">Correction détaillée</h2>
           <div class="tabs" style="margin:0">
@@ -971,9 +1063,13 @@
             return `
               <div class="card" style="border-left:4px solid ${ok ? "var(--green)" : "var(--red)"}">
                 <div class="flex-between mb-12">
-                  <span class="badge ${q.category === "reglementation" ? "badge-reg" : "badge-tech"}">Q${i + 1} · ${q.category === "reglementation" ? "Réglementation" : "Technique"}</span>
+                  <div class="flex-row">
+                    <span class="badge ${q.category === "reglementation" ? "badge-reg" : "badge-tech"}">Q${i + 1} · ${q.category === "reglementation" ? "Réglementation" : "Technique"}</span>
+                    ${q.period ? `<span class="badge badge-violet">${q.period}</span>` : ""}
+                  </div>
                   <span class="badge ${ok ? "badge-green" : "badge-red"}">${ok ? "+1 pt" : "0 pt"}</span>
                 </div>
+                ${q.schematic && App.Q_SCHEMATICS && App.Q_SCHEMATICS[q.schematic] ? `<div class="diagram-box" style="margin:6px 0 12px">${App.Q_SCHEMATICS[q.schematic]()}</div>` : ""}
                 <strong style="color:var(--text-strong);display:block;margin-bottom:8px">${q.question}</strong>
                 <div style="font-size:0.9rem;margin-bottom:6px">
                   Votre réponse : <strong style="color:${ok ? "var(--green)" : "var(--red)"}">${userAns !== null ? q.choices[userAns] : "Aucune réponse"}</strong>
@@ -1008,13 +1104,18 @@
 
         <div class="card">
           <div class="flex-between mb-12">
-            <span class="badge ${q.category === "reglementation" ? "badge-reg" : "badge-tech"}">
-              Question ${examSession.index + 1} / ${examSession.questions.length} · ${q.category === "reglementation" ? "Réglementation" : "Technique"}
-            </span>
+            <div class="flex-row">
+              <span class="badge ${q.category === "reglementation" ? "badge-reg" : "badge-tech"}">
+                Question ${examSession.index + 1} / ${examSession.questions.length} · ${q.category === "reglementation" ? "Réglementation" : "Technique"}
+              </span>
+              ${q.period ? `<span class="badge badge-violet">${q.period}</span>` : ""}
+            </div>
             <button class="btn btn-sm" id="exam-flag">
               ${examSession.flagged[examSession.index] ? "⚑ Marquée à revoir" : "⚐ Marquer à revoir"}
             </button>
           </div>
+
+          ${q.schematic && App.Q_SCHEMATICS && App.Q_SCHEMATICS[q.schematic] ? `<div class="diagram-box" style="margin:8px 0 14px">${App.Q_SCHEMATICS[q.schematic]()}</div>` : ""}
 
           <h2 class="qcm-question">${q.question}</h2>
 
