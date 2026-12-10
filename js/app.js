@@ -527,8 +527,8 @@
       <div class="podcast-banner">
         <div class="flex-between" style="gap:12px">
           <div>
-            <strong style="color:var(--text-strong);display:block">🎧 Mode Audio / Podcast — Idéal transports en commun</strong>
-            <span style="font-size:0.84rem;color:var(--text-muted)">Écoute les cours les yeux fermés : prononciation radioamateur adaptée (MHz, Ω, dB, BLU…), vitesse réglable et enchaînement automatique.</span>
+            <strong style="color:var(--text-strong);display:block">🎧 Mode Podcast Studio — 2 voix neuronales HD (Siwis &amp; Tom)</strong>
+            <span style="font-size:0.84rem;color:var(--text-muted)">Vrais podcasts MP3 fluides : uniquement les titres et paragraphes (sans schémas ni « barre oblique »). Changez de voix en direct (🎙️ Siwis Podcast ou 🚗 Tom GPS/TomTom), avancez de ±15 s et révisez les yeux fermés.</span>
           </div>
           <div class="flex-row">
             <button class="btn btn-primary btn-sm" data-audio-playlist="all">▶ Tout (${App.COURSES.length} ch.)</button>

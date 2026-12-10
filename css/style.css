@@ -1029,6 +1029,19 @@ body.has-audio-bar .main-content {
   flex-wrap: wrap;
 }
 
+.audio-seek-wrap {
+  flex: 1 1 140px;
+  min-width: 120px;
+  display: flex;
+  align-items: center;
+}
+
+.audio-seek-wrap input[type="range"] {
+  width: 100%;
+  accent-color: var(--cyan);
+  cursor: pointer;
+}
+
 .audio-voice-select {
   width: auto !important;
   max-width: 155px;

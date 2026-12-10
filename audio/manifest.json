@@ -1,0 +1,152 @@
+{
+  "voices": {
+    "siwis": "Siwis (Féminine · Podcast / YouTube)",
+    "tom": "Tom (Masculine · GPS / TomTom)"
+  },
+  "tracks": {
+    "reg-1": {
+      "siwis": {
+        "file": "audio/siwis/reg-1.mp3",
+        "duration": 275.5,
+        "kb": 1614.3
+      },
+      "tom": {
+        "file": "audio/tom/reg-1.mp3",
+        "duration": 315.5,
+        "kb": 1848.7
+      }
+    },
+    "reg-2": {
+      "siwis": {
+        "file": "audio/siwis/reg-2.mp3",
+        "duration": 319.5,
+        "kb": 1872.4
+      },
+      "tom": {
+        "file": "audio/tom/reg-2.mp3",
+        "duration": 356.9,
+        "kb": 2091.7
+      }
+    },
+    "reg-3": {
+      "siwis": {
+        "file": "audio/siwis/reg-3.mp3",
+        "duration": 254.0,
+        "kb": 1488.5
+      },
+      "tom": {
+        "file": "audio/tom/reg-3.mp3",
+        "duration": 277.3,
+        "kb": 1624.9
+      }
+    },
+    "reg-4": {
+      "siwis": {
+        "file": "audio/siwis/reg-4.mp3",
+        "duration": 272.6,
+        "kb": 1597.8
+      },
+      "tom": {
+        "file": "audio/tom/reg-4.mp3",
+        "duration": 292.2,
+        "kb": 1712.4
+      }
+    },
+    "tech-1": {
+      "siwis": {
+        "file": "audio/siwis/tech-1.mp3",
+        "duration": 291.5,
+        "kb": 1708.2
+      },
+      "tom": {
+        "file": "audio/tom/tech-1.mp3",
+        "duration": 324.3,
+        "kb": 1900.3
+      }
+    },
+    "tech-2": {
+      "siwis": {
+        "file": "audio/siwis/tech-2.mp3",
+        "duration": 314.7,
+        "kb": 1844.5
+      },
+      "tom": {
+        "file": "audio/tom/tech-2.mp3",
+        "duration": 344.5,
+        "kb": 2019.1
+      }
+    },
+    "tech-3": {
+      "siwis": {
+        "file": "audio/siwis/tech-3.mp3",
+        "duration": 318.6,
+        "kb": 1867.3
+      },
+      "tom": {
+        "file": "audio/tom/tech-3.mp3",
+        "duration": 359.8,
+        "kb": 2108.3
+      }
+    },
+    "tech-4": {
+      "siwis": {
+        "file": "audio/siwis/tech-4.mp3",
+        "duration": 385.1,
+        "kb": 2256.7
+      },
+      "tom": {
+        "file": "audio/tom/tech-4.mp3",
+        "duration": 429.4,
+        "kb": 2516.5
+      }
+    },
+    "tech-5": {
+      "siwis": {
+        "file": "audio/siwis/tech-5.mp3",
+        "duration": 430.2,
+        "kb": 2521.4
+      },
+      "tom": {
+        "file": "audio/tom/tech-5.mp3",
+        "duration": 478.2,
+        "kb": 2802.3
+      }
+    },
+    "tech-7": {
+      "siwis": {
+        "file": "audio/siwis/tech-7.mp3",
+        "duration": 488.3,
+        "kb": 2861.3
+      },
+      "tom": {
+        "file": "audio/tom/tech-7.mp3",
+        "duration": 531.0,
+        "kb": 3111.5
+      }
+    },
+    "tech-8": {
+      "siwis": {
+        "file": "audio/siwis/tech-8.mp3",
+        "duration": 429.1,
+        "kb": 2514.5
+      },
+      "tom": {
+        "file": "audio/tom/tech-8.mp3",
+        "duration": 483.2,
+        "kb": 2831.6
+      }
+    },
+    "tech-6": {
+      "siwis": {
+        "file": "audio/siwis/tech-6.mp3",
+        "duration": 204.4,
+        "kb": 1197.9
+      },
+      "tom": {
+        "file": "audio/tom/tech-6.mp3",
+        "duration": 222.5,
+        "kb": 1303.8
+      }
+    }
+  }
+}
