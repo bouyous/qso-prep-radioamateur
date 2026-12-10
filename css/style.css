@@ -732,6 +732,77 @@ code {
   font-size: 0.91rem;
 }
 
+.course-toc {
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  margin: 16px 0 20px;
+}
+
+.course-toc-title {
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.course-toc-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.toc-chip {
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text);
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.toc-chip:hover {
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+
+.toc-chip.recap-chip {
+  border-color: rgba(245, 158, 11, 0.45);
+  color: var(--amber);
+}
+
+.exam-recap-section {
+  margin-top: 28px;
+  padding: 22px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, rgba(245, 158, 11, 0.08), rgba(6, 182, 212, 0.05));
+  border: 1.5px solid rgba(245, 158, 11, 0.4);
+}
+
+.exam-recap-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.exam-recap-header h2 {
+  margin: 0 !important;
+  font-size: 1.22rem !important;
+  color: var(--amber) !important;
+}
+
 @media (max-width: 780px) {
   .mnemonic-grid { grid-template-columns: 1fr; }
 }
