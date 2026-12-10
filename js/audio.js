@@ -5,8 +5,11 @@
 
   const PREFS_KEY = "qso_prep_podcast_prefs_v2";
   const NEURAL_VOICES = {
-    siwis: { id: "siwis", short: "🎙️ Siwis", label: "🎙️ Siwis · Podcast / YouTube (Féminine HD)" },
-    tom:   { id: "tom",   short: "🚗 Tom",   label: "🚗 Tom · GPS / TomTom (Masculine HD)" }
+    siwis:   { id: "siwis",   short: "🎙️ Siwis",   name: "🎙️ Siwis — Podcast / YouTube",        desc: "Voix féminine fluide, dynamique et naturelle",         accent: "btn-primary", label: "🎙️ Siwis · Podcast / YouTube (Féminine HD)" },
+    tom:     { id: "tom",     short: "🚗 Tom",     name: "🚗 Tom — GPS / TomTom",               desc: "Voix masculine posée et articulée, idéale en trajet",  accent: "btn-amber",   label: "🚗 Tom · GPS / TomTom (Masculine HD)" },
+    jessica: { id: "jessica", short: "📻 Jessica", name: "📻 Jessica — Radio / Studio",         desc: "Voix féminine douce et calme, studio UPMC HD",         accent: "btn-primary", label: "📻 Jessica · Radio / Studio (Féminine HD)" },
+    pierre:  { id: "pierre",  short: "🎓 Pierre",  name: "🎓 Pierre — Prof / Conférence",       desc: "Voix masculine chaleureuse et pédagogique, studio HD", accent: "btn-amber",   label: "🎓 Pierre · Prof / Conférence (Masculine HD)" },
+    henri:   { id: "henri",   short: "📖 Henri",   name: "📖 Henri — Livre Audio / Docu",       desc: "Voix masculine grave et posée, rythme documentaire",   accent: "btn-green",   label: "📖 Henri · Livre Audio / Docu (Masculine HD)" }
   };
 
   function loadPrefs() {
@@ -48,7 +51,7 @@
   }
 
   function currentMp3Url(courseId, voiceId) {
-    return `audio/${voiceId}/${courseId}.mp3`;
+    return `audio/${voiceId}/${courseId}.mp3?v=2`;
   }
 
   function updateMediaSessionMp3() {
@@ -440,22 +443,18 @@
         ${voiceMenuOpen ? `
           <div class="audio-voice-drawer">
             <div class="flex-between mb-12">
-              <strong style="color:var(--text-strong);font-size:0.94rem">🎙️ Choisis ta voix neuronale HD (Podcast MP3 fluide)</strong>
+              <strong style="color:var(--text-strong);font-size:0.94rem">🎙️ Choisis ta voix neuronale HD (5 voix Podcast MP3)</strong>
               <button class="btn btn-sm" id="ap-close-drawer">Fermer</button>
             </div>
-            <div class="grid-2" style="gap:10px">
-              <button class="btn ${activeVoice === "siwis" ? "btn-primary" : ""}" style="justify-content:flex-start;padding:12px 14px" data-pick-voice="siwis">
-                <div style="text-align:left">
-                  <div><strong>🎙️ Siwis — Voix Podcast / YouTube</strong></div>
-                  <div style="font-size:0.78rem;opacity:0.85">Voix féminine neuronale fluide, ton naturel et clair</div>
-                </div>
-              </button>
-              <button class="btn ${activeVoice === "tom" ? "btn-amber" : ""}" style="justify-content:flex-start;padding:12px 14px" data-pick-voice="tom">
-                <div style="text-align:left">
-                  <div><strong>🚗 Tom — Voix Masculine / TomTom</strong></div>
-                  <div style="font-size:0.78rem;opacity:0.85">Voix masculine posée et articulée, idéale en trajet</div>
-                </div>
-              </button>
+            <div class="grid-2" style="gap:8px">
+              ${Object.values(NEURAL_VOICES).map(v => `
+                <button class="btn ${activeVoice === v.id ? v.accent : ""}" style="justify-content:flex-start;padding:10px 12px" data-pick-voice="${v.id}">
+                  <div style="text-align:left">
+                    <div><strong>${v.name}</strong></div>
+                    <div style="font-size:0.76rem;opacity:0.85">${v.desc}</div>
+                  </div>
+                </button>
+              `).join("")}
             </div>
           </div>
         ` : ""}
@@ -484,7 +483,7 @@
             <button class="btn btn-sm mono" id="ap-fwd15" title="Avancer de 15 s">+15s</button>
             <button class="btn btn-sm" id="ap-next" title="Chapitre suivant" ${trackIdx >= playlist.length - 1 ? "disabled" : ""}>⏭</button>
             <button class="btn btn-sm mono" id="ap-rate" title="Vitesse de lecture">${rateLabel}</button>
-            <button class="btn btn-sm ${voiceMenuOpen ? "btn-amber" : ""}" id="ap-voice-btn" title="Changer entre Siwis et Tom">${NEURAL_VOICES[activeVoice].short} ▾</button>
+            <button class="btn btn-sm ${voiceMenuOpen ? "btn-amber" : ""}" id="ap-voice-btn" title="Choisir parmi les 5 voix neuronales HD">${NEURAL_VOICES[activeVoice].short} ▾</button>
             <button class="btn btn-red btn-sm" id="ap-stop" title="Fermer le lecteur">✕</button>
           </div>
         </div>

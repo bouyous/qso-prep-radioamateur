@@ -527,8 +527,8 @@
       <div class="podcast-banner">
         <div class="flex-between" style="gap:12px">
           <div>
-            <strong style="color:var(--text-strong);display:block">🎧 Mode Podcast Studio — 2 voix neuronales HD (Siwis &amp; Tom)</strong>
-            <span style="font-size:0.84rem;color:var(--text-muted)">Vrais podcasts MP3 fluides : uniquement les titres et paragraphes (sans schémas ni « barre oblique »). Changez de voix en direct (🎙️ Siwis Podcast ou 🚗 Tom GPS/TomTom), avancez de ±15 s et révisez les yeux fermés.</span>
+            <strong style="color:var(--text-strong);display:block">🎧 Mode Podcast Studio — 5 voix neuronales HD (Siwis, Tom, Jessica, Pierre &amp; Henri)</strong>
+            <span style="font-size:0.84rem;color:var(--text-muted)">Vrais podcasts MP3 posés avec pauses naturelles entre chaque phrase (sans schémas ni « barre oblique »). Changez parmi 5 voix HD en direct, avancez de ±15 s et révisez les yeux fermés.</span>
           </div>
           <div class="flex-row">
             <button class="btn btn-primary btn-sm" data-audio-playlist="all">▶ Tout (${App.COURSES.length} ch.)</button>
