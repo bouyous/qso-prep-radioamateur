@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" fill="none">
+  <rect width="1200" height="630" fill="#0b111b"/>
+  <circle cx="1020" cy="110" r="280" fill="#06b6d4" opacity="0.14"/>
+  <circle cx="160" cy="540" r="260" fill="#f59e0b" opacity="0.12"/>
+  <rect x="44" y="44" width="1112" height="542" rx="28" fill="#121b2b" stroke="rgba(148,163,184,0.22)" stroke-width="2"/>
+
+  <!-- Icon -->
+  <g transform="translate(96, 108)">
+    <rect width="84" height="84" rx="20" fill="rgba(6,182,212,0.14)" stroke="#06b6d4" stroke-width="2.5"/>
+    <path d="M42 66V39" stroke="#f8fafc" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="42" cy="34" r="5" fill="#f8fafc"/>
+    <path d="M28 45a18 18 0 0 1 0-22" stroke="#06b6d4" stroke-width="4" stroke-linecap="round"/>
+    <path d="M56 23a18 18 0 0 1 0 22" stroke="#06b6d4" stroke-width="4" stroke-linecap="round"/>
+    <path d="M19 52a28 28 0 0 1 0-36" stroke="#f59e0b" stroke-width="3.6" stroke-linecap="round"/>
+    <path d="M65 16a28 28 0 0 1 0 36" stroke="#f59e0b" stroke-width="3.6" stroke-linecap="round"/>
+  </g>
+
+  <text x="208" y="142" fill="#06b6d4" font-family="Segoe UI, system-ui, sans-serif" font-size="24" font-weight="800" letter-spacing="2">FORMATION GRATUITE · EXAMEN ANFR HAREC</text>
+  <text x="208" y="186" fill="#f8fafc" font-family="Segoe UI, system-ui, sans-serif" font-size="48" font-weight="900">QSO Prep — Licence Radioamateur</text>
+
+  <text x="96" y="268" fill="#cbd5e1" font-family="Segoe UI, system-ui, sans-serif" font-size="30" font-weight="500">Cours complets (Exam'1 / F6KGL), 180 QCM d'annales 2016–2026,</text>
+  <text x="96" y="310" fill="#cbd5e1" font-family="Segoe UI, system-ui, sans-serif" font-size="30" font-weight="500">examens blancs chronométrés, calculateurs RF et entraîneur Morse CW.</text>
+
+  <!-- 4 feature pills -->
+  <g font-family="Consolas, monospace" font-size="22" font-weight="700">
+    <rect x="96" y="376" width="236" height="58" rx="14" fill="rgba(245,158,11,0.16)" stroke="#f59e0b" stroke-width="1.8"/>
+    <text x="214" y="413" fill="#fcd34d" text-anchor="middle">12 Cours HAREC</text>
+
+    <rect x="352" y="376" width="248" height="58" rx="14" fill="rgba(6,182,212,0.16)" stroke="#06b6d4" stroke-width="1.8"/>
+    <text x="476" y="413" fill="#67e8f9" text-anchor="middle">180 QCM Annales</text>
+
+    <rect x="620" y="376" width="250" height="58" rx="14" fill="rgba(16,185,129,0.16)" stroke="#10b981" stroke-width="1.8"/>
+    <text x="745" y="413" fill="#6ee7b7" text-anchor="middle">Examens Blancs</text>
+
+    <rect x="890" y="376" width="214" height="58" rx="14" fill="rgba(139,92,246,0.16)" stroke="#8b5cf6" stroke-width="1.8"/>
+    <text x="997" y="413" fill="#c4b5fd" text-anchor="middle">RF &amp; Morse CW</text>
+  </g>
+
+  <text x="96" y="528" fill="#94a3b8" font-family="Consolas, monospace" font-size="22">bouyous.github.io/qso-prep-radioamateur  ·  100 % gratuit &amp; sans pub  ·  Barème ANFR +1 / 0</text>
+</svg>
