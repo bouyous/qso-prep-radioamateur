@@ -1013,7 +1013,7 @@
 
         <div class="card" style="font-size:0.86rem;color:var(--text-muted)">
           <strong style="color:var(--text-strong)">ℹ️ À propos de la banque d'annales (2016–2026) :</strong>
-          L'ANFR ne publie pas officiellement sa base confidentielle, mais cette banque de <strong>${App.QUESTIONS.length} questions vérifiées</strong> rassemble les thèmes, calculs, schémas normalisés et réformes issus des 10 dernières années de comptes-rendus d'examens de la communauté radioamateur française (F6KGL / Exam'1 / réformes 2019–2026 : gratuité, bande 60 m, suppression des points négatifs, notions DSP/SDR).
+          L'ANFR ne publie pas officiellement sa base confidentielle, mais cette banque de <strong>${App.QUESTIONS.length} questions vérifiées</strong> rassemble les thèmes, calculs, schémas normalisés et réformes issus des 10 dernières années de comptes-rendus d'examens de la communauté radioamateur française (réformes 2019–2026 : gratuité, bande 60 m, suppression des points négatifs, notions DSP/SDR).
         </div>
       `;
     }

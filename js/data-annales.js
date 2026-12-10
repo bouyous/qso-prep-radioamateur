@@ -2,7 +2,7 @@ window.RadioApp = window.RadioApp || {};
 window.RadioApp.QUESTIONS = window.RadioApp.QUESTIONS || [];
 
 // =========================================================================
-// ANNALES & RETOURS D'EXAMENS ANFR (2016–2026) — HAREC / F6KGL / EXAM'1
+// ANNALES & RETOURS D'EXAMENS ANFR (2016–2026) — HAREC
 // +50 Réglementation (R41..R90) & +36 Technique (T55..T90, dont 10 schémas SVG)
 // Total banque globale : 180 questions (90 Réglementation + 90 Technique)
 // =========================================================================
@@ -198,7 +198,7 @@ window.RadioApp.QUESTIONS.push(
     category: "reglementation",
     courseId: "reg-2",
     period: "Annales ANFR",
-    question: "En France, quelle particularité permet de reconnaître l'indicatif d'un radio-club (ex. F6KGL, F5KFF, F4Kxx) ?",
+    question: "En France, quelle particularité permet de reconnaître l'indicatif d'un radio-club (ex. F4Kxx, F5Kxx, F6Kxx) ?",
     choices: [
       "Il commence par le préfixe TM",
       "La première lettre du suffixe (après le chiffre) est la lettre « K »",

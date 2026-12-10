@@ -1,6 +1,6 @@
 # QSO Prep — Préparation Gratuite à la Licence Radioamateur Française (ANFR / HAREC)
 
-> Application web gratuite, interactive et hors-ligne pour apprendre et réviser le certificat d'opérateur des services d'amateur français (niveau européen HAREC / ex-classe 2), organisée selon le programme officiel de l'ANFR, de l'ARCEP et des cours de référence F6KGL / Exam'1.
+> Application web gratuite, interactive et hors-ligne pour apprendre et réviser le certificat d'opérateur des services d'amateur français (niveau européen HAREC / ex-classe 2), organisée selon le programme officiel de l'ANFR et de l'ARCEP.
 
 URL officielle : https://bouyous.github.io/qso-prep-radioamateur/
 Dépôt open-source : https://github.com/bouyous/qso-prep-radioamateur

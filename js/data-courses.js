@@ -38,7 +38,7 @@ window.RadioApp.COURSES = [
     sections: [
       {
         heading: "1. Environnement réglementaire & Définitions officielles (RR S1.56 / S1.57)",
-        body: `<p>Dans les cours Exam'1 / F6KGL, la réglementation s'organise en <strong>cascade de textes</strong> du niveau mondial au niveau national :</p>
+        body: `<p>La réglementation radioamateur s'organise en <strong>cascade de textes</strong> du niveau mondial au niveau national :</p>
         <ul>
           <li><strong>UIT (ITU — niveau mondial)</strong> : définit le <strong>service d'amateur (Art. S1.56 du RR)</strong> comme un service de radiocommunication ayant pour objet l'<strong>instruction individuelle</strong>, l'<strong>intercommunication</strong> et les <strong>études techniques</strong> effectuées par des amateurs dûment autorisés, s'intéressant à la technique de la radioélectricité à titre purement personnel et <strong>sans intérêt pécuniaire</strong>. L'article <strong>S1.57</strong> définit de même le <strong>service d'amateur par satellite</strong>. L'UIT découpe le globe en 3 régions (France métro, Corse, Réunion, Mayotte = <strong>Région 1</strong> ; Antilles &amp; Guyane = <strong>Région 2</strong> ; Pacifique = <strong>Région 3</strong>).</li>
           <li><strong>CEPT (niveau européen)</strong> : harmonise l'examen grâce au certificat <strong>HAREC (T/R 61-02)</strong> et permet la libre circulation temporaire jusqu'à <strong>3 mois</strong> dans les pays signataires (<strong>T/R 61-01</strong>).</li>
@@ -47,7 +47,7 @@ window.RadioApp.COURSES = [
         </ul>`
       },
       {
-        heading: "2. Primaire vs Secondaire & Conditions techniques d'émission (Exam'1 R-1.3)",
+        heading: "2. Primaire vs Secondaire & Conditions techniques d'émission",
         body: `<ul>
           <li><strong>Primaire vs Secondaire (hiérarchie)</strong> : le service <strong>primaire</strong> est prioritaire. Le service <strong>secondaire</strong> (60 m, 30 m, 6 m, 23 cm…) ne doit <em>jamais</em> brouiller un primaire et ne peut <em>jamais</em> réclamer de protection contre lui.</li>
           <li><strong>Exclusif vs Partagé (cohabitation)</strong> : en bande <strong>exclusive</strong> (20 m, 40 m, 2 m), seuls les radioamateurs y émettent ; en bande <strong>partagée</strong> (80 m, 70 cm), d'autres services civils ou militaires occupent la même bande.</li>
@@ -55,7 +55,7 @@ window.RadioApp.COURSES = [
         </ul>`
       },
       {
-        heading: "3. Classes d'émission UIT (Méthode Exam'1 en 3 caractères)",
+        heading: "3. Classes d'émission UIT (lecture en 3 caractères)",
         body: `<p>Une classe d'émission se lit toujours de gauche à droite : <strong>1er = Modulation · 2e = Nature du signal · 3e = Information transmise</strong> :</p>
         <div class="table-wrap"><table>
           <thead><tr><th>Code</th><th>Mode usuel</th><th>Décomposition (1 · 2 · 3)</th><th>Largeur typique</th></tr></thead>
@@ -83,7 +83,7 @@ window.RadioApp.COURSES = [
     diagram: "regCallsign",
     summary: "Déchiffrer tous les indicatifs français et CEPT, maîtriser le Code Q sans confusions, le code RST et les messages d'urgence.",
     keyPoints: [
-      "Indicatif métropole : préfixe F + chiffre de série (F4 attribué aux nouveaux HAREC) + suffixe de 2 ou 3 lettres (les radio-clubs ont un K en 1re lettre du suffixe, ex. F6KGL).",
+      "Indicatif métropole : préfixe F + chiffre de série (F4 attribué aux nouveaux HAREC) + suffixe de 2 ou 3 lettres (les radio-clubs ont un K en 1re lettre du suffixe, ex. F4Kxx, F5Kxx).",
       "À l'étranger sous CEPT (T/R 61-01) : le préfixe du pays visité se met TOUJOURS DEVANT (ex. DL/F4XYZ/P en Allemagne en portable).",
       "Suffixes d'exploitation : /P (portable), /M (mobile terrestre), /MM (mobile maritime, accord du commandant), /AM (mobile aéronautique).",
       "Transmission obligatoire de l'indicatif : au début, à la fin, lors de tout changement de fréquence, et au moins toutes les 15 minutes.",
@@ -111,7 +111,7 @@ window.RadioApp.COURSES = [
     ],
     sections: [
       {
-        heading: "1. Séries d'indicatifs français, DROM-COM et préfixes voisins (Exam'1 R-4.3)",
+        heading: "1. Séries d'indicatifs français, DROM-COM et préfixes voisins",
         body: `<p>Un indicatif complet comporte un <strong>préfixe pays</strong>, un <strong>chiffre de série</strong> et un <strong>suffixe</strong> (2 ou 3 lettres) :</p>
         <ul>
           <li><strong>France métropolitaine</strong> : <strong>F4</strong> (nouveaux HAREC), <strong>F5 / F6 / F8 / F1</strong> (HAREC d'anciennes séries, mêmes droits toutes bandes), <strong>F0</strong> (ex-classe 3 novice, 144–146 MHz / 10 W), <strong>F4Kxx / F5Kxx / F6Kxx</strong> (<strong>radio-clubs</strong>, reconnaissables à la lettre <code>K</code> après le chiffre), <strong>TM</strong> (indicatifs spéciaux temporaires).</li>
@@ -121,7 +121,7 @@ window.RadioApp.COURSES = [
         </ul>`
       },
       {
-        heading: "2. Déroulement d'un QSO, Abréviations CW/Phonie et QTH Locator (Exam'1 R-3)",
+        heading: "2. Déroulement d'un QSO, Abréviations CW/Phonie et QTH Locator",
         body: `<p>Un contact radioamateur (<strong>QSO</strong>) suit toujours un protocole courtois et structuré :</p>
         <ol>
           <li><strong>Écoute &amp; disponibilité</strong> : écouter puis demander <code>QRL?</code> (CW) ou « La fréquence est-elle libre ? » (phonie).</li>
@@ -131,7 +131,7 @@ window.RadioApp.COURSES = [
         </ol>`
       },
       {
-        heading: "3. Déontologie, Infractions et Sanctions (Exam'1 R-4.4)",
+        heading: "3. Déontologie, Infractions et Sanctions",
         body: `<ul>
           <li><strong>Interdictions absolues</strong> : aucun intérêt pécuniaire ou commercial, aucune publicité, pas de musique, pas de trafic de tiers (hors sécurité civile / détresse / ADRASEC), pas de chiffrement pour cacher le sens (sauf télécommande de satellite amateur), respect strict du <strong>secret des correspondances</strong>.</li>
           <li><strong>Sanctions administratives et pénales (Code des Postes et Communications Électroniques, Art. L.39-1)</strong> : émettre sans certificat/indicatif, usurper un indicatif ou causer des brouillages intentionnels est un délit passible de <strong>sanctions pénales</strong> (amende jusqu'à 30 000 € et peine de prison jusqu'à 6 mois) ainsi que de la <strong>suspension ou du retrait définitif</strong> de l'indicatif par l'ANFR.</li>
@@ -176,10 +176,10 @@ window.RadioApp.COURSES = [
     ],
     sections: [
       {
-        heading: "1. Tableau synthétique des bandes France (Exam'1 R-2)",
+        heading: "1. Tableau synthétique des bandes France",
         body: `<p>En France métropolitaine (<strong>Décision ARCEP 2012-1241</strong> + 2013-1515 + 2019-1412), retiens ces repères essentiels :</p>
         <div class="table-wrap"><table>
-          <thead><tr><th>Bande</th><th>Limites France (R1)</th><th>Statut</th><th>Puissance max</th><th>Particularité Exam'1</th></tr></thead>
+          <thead><tr><th>Bande</th><th>Limites France (R1)</th><th>Statut</th><th>Puissance max</th><th>Particularité à retenir</th></tr></thead>
           <tbody>
             <tr><td><strong>2200 m / 630 m</strong></td><td>135,7–137,8 / 472–479 kHz</td><td>Secondaire</td><td><strong>1 W PIRE</strong></td><td>Très basses fréquences, CW/Numérique</td></tr>
             <tr><td><strong>160 m</strong></td><td>1,810 – 1,850 MHz</td><td>Primaire excl.</td><td><strong>500 W</strong></td><td>LSB · propagation nocturne</td></tr>
@@ -253,12 +253,12 @@ window.RadioApp.COURSES = [
         </ul>`
       },
       {
-        heading: "2. Compatibilité Électromagnétique (CEM) & Brouillages (Exam'1 R-5.4)",
-        body: `<p>Dans le chapitre R-5 d'Exam'1, on distingue toujours <strong>comment la perturbation arrive</strong> dans l'appareil voisin et <strong>pourquoi elle se produit</strong> :</p>
+        heading: "2. Compatibilité Électromagnétique (CEM) & Brouillages",
+        body: `<p>En compatibilité électromagnétique (CEM), on distingue toujours <strong>comment la perturbation arrive</strong> dans l'appareil voisin et <strong>pourquoi elle se produit</strong> :</p>
         <ul>
           <li><strong>Perturbation rayonnée vs conduite</strong> : si le brouillage passe par l'antenne vers l'appareil voisin, il est <em>rayonné</em> (solution : <strong>filtre passe-bas TX</strong>, <strong>balun de courant</strong> anti-courant de gaine, <strong>blindage</strong>). S'il circule par les fils secteur, audio ou téléphone, il est <em>conduit</em> (solution : <strong>ferrites / selfs de choc</strong> et <strong>condensateurs de découplage</strong> sur les câbles).</li>
           <li><strong>Harmoniques vs Manque d'immunité (saturation / transmodulation)</strong> : une <strong>harmonique</strong> (<code>2f, 3f…</code>) est émise par ton TX → mets un <strong>filtre passe-bas</strong> en sortie de TX. Si ton TX est propre mais que son champ fort sature un préampli TV ou une enceinte (<strong>détection directe / transmodulation / intermodulation</strong>), il faut un <strong>filtre passe-haut</strong> en entrée de la TV et des ferrites côté victime.</li>
-          <li><strong>Méthode de diagnostic Exam'1</strong> : 1) Passer sur <strong>charge fictive 50 Ω</strong> → 2) Baisser la puissance pour voir si l'effet est linéaire ou par seuil → 3) Vérifier mise à la terre HF &amp; courant de gaine → 4) Filtrer la source (passe-bas) puis la victime (passe-haut / ferrites).</li>
+          <li><strong>Méthode de diagnostic CEM</strong> : 1) Passer sur <strong>charge fictive 50 Ω</strong> → 2) Baisser la puissance pour voir si l'effet est linéaire ou par seuil → 3) Vérifier mise à la terre HF &amp; courant de gaine → 4) Filtrer la source (passe-bas) puis la victime (passe-haut / ferrites).</li>
         </ul>`
       }
     ]
@@ -316,7 +316,7 @@ window.RadioApp.COURSES = [
         </ul>`
       },
       {
-        heading: "3. Résistivité d'un fil, Piles/Accumulateurs et Pont de Wheatstone (Exam'1 Ch. 1)",
+        heading: "3. Résistivité d'un fil, Piles/Accumulateurs et Pont de Wheatstone",
         body: `<ul>
           <li><strong>Résistance d'un fil conducteur</strong> : <code>R = ρ × L / S</code> (<code>ρ</code> = résistivité du métal, <code>L</code> = longueur, <code>S</code> = section). Un fil <strong>2 fois plus long</strong> a une résistance <strong>2 fois plus grande</strong> ; un fil <strong>2 fois plus gros en section</strong> a une résistance <strong>2 fois plus petite</strong> !</li>
           <li><strong>Effet Joule &amp; Énergie</strong> : l'énergie électrique consommée en Joules (ou Wh) vaut <code>W = P × t</code> (en chaleur dans une résistance : <code>P = R × I²</code>).</li>
@@ -372,7 +372,7 @@ window.RadioApp.COURSES = [
     ],
     sections: [
       {
-        heading: "1. Courant alternatif sinusoïdal, Valeurs caractéristiques & Fourier (Exam'1 Ch. 2)",
+        heading: "1. Courant alternatif sinusoïdal, Valeurs caractéristiques & Fourier",
         body: `<p>Contrairement au courant continu (pile) qui garde un sens constant, un signal radio ou le secteur 230 V est <strong>alternatif sinusoïdal</strong> : il oscille régulièrement entre un sommet positif (<code>+Umax</code>) et un sommet négatif (<code>−Umax</code>).</p>
         <ul>
           <li><strong>Période T, Fréquence f et Pulsation ω</strong> : <code>f = 1 / T</code> (Hz) et <code>ω = 2πf</code> (rad/s).</li>
@@ -394,10 +394,10 @@ window.RadioApp.COURSES = [
         </ul>`
       },
       {
-        heading: "3. Transformateurs & Méthode intuitive Exam'1 des Décibels (Ch. 3)",
+        heading: "3. Transformateurs & Méthode intuitive des Décibels",
         body: `<ul>
           <li><strong>Transformateur parfait vs réel</strong> : rapport de tension <code>U2/U1 = N2/N1</code>, courant inverse <code>I1/I2 = N2/N1</code>, et <strong>rapport d'impédance au CARRÉ</strong> : <code>Z2/Z1 = (N2/N1)²</code>. Un transformateur réel a un rendement <code>η = P2 / P1 &lt; 100 %</code> à cause des pertes cuivre (effet Joule dans les bobinages) et des pertes fer (courants de Foucault + hystérésis dans le noyau magnétique feuilleté ou ferrite). Sa puissance apparente s'exprime en <strong>VA</strong> (Volt-Ampères).</li>
-          <li><strong>Méthode intuitive Exam'1 des décibels</strong> : additionner les dB = multiplier les rapports de puissance !
+          <li><strong>Méthode intuitive des décibels</strong> : additionner les dB = multiplier les rapports de puissance !
             <div class="table-wrap" style="margin-top:8px"><table>
               <thead><tr><th>dB</th><th>0 dB</th><th>+3 dB</th><th>+6 dB</th><th>+9 dB</th><th>+10 dB</th><th>+13 dB</th><th>+20 dB</th><th>−3 dB</th></tr></thead>
               <tbody>
@@ -455,7 +455,7 @@ window.RadioApp.COURSES = [
         </ul>`
       },
       {
-        heading: "2. Diodes, Alimentation stabilisée & Transistors (Exam'1 Ch. 5–7)",
+        heading: "2. Diodes, Alimentation stabilisée & Transistors",
         body: `<ul>
           <li><strong>Jonction PN &amp; Diodes</strong> : un semi-conducteur dopé <strong>N</strong> a des électrons en excès ; dopé <strong>P</strong>, des « trous ». En sens <em>direct</em>, la diode conduit au-dessus de son seuil (~0,6–0,7 V silicium, ~0,2–0,3 V germanium/Schottky). En sens <em>inverse</em>, elle bloque — sauf la <strong>Zener</strong> (stabilise une tension précise) et la <strong>Varicap</strong> (capacité variable selon la tension inverse).</li>
           <li><strong>Chaîne d'une alimentation linéaire 13,8 V</strong> : <code>Secteur 230 V 50 Hz → Transformateur abaisseur → Pont de Graetz (4 diodes, ondulation 100 Hz) → Condensateur de filtrage (lisse les creux) → Régulateur série (Zener + transistor ballast ou CI 78xx)</code>.</li>
@@ -467,7 +467,7 @@ window.RadioApp.COURSES = [
         </ul>`
       },
       {
-        heading: "3. Amplificateurs Opérationnels (AOP) et Portes Logiques (Exam'1 Ch. 8)",
+        heading: "3. Amplificateurs Opérationnels (AOP) et Portes Logiques",
         body: `<ul>
           <li><strong>Amplificateur Opérationnel (AOP)</strong> : possède une entrée inverseuse (<code>−</code>) et une non-inverseuse (<code>+</code>), une impédance d'entrée quasi infinie et un gain énorme en boucle ouverte. Avec contre-réaction par résistances :
             <ul>
@@ -540,7 +540,7 @@ window.RadioApp.COURSES = [
         </ul>`
       },
       {
-        heading: "3. Oscillateurs, Synthétiseurs PLL & Multiplicateurs de fréquence (Exam'1)",
+        heading: "3. Oscillateurs, Synthétiseurs PLL & Multiplicateurs de fréquence",
         body: `<ul>
           <li><strong>Condition d'oscillation (Barkhausen)</strong> : pour qu'un amplificateur oscille de façon entretenue, il faut un gain de boucle ≥ 1 et une <strong>réaction positive (en phase, 0° ou 360°)</strong>.</li>
           <li><strong>Les 3 oscillateurs à reconnaître</strong> : <strong>Colpitts</strong> (<strong>C</strong> = pont diviseur à <strong>2 condensateurs</strong> + 1 bobine) · <strong>Hartley</strong> (bobine à prise intermédiaire = <strong>2 inductances</strong> + 1 condensateur) · <strong>Quartz</strong> (effet piézoélectrique, stabilité exceptionnelle).</li>
@@ -549,7 +549,7 @@ window.RadioApp.COURSES = [
         </ul>`
       },
       {
-        heading: "4. Radio Logicielle (SDR) et Traitement Numérique (DSP — Exam'1 2021–2026)",
+        heading: "4. Radio Logicielle (SDR) et Traitement Numérique (DSP)",
         body: `<p>Les transceivers modernes et les nouvelles questions ANFR intègrent le <strong>DSP / SDR</strong> :</p>
         <ul>
           <li><strong>CAN (ADC) &amp; CNA (DAC)</strong> : le <strong>CAN</strong> numérise le signal analogique reçu en échantillons binaires ; le <strong>CNA</strong> effectue l'opération inverse vers le haut-parleur ou l'étage d'émission.</li>
@@ -828,7 +828,7 @@ window.RadioApp.COURSES = [
     ],
     sections: [
       {
-        heading: "1. Lire un oscilloscope à l'examen (Méthode intuitive Exam'1)",
+        heading: "1. Lire un oscilloscope à l'examen (Méthode intuitive)",
         body: `<p>À l'épreuve technique, on te montre souvent un écran d'oscilloscope quadrillé (carreaux = <em>divisions</em>) :</p>
         <ol>
           <li><strong>Trouver la fréquence f</strong> : compte le nombre de carreaux horizontaux pour <strong>1 période complète</strong>, multiplie par la <strong>base de temps</strong> (ex. <code>2 carreaux × 5 ms/div = 10 ms = 0,01 s</code>), puis fais <code>f = 1 / T = 1 / 0,01 = 100 Hz</code> !</li>
