@@ -250,14 +250,31 @@ window.RadioApp.COURSES = [
     ],
     sections: [
       {
-        heading: "1. Comment choisir la bonne formule de puissance en 2 secondes",
-        body: `Selon les deux grandeurs données dans l'énoncé :
+        heading: "1. Tension (U), Courant (I) et Résistance (R) : l'analogie de l'eau",
+        body: `<p>Pour comprendre l'électricité sans formules abstraites, imagine un <strong>circuit d'eau</strong> :</p>
+        <ul>
+          <li>La <strong>tension U (en Volts, V)</strong>, c'est la <em>pression</em> de l'eau qui pousse les électrons (ex. une batterie de 12 V pousse plus fort qu'une pile de 1,5 V).</li>
+          <li>Le <strong>courant I (en Ampères, A)</strong>, c'est le <em>débit</em> d'eau qui circule dans le fil.</li>
+          <li>La <strong>résistance R (en Ohms, Ω)</strong>, c'est un <em>rétrécissement</em> dans le tuyau : plus la résistance est grande, plus elle freine le débit pour une même pression (<code>I = U / R</code>).</li>
+        </ul>`
+      },
+      {
+        heading: "2. Associations Série vs Parallèle et Pont Diviseur",
+        body: `<ul>
+          <li><strong>En série (à la queue leu leu)</strong> : le courant n'a qu'un seul chemin → <strong>même courant I</strong> dans chaque résistance, les tensions s'additionnent et <code>Req = R1 + R2 + ...</code></li>
+          <li><strong>En parallèle (côte à côte)</strong> : le courant a plusieurs chemins → <strong>même tension U</strong> aux bornes de chaque résistance, les courants s'additionnent et <code>1/Req = 1/R1 + 1/R2</code> (pour 2 résistances : <code>Req = (R1 × R2) / (R1 + R2)</code>).</li>
+          <li><strong>Pont diviseur</strong> : deux résistances R1 (en haut) et R2 (en bas, vers la masse) en série permettent d'obtenir une fraction précise de la tension d'entrée : <code>Us = Ue × R2 / (R1 + R2)</code>.</li>
+        </ul>`
+      },
+      {
+        heading: "3. Puissance électrique et Adaptation d'impédance",
+        body: `<p>La <strong>puissance P (en Watts, W)</strong> mesure l'énergie fournie ou dissipée en chaleur chaque seconde. Selon les deux grandeurs connues :</p>
         <ul>
           <li>Tu connais <strong>U et I</strong> → <code>P = U × I</code></li>
           <li>Tu connais <strong>R et I</strong> → <code>P = R × I²</code> (ex. 2 A dans 50 Ω → 50 × 4 = 200 W)</li>
           <li>Tu connais <strong>U et R</strong> → <code>P = U² / R</code> (ex. 10 V sur 50 Ω → 100 / 50 = 2 W)</li>
         </ul>
-        <p><strong>Adaptation d'impédance</strong> : le transfert maximal de puissance a lieu quand <code>RL = Rg</code> (c'est pourquoi toute la chaîne radio amateur est normalisée en <strong>50 Ω</strong>).</p>`
+        <p><strong>Théorème du transfert maximal de puissance</strong> : un générateur de résistance interne <code>Rg</code> délivre le maximum de puissance à une charge <code>RL</code> quand <strong><code>RL = Rg</code></strong> (rendement 50 %). C'est pour cela que toute la chaîne radioamateur (émetteur, câble coaxial, antenne) est standardisée autour de <strong>50 Ω</strong>.</p>`
       }
     ]
   },
@@ -297,11 +314,27 @@ window.RadioApp.COURSES = [
     ],
     sections: [
       {
-        heading: "1. Retenir le comportement de L et C face à la fréquence",
-        body: `Imagine un tuyau qui s'oppose aux changements rapides :
+        heading: "1. Courant alternatif sinusoïdal : période, fréquence et valeur efficace",
+        body: `<p>Contrairement au courant continu (pile) qui garde un sens constant, un signal radio ou le secteur 230 V est <strong>alternatif sinusoïdal</strong> : il oscille régulièrement entre un sommet positif (<code>+Umax</code>) et un sommet négatif (<code>−Umax</code>).</p>
         <ul>
-          <li><strong>La bobine (L)</strong> s'oppose aux variations rapides de courant : en continu (0 Hz) c'est un simple fil (<code>XL = 0</code>), plus la fréquence monte, plus elle bloque (<code>XL = 2πfL</code>).</li>
-          <li><strong>Le condensateur (C)</strong> a deux plaques séparées par un isolant : le continu ne passe pas (<code>XC = ∞</code>), mais plus la fréquence monte, plus le courant alternatif passe facilement (<code>XC = 1 / 2πfC</code>).</li>
+          <li><strong>Période T (secondes)</strong> : durée d'un aller-retour complet. La <strong>fréquence f (Hertz)</strong> est le nombre d'allers-retours par seconde : <code>f = 1 / T</code>.</li>
+          <li><strong>Valeur efficace (Ueff)</strong> : c'est la tension continue qui produirait le même dégagement de chaleur dans une résistance. Pour une sinusoïde pure : <code>Ueff = Umax / √2 ≈ 0,707 × Umax</code>. Ainsi le secteur « 230 V » monte en réalité jusqu'à <code>230 × 1,414 ≈ 325 V</code> crête !</li>
+        </ul>`
+      },
+      {
+        heading: "2. Bobines (L), Condensateurs (C) et Réactance",
+        body: `<p>En alternatif, une bobine et un condensateur freinent le courant sans chauffer (ils stockent puis restituent l'énergie). Cette « résistance en alternatif » s'appelle la <strong>réactance (X, en Ω)</strong> et dépend de la fréquence :</p>
+        <ul>
+          <li><strong>Bobine (L, en Henries)</strong> : s'oppose aux variations rapides de courant. En continu (0 Hz) c'est un fil (<code>XL = 0</code>) ; plus la fréquence monte, plus elle bloque : <code>XL = 2πfL</code>. La tension est en <strong>avance de 90°</strong> sur le courant.</li>
+          <li><strong>Condensateur (C, en Farads)</strong> : deux plaques face à face séparées par un isolant. Le continu ne passe pas (<code>XC = ∞</code>) ; plus la fréquence monte, plus il laisse passer : <code>XC = 1 / (2πfC)</code>. Le courant est en <strong>avance de 90°</strong> sur la tension.</li>
+          <li><strong>Impédance Z</strong> : lorsqu'on associe une résistance R et une réactance X en série, elles sont perpendiculaires (90°), donc on applique Pythagore : <code>Z = √(R² + (XL − XC)²)</code>.</li>
+        </ul>`
+      },
+      {
+        heading: "3. Transformateurs et Décibels (dB / dBm)",
+        body: `<ul>
+          <li><strong>Transformateur idéal</strong> : le rapport de tension égale le rapport de spires (<code>U2/U1 = N2/N1</code>), le courant varie à l'inverse (<code>I1/I2 = N2/N1</code>), et le <strong>rapport d'impédance varie au CARRÉ</strong> : <code>Z2/Z1 = (N2/N1)²</code>.</li>
+          <li><strong>Décibels</strong> : unité logarithmique qui transforme les multiplications de puissance en additions. <code>G(dB) = 10·log10(P2/P1)</code> en puissance, et <code>20·log10(U2/U1)</code> en tension. En <strong>dBm</strong>, la référence est <code>1 mW</code> (0 dBm = 1 mW, +30 dBm = 1 W).</li>
         </ul>`
       }
     ]
@@ -342,11 +375,21 @@ window.RadioApp.COURSES = [
     ],
     sections: [
       {
-        heading: "1. Reconnaître un filtre passe-bas vs passe-haut sur un schéma",
-        body: `Astuce visuelle imparable en se rappelant que <em>L bloque la HF</em> et <em>C laisse passer la HF</em> :
+        heading: "1. Résonance LC et Sélectivité : le cœur d'un poste radio",
+        body: `<p>Quand on associe une bobine L (dont <code>XL</code> monte avec la fréquence) et un condensateur C (dont <code>XC</code> baisse avec la fréquence), il existe une <strong>unique fréquence de résonance f0</strong> où <code>XL = XC</code>. Elle est donnée par la <strong>formule de Thomson</strong> : <code>f0 = 1 / (2π√(LC))</code>.</p>
         <ul>
-          <li><strong>Filtre Passe-Bas</strong> : <strong>bobine L en série</strong> (bloque la HF) + <strong>condensateur C vers la masse</strong> (court-circuite la HF à la masse).</li>
-          <li><strong>Filtre Passe-Haut</strong> : <strong>condensateur C en série</strong> (bloque les BF/continu) + <strong>bobine L vers la masse</strong> (évacue les BF à la masse).</li>
+          <li><strong>Circuit RLC série à f0</strong> : les réactances s'annulent, l'impédance tombe à son <strong>minimum (Z = R)</strong> et le courant est maximal (laisse passer la fréquence choisie).</li>
+          <li><strong>Circuit LC parallèle (circuit bouchon) à f0</strong> : l'impédance atteint son <strong>maximum</strong> et le courant de ligne est minimal (bloque la fréquence ou développe une forte tension accordée).</li>
+          <li><strong>Facteur de qualité Q</strong> : mesure la finesse du pic de résonance : <code>BP(−3 dB) = f0 / Q</code>. Plus Q est élevé (bobine de faible résistance, quartz), plus le récepteur sépare bien deux stations proches !</li>
+        </ul>`
+      },
+      {
+        heading: "2. Reconnaître les filtres et les composants semi-conducteurs",
+        body: `<ul>
+          <li><strong>Filtre Passe-Bas</strong> : bobine L en série (bloque la HF) + condensateur C à la masse (évacue la HF) → indispensable en sortie d'émetteur contre les harmoniques.</li>
+          <li><strong>Filtre Passe-Haut</strong> : condensateur C en série + bobine L à la masse → bloque les basses fréquences.</li>
+          <li><strong>Diodes</strong> : conduit dans un seul sens au-dessus de sa tension de seuil (~0,6–0,7 V silicium, ~0,2–0,3 V germanium/Schottky). <strong>Pont de Graetz (4 diodes)</strong> : redresse les deux alternances du 50 Hz → ondulation à <strong>100 Hz</strong>. <strong>Zener</strong> : stabilise une tension en inverse. <strong>Varicap</strong> : capacité variable commandée par une tension inverse (accord électronique VCO/PLL).</li>
+          <li><strong>Transistors &amp; Classes</strong> : un <strong>bipolaire (NPN/PNP)</strong> amplifie un courant (<code>Ic = β·Ib</code>) ; un <strong>FET/MOSFET</strong> est commandé en tension (impédance d'entrée quasi infinie). En <strong>Classe A</strong> (conduction 360°), linéarité parfaite mais rendement faible (~30 %) ; en <strong>Classe AB</strong> (push-pull ~180°+), linéaire et bon rendement → standard en <strong>BLU</strong> ; en <strong>Classe C</strong> (&lt; 180°), rendement ~75 % mais non linéaire → uniquement <strong>CW et FM</strong>.</li>
         </ul>`
       }
     ]
@@ -387,9 +430,22 @@ window.RadioApp.COURSES = [
     ],
     sections: [
       {
-        heading: "1. Pourquoi la BLU est-elle si efficace en HF face à l'AM ?",
-        body: `En <strong>AM</strong> modulée à 100 %, les <strong>2/3 de la puissance</strong> sont gaspillés dans la porteuse (qui ne porte aucune voix) et le 1/3 restant est divisé entre 2 bandes latérales redondantes (largeur <code>2 × Fmax ≈ 6 kHz</code>).
-        <p>En <strong>BLU (J3E)</strong>, le <strong>modulateur équilibré</strong> supprime la porteuse et le filtre à quartz ne garde qu'une bande latérale : <strong>100 % de la puissance utile</strong> est concentrée dans <code>2,7 kHz</code> de large !</p>`
+        heading: "1. Comment fonctionne un récepteur superhétérodyne ?",
+        body: `<p>Il serait très difficile de fabriquer un filtre ultra-sélectif capable de se déplacer de 1,8 à 30 MHz tout en gardant exactement la même largeur (2,7 kHz en BLU). L'idée géniale du <strong>superhétérodyne</strong> est de <strong>transposer n'importe quelle fréquence reçue vers une fréquence fixe appelée Fréquence Intermédiaire (FI)</strong> (ex. 455 kHz ou 10,7 MHz) grâce à un <strong>mélangeur</strong> et un <strong>oscillateur local (OL / VFO)</strong> :</p>
+        <ol>
+          <li><strong>Filtre RF (présélecteur) + Ampli RF</strong> : laisse passer la bande souhaitée et <strong>rejette la fréquence image</strong> (<code>Fimage = Fsignal ± 2·FI</code>) avant qu'elle n'atteigne le mélangeur.</li>
+          <li><strong>Mélangeur + Oscillateur Local (VFO / synthétiseur PLL)</strong> : produit la somme et la différence des fréquences. On garde la différence = <strong>FI</strong>.</li>
+          <li><strong>Filtre FI (quartz/céramique) + Ampli FI</strong> : fournit presque toute la <strong>sélectivité</strong> et le gain du récepteur.</li>
+          <li><strong>Démodulateur + CAG (AGC)</strong> : extrait la voix ou le Morse tout en stabilisant automatiquement le niveau audio face au QSB.</li>
+        </ol>`
+      },
+      {
+        heading: "2. Comparaison claire des modulations : AM, BLU (SSB) et FM",
+        body: `<ul>
+          <li><strong>AM (A3E)</strong> : on fait varier l'amplitude de la porteuse au rythme de la voix. À 100 % de modulation, 2/3 de la puissance reste gaspillée dans la porteuse et la largeur de bande vaut <code>2 × Fmax ≈ 6 kHz</code>. Si le taux dépasse 100 % → <strong>surmodulation</strong> (distorsion + éclaboussures).</li>
+          <li><strong>BLU / SSB (J3E)</strong> : un <strong>modulateur équilibré</strong> supprime la porteuse, puis un <strong>filtre à quartz</strong> supprime une des deux bandes latérales. Résultat : <strong>100 % de la puissance utile</strong> dans une bande deux fois plus étroite (<code>≈ 2,7 kHz</code>) → efficacité redoutable en DX ! En réception, il faut réinjecter la porteuse manquante avec un <strong>BFO</strong> dans un détecteur de produit.</li>
+          <li><strong>FM (F3E)</strong> : l'amplitude reste constante, c'est la <em>fréquence instantanée</em> qui varie selon la voix (excursion <code>Δf</code>). Un <strong>limiteur</strong> en entrée coupe les parasites d'amplitude avant le discriminateur, offrant un son très propre en VHF/UHF. Largeur donnée par <strong>Carson</strong> : <code>BW ≈ 2 × (Δf + Fmax)</code>.</li>
+        </ul>`
       }
     ]
   },
@@ -397,42 +453,232 @@ window.RadioApp.COURSES = [
     id: "tech-5",
     category: "technique",
     order: 9,
-    title: "Antennes, Lignes de transmission (ROS) et Propagation",
-    duration: "13 min",
-    diagram: "propagation",
-    summary: "Calcul rapide d'antennes (dipôle, GP, Yagi), gain dBi/dBd, ROS/TOS, coaxiaux et couches ionosphériques D/E/F.",
+    title: "Les Antennes Radioamateurs (Cours complet)",
+    duration: "16 min",
+    diagram: "antennas",
+    summary: "Comprendre de A à Z comment une antenne rayonne : polarisation, résonance, dipôle, quart d'onde, Yagi, gain dBi/dBd, PAR et PIRE.",
     keyPoints: [
-      "λ (m) = 300 / f(MHz) · Dipôle λ/2 physique ≈ 142,5 / f(MHz) (Z ≈ 73 Ω, gain 0 dBd = 2,15 dBi) · Quart d'onde GP ≈ 71,25 / f(MHz) (Z ≈ 36 Ω, ≈ 50 Ω si radiants à 45°).",
-      "Yagi-Uda : 1 radiateur alimenté, 1 réflecteur plus long (~+5 %, arrière), 1+ directeurs plus courts (~−5 %, avant).",
-      "ROS (SWR) : charge résistive pure → ROS = Zmax / Zmin (ex. 150 Ω sur coax 50 Ω → ROS = 3:1). Indépendant de la longueur du câble (hors pertes).",
-      "Pertes coaxiales : augmentent avec la fréquence et la longueur (−3 dB = moitié de la puissance perdue en chaleur).",
-      "Ionosphère : couche D (jour, absorbe 160/80 m), couche E (E-sporadique en été), couches F1/F2 (F la nuit, rebonds DX mondiaux)."
+      "Longueur d'onde dans le vide : λ (m) = 300 / f (MHz). Dipôle demi-onde physique (facteur 0,95) : L ≈ 142,5 / f (MHz) · Quart d'onde : L ≈ 71,25 / f (MHz).",
+      "Polarisation = direction du champ électrique E (donc du fil rayonnant). En VHF/UHF, une croisée verticale/horizontale cause jusqu'à 20 dB de perte.",
+      "Dipôle λ/2 en espace libre : courant MAX et tension MIN au centre → basse impédance ≈ 73 Ω ; rayonnement maximal perpendiculaire au fil (lobe en 8).",
+      "Ground Plane (quart d'onde λ/4) : polarisation verticale, omnidirectionnelle, Z ≈ 36,5 Ω avec radiants horizontaux → ≈ 50 Ω si radiants inclinés à 45°.",
+      "Yagi-Uda : 1 radiateur alimenté + 1 réflecteur plus long (~+5 %, à l'arrière) + 1 ou plusieurs directeurs plus courts (~−5 %, vers l'avant).",
+      "Gain & Puissance rayonnée : G(dBi) = G(dBd) + 2,15 dB · PAR (réf. dipôle) vs PIRE (réf. isotrope) : PIRE = PAR × 1,64 (+2,15 dB)."
     ],
     mnemonics: [
-      { label: "Antenne Yagi-Uda", trick: "<strong>R</strong>éflecteur = <strong>R</strong>allongé (à l'a<strong>R</strong>rière) · <strong>D</strong>irecteur = <strong>D</strong>iminué (<strong>D</strong>evant, pointe la <strong>D</strong>irection)." },
-      { label: "dBi vs dBd", trick: "<code>dBi = dBd + 2,15</code> — le gain <strong>i</strong>sotrope est toujours <strong>plus grand</strong> de 2,15 dB (car l'antenne isotrope rayonne dans toutes les directions, elle a moins de gain que le dipôle)." },
-      { label: "Couches ionosphériques D / E / F", trick: "<strong>D</strong> = <strong>D</strong>ay (jour uniquement, <strong>D</strong>étruit les basses bandes) · <strong>E</strong> = <strong>É</strong>té (ouvertures E-sporadique 6 m / 2 m) · <strong>F</strong> = <strong>F</strong>ar (loin / DX mondial)." },
-      { label: "3 nombres d'or d'antennes", trick: "<strong>300</strong> / f = λ entière · <strong>142,5</strong> / f = dipôle λ/2 · <strong>71,25</strong> / f = brin quart d'onde λ/4." }
+      { label: "3 nombres d'or des longueurs", trick: "<strong>300</strong> / f = onde entière λ · <strong>142,5</strong> / f = dipôle λ/2 (avec effet de bout 0,95) · <strong>71,25</strong> / f = brin quart d'onde λ/4." },
+      { label: "Antenne Yagi-Uda", trick: "<strong>R</strong>éflecteur = <strong>R</strong>allongé (à l'a<strong>R</strong>rière) · <strong>D</strong>irecteur = <strong>D</strong>iminué (<strong>D</strong>evant, pointe la <strong>D</strong>irection du signal)." },
+      { label: "dBi vs dBd (et PIRE vs PAR)", trick: "Le « <strong>i</strong> » (isotrope) est toujours plus grand de <strong>+2,15 dB</strong> (×1,64 en watts) : <code>dBi = dBd + 2,15</code> et <code>PIRE = PAR × 1,64</code>." },
+      { label: "Courant & Tension sur un dipôle", trick: "Au <strong>centre</strong> (alimentation) : <strong>I max</strong>, basse tension → basse impédance (~73 Ω). Aux <strong>extrémités</strong> : <strong>U max</strong> (haute tension → isolateurs solides et danger de brûlure HF !)." }
     ],
     example: {
-      title: "Cas concret : tailler un dipôle pour 7,1 MHz et vérifier un ROS",
+      title: "Cas concret complet : dimensionner une antenne 20 m et calculer sa PAR / PIRE",
       steps: [
-        "Longueur totale du dipôle 40 m : <code>L = 142,5 / 7,1 ≈ 20,07 m</code> (soit 2 brins d'environ <strong>10,03 m</strong> chacun).",
-        "Si à la résonance l'antenne présente <code>100 Ω</code> au bout d'un coaxial <code>50 Ω</code> : <code>ROS = Zmax / Zmin = 100 / 50 = 2 : 1</code>."
+        "<strong>1. Longueur du dipôle 20 m (14,2 MHz)</strong> : <code>λ = 300 / 14,2 = 21,13 m</code>. Avec le facteur de raccourcissement de 0,95 (effet de bout), longueur physique totale = <code>142,5 / 14,2 ≈ 10,03 m</code>, soit <strong>2 brins de 5,02 m</strong>.",
+        "<strong>2. Calcul de la PAR</strong> : ton émetteur délivre <strong>100 W</strong>, ton coaxial perd <strong>3 dB</strong> (÷2 → il arrive <code>50 W</code> à l'antenne) et ta Yagi a un gain de <strong>6 dBd</strong> (×4). Donc <code>PAR = 50 W × 4 = 200 W</code> !",
+        "<strong>3. Passage en PIRE</strong> : <code>G(dBi) = 6 + 2,15 = 8,15 dBi</code>, donc <code>PIRE = 200 W × 1,64 ≈ 328 W</code>."
       ]
     },
     traps: [
-      "Croire qu'on peut faire baisser le vrai ROS de l'antenne en raccourcissant le câble coaxial : FAUX ! Le ROS dépend uniquement de l'adaptation <code>Zantenne / Zligne</code>.",
-      "Soustraire 2,15 au lieu d'additionner pour passer de dBd à dBi (<code>10 dBd = 12,15 dBi</code>).",
-      "Confondre <strong>MUF</strong> (fréquence <em>maximale</em> réfléchie par l'ionosphère) et <strong>LUF</strong> (fréquence <em>minimale</em> non absorbée par la couche D)."
+      "Croire qu'une antenne directive « fabrique » de la puissance supplémentaire : FAUX ! Elle <strong>concentre</strong> l'énergie dans une direction (comme le réflecteur d'une lampe torche) au détriment des autres directions.",
+      "Soustraire 2,15 au lieu d'additionner pour passer de dBd à dBi (<code>10 dBd = 12,15 dBi</code>, jamais 7,85 !).",
+      "Oublier la <strong>polarisation</strong> en VHF/UHF : en FM locale on utilise la polarisation <strong>verticale</strong>, alors qu'en BLU/CW DX sur 144 MHz on utilise la polarisation <strong>horizontale</strong>. Si deux stations ont des polarisations croisées en vue directe, on perd jusqu'à <strong>20 dB</strong> !"
     ],
     sections: [
       {
-        heading: "1. Comprendre la propagation HF vs VHF/UHF en 30 secondes",
+        heading: "1. Comment une antenne transforme un courant en onde radio ?",
+        body: `<p>Une antenne est un <strong>transducteur</strong> : en émission, elle convertit le courant alternatif haute fréquence venant de l'émetteur en une <strong>onde électromagnétique</strong> qui voyage dans l'espace à la vitesse de la lumière (<code>c ≈ 300 000 km/s</code>). En réception, le phénomène est strictement réversible (principe de <strong>réciprocité</strong> : une antenne a exactement le même gain et le même diagramme en émission qu'en réception).</p>
+        <p>L'onde radio est constituée de deux champs perpendiculaires entre eux et perpendiculaires à la direction de propagation : le <strong>champ électrique (E)</strong> et le <strong>champ magnétique (H)</strong>.</p>
+        <ul>
+          <li><strong>Polarisation</strong> : par définition, c'est l'orientation du <strong>champ électrique E</strong>, qui suit tout simplement l'orientation physique du brin rayonnant ! Un fil horizontal rayonne en polarisation <strong>horizontale</strong> ; un fouet vertical rayonne en polarisation <strong>verticale</strong>.</li>
+          <li><strong>Polarisation circulaire</strong> (droite ou gauche) : le champ E tourne en tire-bouchon ; très utilisée pour les <strong>satellites</strong> afin d'éviter le fading quand le satellite tourne sur lui-même.</li>
+          <li><strong>En HF (propagation ionosphérique)</strong>, la réflexion sur l'ionosphère fait tourner la polarisation de façon aléatoire : la correspondance verticale/horizontale y est donc moins critique qu'en VHF/UHF directe.</li>
+        </ul>`
+      },
+      {
+        heading: "2. Résonance et anatomie du dipôle demi-onde (λ/2)",
+        body: `<p>Une antenne rayonne avec un rendement optimal lorsqu'elle est <strong>à la résonance</strong>, c'est-à-dire que sa longueur correspond à un sous-multiple précis de la longueur d'onde (<code>λ = 300 / f(MHz)</code>). À la résonance, son impédance est <strong>purement résistive</strong> (la partie réactive s'annule).</p>
+        <p>Le <strong>dipôle (ou doublet) demi-onde</strong> est l'antenne de référence universelle : c'est un fil coupé en son milieu, d'une longueur théorique de <code>λ/2 = 150 / f(MHz)</code>. En pratique, l'onde se propage légèrement moins vite dans le métal et subit un « effet de bout » (capacité parasite aux extrémités) : on applique un <strong>facteur de raccourcissement d'environ 0,95</strong>, d'où la formule célèbre : <code>L (m) ≈ 142,5 / f (MHz)</code>.</p>
+        <ul>
+          <li><strong>Répartition courant / tension</strong> : le courant <code>I</code> est nul aux pointes (circuit ouvert) et <strong>maximal au centre</strong>. Inversement, la tension <code>U</code> est minimale au centre et <strong>maximale aux deux extrémités</strong> (il faut de bons isolateurs aux pointes et ne jamais les toucher en émission !).</li>
+          <li><strong>Impédance au centre</strong> : en espace libre, elle vaut environ <strong>73 Ω</strong> (en pratique, selon la hauteur au-dessus du sol, elle oscille entre 50 Ω et 75 Ω). Si on plie les deux brins vers le bas à ~120° (montage en <strong>V inversé</strong>), l'impédance descend naturellement vers <strong>50 Ω</strong> !</li>
+          <li><strong>Diagramme de rayonnement</strong> : vu de dessus, un dipôle horizontal dessine un <strong>« 8 »</strong> — il rayonne au maximum <strong>perpendiculairement au fil</strong> et presque rien dans l'axe de ses pointes.</li>
+        </ul>`
+      },
+      {
+        heading: "3. Les autres grandes familles d'antennes à connaître",
+        body: `<div class="table-wrap"><table>
+          <thead><tr><th>Antenne</th><th>Structure &amp; Taille</th><th>Impédance</th><th>Polarisation &amp; Rayonnement</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Dipôle λ/2</strong></td><td>2 brins de λ/4 alimentés au centre (<code>142,5/f</code>)</td><td>≈ 73 Ω (50 Ω en V inv.)</td><td>Horizontale · Bidirectionnelle (lobe en 8) · 0 dBd (2,15 dBi)</td></tr>
+            <tr><td><strong>Ground Plane (λ/4)</strong></td><td>1 brin vertical <code>71,25/f</code> + plan de sol (3–4 radiants λ/4 ou carrosserie voiture)</td><td>≈ 36,5 Ω (horizontaux)<br/><strong>≈ 50 Ω si radiants inclinés à 45°</strong></td><td>Verticale · <strong>Omnidirectionnelle</strong> (360° à l'horizontale) · angle de départ bas</td></tr>
+            <tr><td><strong>Yagi-Uda</strong></td><td>1 radiateur alimenté + 1 réflecteur (+5 % arrière) + 1 à N directeurs (−5 % avant)</td><td>Adaptée à 50 Ω (Gamma-match, trombone…)</td><td>Horizontale (DX) ou Verticale (relais) · <strong>Très directive</strong>, fort gain et rapport avant/arrière (F/B)</td></tr>
+            <tr><td><strong>Quad (Cubical Quad)</strong></td><td>Boucle fermée de périmètre <strong>1 λ</strong> (4 côtés de λ/4), souvent 2+ éléments</td><td>≈ 100–120 Ω (adaptée par tronçon 75 Ω)</td><td>Directive · gain légèrement supérieur à une Yagi de même nombre d'éléments, moins sensible au bruit statique</td></tr>
+            <tr><td><strong>Antenne raccourcie / Trappes</strong></td><td>Bobine d'allongement (self) pour réduire la taille physique, ou circuits bouchons LC (trappes) pour être multibande</td><td>50 Ω sur les fréquences d'accord</td><td>Plus compacte mais <strong>bande passante plus étroite</strong> et rendement légèrement inférieur à une antenne pleine taille</td></tr>
+          </tbody>
+        </table></div>`
+      },
+      {
+        heading: "4. Gain (dBi vs dBd), Rapport Avant/Arrière, PAR et PIRE",
+        body: `<p>Une antenne passive ne crée jamais d'énergie : son <strong>gain</strong> exprime de combien elle <em>concentre</em> la puissance dans sa direction principale par rapport à une antenne de référence :</p>
+        <ul>
+          <li><strong>Antenne isotrope (référence <code>dBi</code>)</strong> : point théorique qui rayonne uniformément dans toutes les directions comme une ampoule nue (une sphère parfaite).</li>
+          <li><strong>Dipôle demi-onde (référence <code>dBd</code>)</strong> : comme le dipôle ne rayonne pas dans ses pointes, il concentre déjà un peu plus l'énergie qu'une sphère → son gain naturel est de <strong>2,15 dBi</strong> (= 0 dBd). Donc : <strong><code>G(dBi) = G(dBd) + 2,15 dB</code></strong>.</li>
+          <li><strong>Rapport Avant/Arrière (F/B)</strong> : différence en dB entre le rayonnement dans le lobe principal (avant) et celui vers l'arrière — crucial sur une Yagi pour éliminer une station brouilleuse derrière soi.</li>
+          <li><strong>PAR vs PIRE</strong> : la <strong>PAR</strong> (Puissance Apparente Rayonnée) est la puissance rayonnée calculée avec le gain en <strong>dBd</strong> (référence dipôle, utilisée par l'ANFR pour le seuil de déclaration de <strong>5 W PAR</strong>). La <strong>PIRE</strong> (Puissance Isotrope Rayonnée Équivalente) utilise le gain en <strong>dBi</strong> (référence isotrope, utilisée pour la limite de <strong>15 W PIRE</strong> sur 60 m). Comme +2,15 dB correspond à un facteur 1,64 : <strong><code>PIRE = 1,64 × PAR</code></strong>.</li>
+        </ul>`
+      }
+    ]
+  },
+  {
+    id: "tech-7",
+    category: "technique",
+    order: 10,
+    title: "Lignes de transmission, Coaxiaux, ROS & Adaptation (Cours complet)",
+    duration: "16 min",
+    diagram: "transline",
+    summary: "Tout comprendre sur le câble coaxial, l'impédance caractéristique Z0, le facteur de vélocité, les pertes, les ondes stationnaires (ROS/TOS) et les baluns.",
+    keyPoints: [
+      "Ligne asymétrique (câble coaxial : âme + diélectrique + tresse blindée) vs ligne symétrique (bifilaire / échelle à grenouilles 300–450 Ω, très faibles pertes).",
+      "Impédance caractéristique : Z0 = √(L / C). Elle NE DÉPEND PAS de la longueur du câble, uniquement de sa géométrie (diamètres) et du diélectrique (50 Ω radio, 75 Ω TV).",
+      "Facteur de vélocité (Vf < 1) : l'onde ralentit dans l'isolant → λcâble = λair × Vf (Vf ≈ 0,66 polyéthylène plein, ≈ 0,80–0,85 mousse).",
+      "Pertes coaxiales (dB/100 m) : augmentent fortement avec la FRÉQUENCE et la longueur (−3 dB = moitié de la puissance perdue en chaleur).",
+      "ROS (SWR) : charge résistive pure → ROS = Zmax / Zmin. 1:1 = 0 % réfléchi · 1,5:1 = 4 % · 2:1 = 11 % · 3:1 = 25 %.",
+      "Balun (Balanced-Unbalanced) : relie un coaxial asymétrique à un dipôle symétrique et bloque les courants de gaine (source de TVI/RFI)."
+    ],
+    mnemonics: [
+      { label: "Impédance caractéristique Z0", trick: "<code>Z0 = √(L / C)</code> — tu peux couper ton coaxial de 50 Ω en morceaux de 1 m ou 100 m, il fera <strong>TOUJOURS 50 Ω</strong> !" },
+      { label: "Facteur de vélocité Vf", trick: "Dans un câble, l'onde est <strong>freinée</strong> par le plastique → une demi-onde dans un coaxial (Vf = 0,66) est <strong>plus courte d'un tiers</strong> que dans l'air !" },
+      { label: "Les 4 chiffres ROS / Puissance réfléchie", trick: "<strong>1:1 → 0 %</strong> · <strong>1,5:1 → 4 %</strong> · <strong>2:1 → 11 %</strong> · <strong>3:1 → 25 %</strong> (à 3:1, un quart de ta puissance fait demi-tour !)." },
+      { label: "Transformateur quart d'onde", trick: "Pour adapter deux impédances Z1 et Z2 avec un bout de câble λ/4 : <code>Zq = √(Z1 × Z2)</code> ! Ex : entre 50 Ω et 112 Ω → <code>√(50 × 112) ≈ 75 Ω</code> (du câble TV !)." },
+      { label: "BAL-UN = BALanced ↔ UNbalanced", trick: "<strong>BAL</strong>anced (symétrique, ex. dipôle) ↔ <strong>UN</strong>balanced (asymétrique, ex. coaxial). Sans balun, la tresse extérieure rayonne et brouille la maison !" }
+    ],
+    example: {
+      title: "Cas concret : tailler un tronçon quart d'onde sur 145 MHz et calculer un ROS",
+      steps: [
+        "<strong>1. Longueur physique d'un câble λ/4 sur 145 MHz (Vf = 0,66)</strong> : dans l'air, <code>λ = 300 / 145 = 2,069 m</code>, donc <code>λ/4 = 0,517 m</code>. Dans le câble : <code>L = 0,517 × 0,66 = 0,341 m</code> (34,1 cm) !",
+        "<strong>2. Calcul de ROS et puissance réfléchie</strong> : si une antenne présente <code>150 Ω</code> au bout d'un câble <code>50 Ω</code>, alors <code>ROS = 150 / 50 = 3 : 1</code>. Le coefficient de réflexion vaut <code>ρ = (150 − 50) / (150 + 50) = 100 / 200 = 0,5</code>. Fraction de puissance réfléchie = <code>ρ² = 0,5² = 0,25 = 25 %</code> (sur 100 W envoyés, 25 W reviennent vers le TX !)."
+      ]
+    },
+    traps: [
+      "Croire qu'on peut mesurer l'impédance caractéristique <code>50 Ω</code> d'un câble coaxial avec un simple ohmmètre en courant continu : FAUX ! Un ohmmètre verra un circuit ouvert (∞ Ω) entre l'âme et la tresse.",
+      "Penser qu'un câble de <strong>75 Ω</strong> a plus de pertes qu'un câble de 50 Ω : en réalité, 75 Ω est l'impédance de perte minimale, mais 50 Ω est le compromis optimal entre tenue en puissance (30 Ω) et faibles pertes (75 Ω).",
+      "Confondre le rôle d'une <strong>boîte d'accord</strong> à la station (protège l'émetteur en lui montrant 50 Ω, mais laisse le ROS dans le câble) avec l'accord réel de l'antenne."
+    ],
+    sections: [
+      {
+        heading: "1. Câble coaxial (asymétrique) vs Ligne bifilaire (symétrique)",
+        body: `<p>La ligne de transmission (<em>feeder</em>) a une seule mission : transporter l'énergie HF entre l'émetteur et l'antenne avec <strong>le moins de pertes possible</strong> et <strong>sans rayonner elle-même</strong>.</p>
+        <ul>
+          <li><strong>Câble coaxial (ligne asymétrique)</strong> : une âme centrale entourée d'un isolant (diélectrique) puis d'une tresse de blindage reliée à la masse et d'une gaine extérieure. Grâce à l'<strong>effet de peau</strong> (en HF le courant ne circule qu'en surface du conducteur), le courant utile circule à la surface de l'âme et sur la face <em>interne</em> de la tresse : tout le champ électromagnétique reste confiné à l'intérieur ! On peut donc le faire passer le long d'un mât métallique sans problème (ex. RG-58 fin pour courtes longueurs HF, RG-213 / Ultraflex / Ecoflex faible perte pour VHF/UHF).</li>
+          <li><strong>Ligne bifilaire / « Échelle à grenouilles » (ligne symétrique)</strong> : deux fils parallèles maintenus écartés par de l'air ou des entretoises (impédance 300 à 600 Ω). Les courants égaux et opposés dans les deux fils annulent tout rayonnement. Avantage majeur : <strong>pertes extrêmement faibles</strong> même avec un ROS élevé ! Inconvénient : sensible aux masses métalliques proches et nécessite un balun/coupleur symétrique à l'entrée du poste.</li>
+        </ul>`
+      },
+      {
+        heading: "2. Impédance caractéristique Z0, Facteur de vélocité et Pertes",
+        body: `<p>Tout câble possède sur chaque mètre une petite inductance série <code>L</code> (due au fil) et une petite capacité parallèle <code>C</code> (entre les deux conducteurs). C'est ce couple qui définit son <strong>impédance caractéristique</strong> : <code>Z0 = √(L / C)</code>.</p>
+        <ul>
+          <li><strong>Indépendante de la longueur</strong> : comme L et C augmentent dans la même proportion avec la longueur, le rapport <code>L/C</code> reste strictement constant ! Seuls les diamètres des conducteurs et la nature du diélectrique fixent Z0.</li>
+          <li><strong>Facteur de vélocité (Vf)</strong> : dans le plastique du diélectrique, l'onde électrique avance moins vite que dans le vide (<code>V = c × Vf</code>). Conséquence : une longueur d'onde dans le câble est raccourcie : <strong><code>λcâble = λair × Vf</code></strong> (ex. <code>Vf = 0,66</code> pour du polyéthylène plein RG-58/RG-213, <code>0,80–0,85</code> pour du diélectrique mousse).</li>
+          <li><strong>Affaiblissement (pertes en dB/100 m)</strong> : plus la fréquence est haute, plus l'effet de peau concentre le courant sur une pellicule mince et plus le diélectrique chauffe. Un RG-58 perd ~4 dB/100 m à 14 MHz mais près de <strong>30 dB/100 m à 435 MHz</strong> !</li>
+        </ul>`
+      },
+      {
+        heading: "3. Ondes stationnaires, Coefficient de réflexion ρ et ROS / TOS",
+        body: `<p>Quand une onde incidente <code>Pi</code> arrive au bout d'une ligne <code>Z0 = 50 Ω</code> et rencontre une antenne de <strong>50 Ω exactement</strong>, toute l'énergie est absorbée et rayonnée dans l'espace. Mais si <code>Zantenne ≠ Z0</code>, une partie de l'énergie <strong>rebondit vers l'émetteur</strong> (puissance réfléchie <code>Pr</code>).</p>
+        <p>L'onde qui part et l'onde qui revient interfèrent le long du câble et créent des bosses fixes de tension (<code>Umax</code>) et des creux (<code>Umin</code>) : ce sont les <strong>ondes stationnaires</strong>.</p>
+        <ul>
+          <li><strong>Coefficient de réflexion</strong> : <code>|ρ| = |ZL − Z0| / (ZL + Z0)</code> (compris entre 0 et 1). La part de puissance renvoyée vaut <strong><code>Pr / Pi = ρ²</code></strong>.</li>
+          <li><strong>ROS (Rapport d'Ondes Stationnaires, ou SWR)</strong> : <code>ROS = Umax / Umin = (1 + |ρ|) / (1 − |ρ|) = (1 + √(Pr/Pi)) / (1 − √(Pr/Pi))</code>. Pour une charge purement résistive : <strong><code>ROS = Zmax / Zmin</code></strong>.</li>
+          <li><strong>Conséquences d'un ROS élevé</strong> : surtensions dans le câble, pertes supplémentaires (l'énergie qui fait des allers-retours chauffe le coaxial à chaque trajet) et déclenchement de la protection ALC de l'émetteur (qui réduit sa puissance pour protéger ses transistors finaux).</li>
+        </ul>`
+      },
+      {
+        heading: "4. Adaptation d'impédance, Boîte d'accord et Baluns",
         body: `<ul>
-          <li><strong>Basses HF (160 m, 80 m)</strong> : absorbées par la couche <strong>D</strong> le jour → trafic régional le jour, DX la nuit quand la couche D disparaît.</li>
-          <li><strong>Hautes HF (20 m, 15 m, 10 m)</strong> : rebondissent loin sur la couche <strong>F2</strong> le jour (d'autant mieux que le cycle solaire de 11 ans est actif).</li>
-          <li><strong>VHF / UHF (2 m, 70 cm)</strong> : traversent normalement l'ionosphère → portée quasi-optique (horizon radio), étendue par la troposphère, l'E-sporadique, les météores ou la Lune (EME).</li>
+          <li><strong>Boîte d'accord (coupleur d'antenne)</strong> : réseau de bobines et condensateurs variables (en L, en Pi ou en T) qui compense la réactance et transforme l'impédance vue par l'émetteur en <strong>50 Ω purs</strong>. Attention : placée au pied du poste, elle protège l'émetteur mais ne supprime pas les ondes stationnaires dans le câble vers l'antenne.</li>
+          <li><strong>Ligne adaptatrice quart d'onde (λ/4)</strong> : un tronçon de câble de longueur électrique <code>λ/4</code> et d'impédance <code>Zq = √(Z1 × Z2)</code> adapte parfaitement deux impédances résistives (très utile pour adapter une antenne Quad ~110 Ω vers 50 Ω avec un morceau de câble TV 75 Ω !).</li>
+          <li><strong>Balun (Balanced ↔ Unbalanced)</strong> : un dipôle est symétrique, un coaxial ne l'est pas. Sans balun au point d'alimentation, un <strong>courant de gaine</strong> (mode commun) redescend sur l'extérieur de la tresse : le câble rayonne dans la maison (brouillages TVI/RFI) et déforme le diagramme de l'antenne. Un <strong>balun 1:1 de courant</strong> (ou « self de choc » / ferrites sur le coax) bloque ce courant parasite ; un <strong>balun 4:1</strong> adapte en plus une impédance de 200 Ω vers 50 Ω.</li>
+        </ul>`
+      }
+    ]
+  },
+  {
+    id: "tech-8",
+    category: "technique",
+    order: 11,
+    title: "Propagation des Ondes Radio : HF, Ionosphère & VHF/UHF (Cours complet)",
+    duration: "16 min",
+    diagram: "propagation",
+    summary: "Comprendre où vont tes ondes : onde directe, onde de sol, couches ionosphériques D/E/F1/F2 jour vs nuit, MUF/FOT/LUF, zone de silence, cycle solaire et modes VHF.",
+    keyPoints: [
+      "3 trajets principaux : onde directe (vue optique / horizon radio), onde de sol (suit la Terre, basse HF/MF, polarisation verticale) et onde ionosphérique (rebonds HF longue distance).",
+      "Ionosphère : couche D (50–90 km, JOUR UNIQUEMENT, absorbe 160m/80m/40m) · couche E (90–130 km, jour + E-sporadique l'été) · couches F1/F2 (150–400 km, fusionnent en F la nuit, permettent le DX mondial).",
+      "Fenêtre HF obligatoire : LUF < Fréquence de travail < MUF. La FOT (Fréquence Optimum de Travail) vaut environ 85 % de la MUF.",
+      "Zone de silence (Skip zone) : zone morte entre la fin de l'onde de sol et le point d'arrivée du premier bond ionosphérique.",
+      "Cycle solaire (~11 ans) : plus il y a de taches solaires (SSN / flux SFI élevé), plus l'ionosphère est dense et plus les bandes hautes (15 m, 12 m, 10 m) s'ouvrent au DX mondial.",
+      "VHF/UHF (≥ 50 MHz) : traversent normalement l'ionosphère → portée horizon radio, étendue par troposphère (ducting), E-sporadique, météores (MS), aurores ou Lune (EME)."
+    ],
+    mnemonics: [
+      { label: "Couches D / E / F en 3 mots", trick: "<strong>D</strong> = <strong>D</strong>ay (jour uniquement, <strong>D</strong>étruit/absorbe le 160 m &amp; 80 m) · <strong>E</strong> = <strong>É</strong>té (E-sporadique magique sur 6 m / 2 m) · <strong>F</strong> = <strong>F</strong>ar (très loin : DX mondial jour &amp; nuit)." },
+      { label: "Fenêtre LUF / FOT / MUF", trick: "<strong>L</strong>UF = <strong>L</strong>ow (en dessous c'est absorbé par D) · <strong>M</strong>UF = <strong>M</strong>ax (au-dessus ça file dans l'espace !) · <strong>FOT</strong> = <strong>85 %</strong> de la MUF (zone de confort)." },
+      { label: "Jour vs Nuit sur les bandes HF", trick: "<strong>Le jour</strong> (soleil fort) → monte en fréquence (<strong>20 m, 15 m, 10 m</strong>). <strong>La nuit</strong> (couche D absente, F2 moins dense) → descends en fréquence (<strong>40 m, 80 m, 160 m</strong>) !" },
+      { label: "Horizon radio VHF > Horizon visuel", trick: "Grâce à la légère courbure dans l'atmosphère, la radio voit environ <strong>15 % plus loin</strong> que l'œil : <code>d(km) ≈ 4,12 × (√h1 + √h2)</code> (avec h en mètres)." }
+    ],
+    example: {
+      title: "Cas concret : choisir sa bande HF selon l'heure et calculer une portée VHF",
+      steps: [
+        "<strong>1. Trafic HF à 14h en été (activité solaire haute)</strong> : la couche D absorbe le 80 m (portée régionale seulement), mais F2 est fortement ionisée → la MUF dépasse 28 MHz : les bandes <strong>20 m, 15 m et 10 m</strong> permettent des contacts intercontinentaux (DX) !",
+        "<strong>2. Trafic HF à minuit</strong> : la couche D a disparu et la MUF redescend vers ~10 MHz → le 10 m et le 15 m sont fermés, mais le <strong>40 m et le 80 m</strong> s'ouvrent sur toute l'Europe et le DX nocturne !",
+        "<strong>3. Horizon radio en VHF (2 m)</strong> : entre un portable à <code>h1 = 4 m</code> (√4 = 2) et un relais sur une colline à <code>h2 = 100 m</code> (√100 = 10), la portée théorique vaut <code>4,12 × (2 + 10) ≈ 49 km</code>."
+      ]
+    },
+    traps: [
+      "Croire que les ondes HF « rebondissent » brutalement comme sur un miroir métallique : physiquement il s'agit d'une <strong>réfraction progressive</strong> (l'onde s'incurve dans le plasma ionisé jusqu'à redescendre vers la Terre).",
+      "Confondre <strong>MUF</strong> (borne haute au-dessus de laquelle l'onde s'échappe dans l'espace) et <strong>LUF</strong> (borne basse en dessous de laquelle la couche D absorbe tout).",
+      "Oublier que la <strong>couche D disparaît quasi instantanément au coucher du soleil</strong> (recombinaison rapide des ions à basse altitude) alors que la couche F reste ionisée toute la nuit."
+    ],
+    sections: [
+      {
+        heading: "1. Les 3 grandes routes d'une onde radio",
+        body: `<ul>
+          <li><strong>Onde directe (espace libre)</strong> : voyage en ligne droite entre l'antenne d'émission et de réception (avec une très légère courbure atmosphérique portant l'horizon radio ~15 % au-delà de l'horizon visuel). C'est le mode normal en <strong>VHF, UHF et SHF</strong> ainsi que pour les liaisons satellites.</li>
+          <li><strong>Onde de sol (onde de surface)</strong> : suit la courbure de la Terre par diffraction le long du sol. Elle fonctionne surtout en <strong>polarisation verticale</strong> et aux <strong>basses fréquences</strong> (LF, MF, 160 m, 80 m). Sa portée est bien meilleure au-dessus de l'<strong>eau de mer</strong> (très conductrice) qu'au-dessus d'un sol sec ou rocheux.</li>
+          <li><strong>Onde ionosphérique (onde de ciel / skywave)</strong> : en <strong>HF (3 à 30 MHz)</strong>, l'onde monte vers la haute atmosphère (60 à 400 km), est <strong>réfractée par l'ionosphère</strong> et redescend à des centaines ou milliers de kilomètres. En enchaînant plusieurs bonds Terre ↔ Ionosphère, on fait littéralement le tour du monde avec quelques watts !</li>
+        </ul>`
+      },
+      {
+        heading: "2. L'Ionosphère en détail : les couches D, E, F1 et F2",
+        body: `<p>Sous l'action des <strong>rayons ultraviolets (UV) et X du Soleil</strong>, les molécules de gaz de la haute atmosphère perdent des électrons : c'est l'<strong>ionisation</strong>. Plus une couche est dense en électrons libres, plus elle peut courber des fréquences élevées.</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Couche</th><th>Altitude</th><th>Présence</th><th>Rôle radioamateur</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Couche D</strong></td><td>50 – 90 km</td><td><strong>Jour uniquement</strong> (disparaît la nuit)</td><td><strong>Éponge absorbante</strong> : atténue fortement 160 m, 80 m et un peu le 40 m le jour. Ne réfléchit pas les HF.</td></tr>
+            <tr><td><strong>Couche E</strong></td><td>90 – 130 km</td><td>Jour (faible la nuit)</td><td>Rebonds moyens (~1 000–2 000 km). Siège de l'<strong>E-sporadique (Es)</strong> très dense en été (ouvre le 10 m, 6 m et parfois le 2 m !).</td></tr>
+            <tr><td><strong>Couche F1</strong></td><td>150 – 220 km</td><td>Jour uniquement</td><td>Couche intermédiaire diurne ; fusionne avec F2 à la tombée de la nuit.</td></tr>
+            <tr><td><strong>Couche F2 (F la nuit)</strong></td><td>220 – 400 km</td><td><strong>Jour et Nuit</strong></td><td><strong>Reine du DX mondial</strong> : bonds jusqu'à ~4 000 km en un saut ! Plus haute altitude → bonds les plus longs.</td></tr>
+          </tbody>
+        </table></div>`
+      },
+      {
+        heading: "3. Zone de silence, MUF / FOT / LUF, Fading (QSB) et Cycle solaire",
+        body: `<ul>
+          <li><strong>Zone de silence (Skip zone)</strong> : l'onde de sol s'éteint au bout de quelques dizaines de km, tandis que le premier rayon réfléchi par l'ionosphère retombe par exemple à 600 km. Entre les deux, personne ne t'entend ! (Exception : en tirant presque à la verticale sur 80 m/40 m — mode <strong>NVIS</strong> — on supprime la zone de silence pour couvrir toute la France).</li>
+          <li><strong>MUF, FOT et LUF</strong> : pour qu'un contact HF passe entre deux points, la fréquence doit être comprise entre la <strong>LUF</strong> (en dessous, la couche D absorbe le signal) et la <strong>MUF</strong> (au-dessus, l'onde perce l'ionosphère et part dans l'espace). La <strong>FOT</strong> (Fréquence Optimum de Travail ≈ <strong>85 % de la MUF</strong>) garantit la meilleure fiabilité.</li>
+          <li><strong>Fading (QSB)</strong> : quand ton signal arrive au récepteur par 2 trajets légèrement différents (ex. 1 bond + 2 bonds, ou variation de l'ionosphère), les ondes s'additionnent puis s'annulent tour à tour → le signal monte et descend.</li>
+          <li><strong>Ligne grise (Grey Line)</strong> : au lever et au coucher du soleil, la couche D disparaît alors que F2 est encore bien ionisée → un véritable « tunnel » de propagation DX suit le terminateur jour/nuit !</li>
+          <li><strong>Cycle solaire (11 ans)</strong> : quand le Soleil présente beaucoup de taches solaires (<strong>SSN / flux SFI élevé</strong>), les UV ionisent fortement F2 et la MUF grimpe au-delà de 30 MHz (bandes 15 m, 12 m, 10 m grandes ouvertes). À l'inverse, une <strong>éruption solaire</strong> provoque un orage géomagnétique (indice <strong>K</strong> élevé) qui peut temporairement perturber ou couper la propagation HF (black-out).</li>
+        </ul>`
+      },
+      {
+        heading: "4. Les propagations exceptionnelles en VHF et UHF (50 / 144 / 432 MHz)",
+        body: `<p>Normalement, au-dessus de 30–50 MHz, les ondes traversent l'ionosphère. Pourtant les radioamateurs réussissent des liaisons de 500 à 2 000 km (et même sur la Lune !) grâce à 5 phénomènes passionnants :</p>
+        <ul>
+          <li><strong>Propagation troposphérique (Tropo / Ducting)</strong> : lors d'anticyclones stables (inversion de température entre air chaud en altitude et air frais humide au sol), un « conduit » guide les ondes VHF/UHF sur 500 à 1 500 km.</li>
+          <li><strong>E-sporadique (Es)</strong> : nuages ionisés très denses vers 110 km (surtout mai–août) permettant des liaisons soudaines de 1 000 à 2 200 km sur <strong>6 m (50 MHz)</strong> et parfois <strong>2 m (144 MHz)</strong>.</li>
+          <li><strong>Meteor Scatter (MS)</strong> : les étoiles filantes laissent une traînée ionisée de quelques dixièmes de seconde qui réfléchit les signaux VHF numériques (MSK144) jusqu'à ~2 000 km.</li>
+          <li><strong>Aurores boréales</strong> : rideaux ionisés vers le Nord ; on pointe les Yagi vers le Nord (voix rauque / CW déformée par effet Doppler).</li>
+          <li><strong>EME (Earth-Moon-Earth / Réflexion lunaire)</strong> : la Lune sert de réflecteur passif (trajet aller-retour ~770 000 km, retard d'écho ≈ 2,5 secondes, atténuation énorme &gt; 250 dB → antennes à fort gain + modes numériques faibles signaux JT65/Q65).</li>
         </ul>`
       }
     ]
@@ -440,7 +686,7 @@ window.RadioApp.COURSES = [
   {
     id: "tech-6",
     category: "technique",
-    order: 10,
+    order: 12,
     title: "Appareils de mesure et Tests en station",
     duration: "7 min",
     summary: "Bien brancher voltmètre, ampèremètre et ohmmètre, et choisir entre oscilloscope, analyseur de spectre, ROS-mètre et charge fictive.",
