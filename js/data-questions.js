@@ -753,7 +753,7 @@ window.RadioApp.QUESTIONS = [
   {
     id: "T35",
     category: "technique",
-    courseId: "tech-5",
+    courseId: "tech-7",
     question: "Une antenne présente une impédance purement résistive de 150 Ω au bout d'un câble coaxial de 50 Ω. Quel est le ROS (SWR) ?",
     choices: ["1,5 : 1", "2 : 1", "3 : 1", "4 : 1"],
     answer: 2,
@@ -785,16 +785,16 @@ window.RadioApp.QUESTIONS = [
   {
     id: "T38",
     category: "technique",
-    courseId: "tech-5",
+    courseId: "tech-8",
     question: "Quelle couche ionosphérique est principalement responsable de l'absorption des ondes décamétriques basses (160 m, 80 m) pendant la journée ?",
     choices: ["La couche D", "La couche E", "La couche F2", "La troposphère"],
     answer: 0,
-    explanation: "La couche D (60–90 km) n'existe que le jour sous l'effet du rayonnement solaire et absorbe fortement les basses fréquences HF. Elle disparaît la nuit, ouvrant le 80 m et le 160 m au DX."
+    explanation: "La couche D (50–90 km) n'existe que le jour sous l'effet du rayonnement solaire et absorbe fortement les basses fréquences HF. Elle disparaît la nuit, ouvrant le 80 m et le 160 m au DX."
   },
   {
     id: "T39",
     category: "technique",
-    courseId: "tech-5",
+    courseId: "tech-8",
     question: "Que désigne la « MUF » (Maximum Usable Frequency) en propagation ionosphérique ?",
     choices: [
       "La fréquence maximale autorisée par l'ARCEP",
@@ -841,6 +841,154 @@ window.RadioApp.QUESTIONS = [
     ],
     answer: 1,
     explanation: "Une charge fictive doit présenter une impédance purement résistive de 50 Ω sur toute la bande de fréquences visée (résistance non inductive) sans rayonner."
+  },
+  {
+    id: "T43",
+    category: "technique",
+    courseId: "tech-5",
+    question: "En VHF/UHF en vue directe, quelle est la conséquence si la station d'émission utilise une polarisation verticale et la station de réception une polarisation horizontale ?",
+    choices: [
+      "Le signal est doublé (+3 dB)",
+      "Aucune différence notable",
+      "Une forte atténuation du signal (pouvant atteindre 20 dB)",
+      "Une augmentation du ROS à l'émission"
+    ],
+    answer: 2,
+    explanation: "En propagation directe VHF/UHF, la polarisation est conservée : des antennes en polarisations croisées (verticale vs horizontale) subissent une atténuation sévère allant jusqu'à 20 dB."
+  },
+  {
+    id: "T44",
+    category: "technique",
+    courseId: "tech-5",
+    question: "Sur une antenne verticale quart d'onde (Ground Plane), pourquoi incline-t-on généralement les radiants vers le bas d'environ 45° ?",
+    choices: [
+      "Pour passer l'impédance d'environ 36,5 Ω à environ 50 Ω",
+      "Pour passer en polarisation horizontale",
+      "Pour doubler la longueur d'onde",
+      "Pour supprimer le besoin de câble coaxial"
+    ],
+    answer: 0,
+    explanation: "Avec des radiants horizontaux, une antenne quart d'onde présente une impédance d'environ 36,5 Ω. En inclinant les radiants vers le bas à ~45°, son impédance remonte naturellement vers 50 Ω."
+  },
+  {
+    id: "T45",
+    category: "technique",
+    courseId: "tech-5",
+    question: "Sur un dipôle demi-onde résonant alimenté au centre, où se situent respectivement le courant maximal et la tension maximale ?",
+    choices: [
+      "Courant maximal aux extrémités, tension maximale au centre",
+      "Courant maximal au centre, tension maximale aux deux extrémités",
+      "Courant et tension sont maximaux au centre",
+      "Courant et tension sont constants tout le long du fil"
+    ],
+    answer: 1,
+    explanation: "Aux extrémités ouvertes du fil, le courant ne peut plus circuler (I = 0) tandis que la tension est maximale (U max). Au centre d'alimentation, le courant est maximal et la tension minimale (basse impédance ≈ 73 Ω)."
+  },
+  {
+    id: "T46",
+    category: "technique",
+    courseId: "tech-5",
+    question: "Une station rayonne une PAR (Puissance Apparente Rayonnée, réf. dipôle) de 100 W. Quelle est sa PIRE (réf. isotrope) correspondante ?",
+    choices: ["≈ 61 W", "100 W", "≈ 164 W", "≈ 215 W"],
+    answer: 2,
+    explanation: "La différence entre dBi et dBd est de +2,15 dB, ce qui correspond à un facteur de 1,64 en puissance : PIRE = PAR × 1,64 ≈ 100 × 1,64 = 164 W."
+  },
+  {
+    id: "T47",
+    category: "technique",
+    courseId: "tech-7",
+    question: "De quoi dépend l'impédance caractéristique Z0 = √(L / C) d'un câble coaxial ?",
+    choices: [
+      "De la longueur totale du câble",
+      "Uniquement de sa géométrie (diamètres âme/tresse) et de la nature de son diélectrique",
+      "De la puissance de l'émetteur",
+      "De l'impédance de l'antenne connectée au bout"
+    ],
+    answer: 1,
+    explanation: "L'impédance caractéristique Z0 = √(L/C) ne dépend jamais de la longueur du câble (ni de l'antenne), mais uniquement du rapport de diamètres entre âme et tresse et de la constante diélectrique de l'isolant."
+  },
+  {
+    id: "T48",
+    category: "technique",
+    courseId: "tech-7",
+    question: "On souhaite tailler un tronçon adaptateur quart d'onde sur 150 MHz dans un câble coaxial de facteur de vélocité Vf = 0,66. Quelle doit être sa longueur physique ?",
+    choices: ["50 cm", "33 cm", "66 cm", "1,32 m"],
+    answer: 1,
+    explanation: "Dans l'air, λ = 300 / 150 = 2 m, donc λ/4 = 0,50 m (50 cm). Dans le câble, on multiplie par Vf : L = 50 cm × 0,66 = 33 cm."
+  },
+  {
+    id: "T49",
+    category: "technique",
+    courseId: "tech-7",
+    question: "Pour un ROS (SWR) de 3 : 1, quel pourcentage de la puissance incidente est réfléchi vers l'émetteur ?",
+    choices: ["4 %", "11 %", "25 %", "50 %"],
+    answer: 2,
+    explanation: "Pour ROS = 3, le coefficient de réflexion vaut |ρ| = (3 − 1) / (3 + 1) = 2 / 4 = 0,5. La fraction de puissance réfléchie vaut ρ² = 0,5² = 0,25, soit 25 %."
+  },
+  {
+    id: "T50",
+    category: "technique",
+    courseId: "tech-7",
+    question: "Quel est le rôle principal d'un balun 1:1 placé au point d'alimentation entre un câble coaxial et un dipôle demi-onde ?",
+    choices: [
+      "Doubler le gain de l'antenne",
+      "Assurer la transition asymétrique/symétrique et bloquer les courants de gaine sur la tresse du coaxial",
+      "Remplacer le filtre passe-bas d'harmoniques",
+      "Augmenter le facteur de vélocité du câble"
+    ],
+    answer: 1,
+    explanation: "Le balun (Balanced-Unbalanced) relie correctement une ligne asymétrique (coaxial) à une antenne symétrique (dipôle) en supprimant les courants de mode commun (courants de gaine) responsables de brouillages TVI/RFI."
+  },
+  {
+    id: "T51",
+    category: "technique",
+    courseId: "tech-7",
+    question: "Quelle doit être l'impédance caractéristique Zq d'une ligne adaptatrice quart d'onde reliant un câble de 50 Ω à une antenne de 200 Ω ?",
+    choices: ["75 Ω", "100 Ω", "125 Ω", "150 Ω"],
+    answer: 1,
+    explanation: "L'impédance d'un transformateur quart d'onde est la moyenne géométrique : Zq = √(Z1 × Z2) = √(50 × 200) = √10000 = 100 Ω."
+  },
+  {
+    id: "T52",
+    category: "technique",
+    courseId: "tech-8",
+    question: "En propagation HF, que désigne la « zone de silence » (ou skip zone) ?",
+    choices: [
+      "La zone où le trafic radioamateur est interdit par la loi",
+      "La zone comprise entre la limite de portée de l'onde de sol et le point d'arrivée du premier bond ionosphérique",
+      "La période nocturne pendant laquelle la couche D disparaît",
+      "L'espace situé derrière le réflecteur d'une antenne Yagi"
+    ],
+    answer: 1,
+    explanation: "Dans la zone de silence, l'onde de sol est déjà trop atténuée pour être reçue, tandis que l'onde réfléchie par l'ionosphère passe au-dessus et retombe plus loin."
+  },
+  {
+    id: "T53",
+    category: "technique",
+    courseId: "tech-8",
+    question: "Quel phénomène saisonnier, surtout fréquent entre mai et août, permet soudainement des liaisons de 1 000 à 2 000 km sur les bandes 10 m, 6 m (50 MHz) et parfois 2 m (144 MHz) ?",
+    choices: [
+      "L'absorption par la couche D",
+      "La propagation par couche E-sporadique (Es)",
+      "L'onde de sol pure",
+      "La diminution des taches solaires"
+    ],
+    answer: 1,
+    explanation: "L'E-sporadique (Es) est la formation temporaire de nuages très fortement ionisés au niveau de la couche E (~100–120 km), capables de réfléchir des fréquences VHF jusqu'à 144 MHz."
+  },
+  {
+    id: "T54",
+    category: "technique",
+    courseId: "tech-8",
+    question: "En propagation ionosphérique HF, comment se définit la FOT (Fréquence Optimum de Travail) par rapport à la MUF ?",
+    choices: [
+      "Environ 85 % de la MUF, offrant la meilleure fiabilité de liaison",
+      "Le double de la MUF",
+      "Exactement égale à la LUF",
+      "Toujours fixée à 14 MHz"
+    ],
+    answer: 0,
+    explanation: "La FOT (Fréquence Optimum de Travail) se situe à environ 85 % de la MUF : assez proche de la MUF pour minimiser l'absorption, mais avec une marge de sécurité pour rester sous la MUF malgré les fluctuations ionosphériques."
   }
 ];
 
