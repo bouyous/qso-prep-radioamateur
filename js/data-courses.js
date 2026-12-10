@@ -37,33 +37,40 @@ window.RadioApp.COURSES = [
     ],
     sections: [
       {
-        heading: "1. Pourquoi 4 sigles différents ? (Vision claire)",
-        body: `Le service d'amateur est un service d'<strong>instruction individuelle</strong>, d'<strong>intercommunication</strong> et d'<strong>études techniques</strong> exercé sans intérêt pécuniaire. Il est encadré en cascade, du mondial au local :
+        heading: "1. Environnement réglementaire & Définitions officielles (RR S1.56 / S1.57)",
+        body: `<p>Dans les cours Exam'1 / F6KGL, la réglementation s'organise en <strong>cascade de textes</strong> du niveau mondial au niveau national :</p>
         <ul>
-          <li><strong>UIT (ITU)</strong> : niveau mondial. Établit le Règlement des Radiocommunications (RR) lors des Conférences Mondiales (CMR) et divise le globe en 3 régions.</li>
-          <li><strong>CEPT</strong> : niveau européen. Permet d'éviter de repasser l'examen dans chaque pays grâce au certificat <strong>HAREC (T/R 61-02)</strong> et à la libre circulation temporaire jusqu'à 3 mois (<strong>T/R 61-01</strong>).</li>
-          <li><strong>ARCEP</strong> : autorité française qui fixe les conditions techniques d'utilisation des fréquences (bandes, puissances, journal de trafic) via la <strong>décision n° 2012-1241</strong> (et ses mises à jour, dont 2019-1412 pour le 60 m).</li>
-          <li><strong>ANFR</strong> : agence française opérationnelle qui gère le Tableau National (TNRBF), organise l'examen gratuit, attribue ton indicatif et contrôle le spectre.</li>
+          <li><strong>UIT (ITU — niveau mondial)</strong> : définit le <strong>service d'amateur (Art. S1.56 du RR)</strong> comme un service de radiocommunication ayant pour objet l'<strong>instruction individuelle</strong>, l'<strong>intercommunication</strong> et les <strong>études techniques</strong> effectuées par des amateurs dûment autorisés, s'intéressant à la technique de la radioélectricité à titre purement personnel et <strong>sans intérêt pécuniaire</strong>. L'article <strong>S1.57</strong> définit de même le <strong>service d'amateur par satellite</strong>. L'UIT découpe le globe en 3 régions (France métro, Corse, Réunion, Mayotte = <strong>Région 1</strong> ; Antilles &amp; Guyane = <strong>Région 2</strong> ; Pacifique = <strong>Région 3</strong>).</li>
+          <li><strong>CEPT (niveau européen)</strong> : harmonise l'examen grâce au certificat <strong>HAREC (T/R 61-02)</strong> et permet la libre circulation temporaire jusqu'à <strong>3 mois</strong> dans les pays signataires (<strong>T/R 61-01</strong>).</li>
+          <li><strong>ARCEP (règles techniques en France)</strong> : fixe par la <strong>décision n° 2012-1241</strong> (et ses modifications 2013-1515, 2019-1412) les bandes, puissances, classes d'émission et la tenue du journal de trafic.</li>
+          <li><strong>ANFR (gestion et terrain)</strong> : gère le TNRBF, organise l'<strong>examen gratuit</strong>, attribue les <strong>indicatifs gratuits</strong> (taxe annuelle supprimée en 2019), enregistre les stations (&gt; 5 W PAR) et assure le contrôle du spectre.</li>
         </ul>`
       },
       {
-        heading: "2. Primaire vs Secondaire & Exclusif vs Partagé",
-        body: `Ne mélange jamais ces deux paires de notions très fréquentes au QCM :
-        <ul>
-          <li><strong>Primaire vs Secondaire (hiérarchie de priorité)</strong> : le service <strong>primaire</strong> est prioritaire. Le service <strong>secondaire</strong> (ex. bande des 60 m, 30 m, 6 m) ne doit <em>jamais</em> brouiller un primaire et doit <em>accepter</em> les brouillages venant d'un primaire sans pouvoir se plaindre.</li>
-          <li><strong>Exclusif vs Partagé (nombre d'occupants)</strong> : en bande <strong>exclusive</strong> (ex. 20 m, 40 m, 2 m), seuls les radioamateurs y émettent. En bande <strong>partagée</strong> (ex. 80 m, 70 cm), d'autres services (fixes, mobiles, militaires/radars) utilisent la même bande.</li>
-        </ul>`
-      },
-      {
-        heading: "3. Les 6 classes d'émission à reconnaître du premier coup d'œil",
+        heading: "2. Primaire vs Secondaire & Conditions techniques d'émission (Exam'1 R-1.3)",
         body: `<ul>
-          <li><strong>A1A</strong> : CW (télégraphie Morse par coupure de porteuse, réception auditive).</li>
-          <li><strong>A3E</strong> : AM phonie (double bande latérale avec porteuse).</li>
-          <li><strong>J3E</strong> : BLU / SSB phonie (bande latérale unique à porteuse supprimée — mode roi en HF).</li>
-          <li><strong>F3E</strong> : FM phonie (mode usuel en local VHF/UHF et relais).</li>
-          <li><strong>G3E</strong> : PM phonie (modulation de phase).</li>
-          <li><strong>F1B</strong> : RTTY en FSK (numérique automatique par déplacement de fréquence).</li>
+          <li><strong>Primaire vs Secondaire (hiérarchie)</strong> : le service <strong>primaire</strong> est prioritaire. Le service <strong>secondaire</strong> (60 m, 30 m, 6 m, 23 cm…) ne doit <em>jamais</em> brouiller un primaire et ne peut <em>jamais</em> réclamer de protection contre lui.</li>
+          <li><strong>Exclusif vs Partagé (cohabitation)</strong> : en bande <strong>exclusive</strong> (20 m, 40 m, 2 m), seuls les radioamateurs y émettent ; en bande <strong>partagée</strong> (80 m, 70 cm), d'autres services civils ou militaires occupent la même bande.</li>
+          <li><strong>Conditions techniques d'émission</strong> : toute station doit assurer une bonne <strong>stabilité en fréquence</strong> (pas de dérive QRH), limiter sa <strong>largeur de bande occupée</strong> au strict nécessaire du mode choisi (CW ~500 Hz, BLU ~2,7 kHz, AM ~6 kHz, NBFM ~12 kHz) et atténuer les <strong>rayonnements non essentiels</strong> (harmoniques 2f, 3f… et produits d'intermodulation).</li>
         </ul>`
+      },
+      {
+        heading: "3. Classes d'émission UIT (Méthode Exam'1 en 3 caractères)",
+        body: `<p>Une classe d'émission se lit toujours de gauche à droite : <strong>1er = Modulation · 2e = Nature du signal · 3e = Information transmise</strong> :</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Code</th><th>Mode usuel</th><th>Décomposition (1 · 2 · 3)</th><th>Largeur typique</th></tr></thead>
+          <tbody>
+            <tr><td class="mono"><strong>A1A</strong></td><td><strong>CW (Morse)</strong></td><td>A (Amplitude tout/rien) · 1 (Numérique pur) · A (Auditive)</td><td>≈ 500 Hz</td></tr>
+            <tr><td class="mono"><strong>A3E</strong></td><td><strong>AM phonie</strong></td><td>A (Double bande + porteuse) · 3 (Analogique) · E (Téléphonie)</td><td>≈ 6 kHz</td></tr>
+            <tr><td class="mono"><strong>J3E</strong></td><td><strong>BLU / SSB</strong></td><td>J (BLU porteuse supprimée) · 3 (Analogique) · E (Téléphonie)</td><td>≈ 2,7 kHz</td></tr>
+            <tr><td class="mono"><strong>R3E</strong></td><td>BLU porteuse réduite</td><td>R (BLU porteuse réduite) · 3 (Analogique) · E (Téléphonie)</td><td>≈ 2,7 kHz</td></tr>
+            <tr><td class="mono"><strong>F3E</strong></td><td><strong>FM phonie</strong></td><td>F (Modulation de fréquence) · 3 (Analogique) · E (Téléphonie)</td><td>≈ 12 kHz</td></tr>
+            <tr><td class="mono"><strong>G3E</strong></td><td><strong>PM phonie</strong></td><td>G (Modulation de phase) · 3 (Analogique) · E (Téléphonie)</td><td>≈ 12 kHz</td></tr>
+            <tr><td class="mono"><strong>F1B</strong></td><td><strong>RTTY (FSK)</strong></td><td>F (Fréquence) · 1 (Numérique pur) · B (Télégraphie auto)</td><td>≈ 500 Hz</td></tr>
+            <tr><td class="mono"><strong>J2B</strong></td><td>PSK31 / FT8 (AFSK)</td><td>J (BLU) · 2 (Numérique + sous-porteuse audio) · B (Auto)</td><td>50–2500 Hz</td></tr>
+            <tr><td class="mono"><strong>C3F</strong></td><td>ATV (Télévision)</td><td>C (Bande latérale résiduelle) · 3 (Analogique) · F (Vidéo)</td><td>≈ 7 MHz</td></tr>
+          </tbody>
+        </table></div>`
       }
     ]
   },
@@ -104,19 +111,31 @@ window.RadioApp.COURSES = [
     ],
     sections: [
       {
-        heading: "1. Comprendre les séries d'indicatifs français",
-        body: `En France métropolitaine, la lettre <strong>F</strong> est suivie d'un chiffre indiquant historiquement la série d'attribution :
+        heading: "1. Séries d'indicatifs français, DROM-COM et préfixes voisins (Exam'1 R-4.3)",
+        body: `<p>Un indicatif complet comporte un <strong>préfixe pays</strong>, un <strong>chiffre de série</strong> et un <strong>suffixe</strong> (2 ou 3 lettres) :</p>
         <ul>
-          <li><strong>F4</strong> : série actuelle délivrée aux nouveaux titulaires du certificat unique <strong>HAREC</strong> (ex. <code>F4ABC</code>).</li>
-          <li><strong>F5, F6, F8</strong> (et <strong>F1</strong> depuis 2012) : opérateurs HAREC d'attributions plus anciennes, mêmes droits toutes bandes.</li>
-          <li><strong>F0</strong> : anciens titulaires classe 3 (ex-novice, limités au 144–146 MHz et 10 W).</li>
-          <li><strong>TM</strong> : indicatifs spéciaux temporaires (commémorations, salons, événements) autorisés pour une durée limitée par l'ANFR.</li>
+          <li><strong>France métropolitaine</strong> : <strong>F4</strong> (nouveaux HAREC), <strong>F5 / F6 / F8 / F1</strong> (HAREC d'anciennes séries, mêmes droits toutes bandes), <strong>F0</strong> (ex-classe 3 novice, 144–146 MHz / 10 W), <strong>F4Kxx / F5Kxx / F6Kxx</strong> (<strong>radio-clubs</strong>, reconnaissables à la lettre <code>K</code> après le chiffre), <strong>TM</strong> (indicatifs spéciaux temporaires).</li>
+          <li><strong>Outre-mer français &amp; Corse</strong> : <code>TK</code> Corse · <code>FG</code> Guadeloupe · <code>FM</code> Martinique · <code>FY</code> Guyane · <code>FR</code> Réunion · <code>FH</code> Mayotte · <code>FK</code> Nlle-Calédonie · <code>FO</code> Polynésie · <code>FP</code> St-Pierre-et-Miquelon · <code>FS/FJ</code> St-Martin/St-Barth · <code>FT</code> TAAF · <code>FW</code> Wallis-et-Futuna.</li>
+          <li><strong>Principaux voisins CEPT</strong> : <code>DL</code> Allemagne · <code>G</code> Angleterre · <code>EA</code> Espagne · <code>I</code> Italie · <code>ON</code> Belgique · <code>HB9</code> Suisse · <code>PA</code> Pays-Bas · <code>OE</code> Autriche · <code>LX</code> Luxembourg.</li>
+          <li><strong>Statuts d'exploitation</strong> : <code>/P</code> portable (batterie/antenne temporaire) · <code>/M</code> mobile terrestre · <code>/MM</code> mobile maritime (accord commandant) · <code>/AM</code> mobile aéronautique (accord commandant). En CEPT à l'étranger : pays visité <strong>DEVANT</strong> (ex. <code>DL/F4XYZ/P</code>).</li>
         </ul>`
       },
       {
-        heading: "2. Déroulement propre d'un contact (QSO) & Déontologie",
-        body: `Avant d'appeler <code>CQ</code> (appel général), on écoute toujours la fréquence puis on demande <code>QRL?</code> (CW) ou « La fréquence est-elle libre ? » (phonie).
-        <p><strong>Interdictions strictes</strong> : pas de musique, pas de publicité, pas de propos commerciaux ou politiques, pas de chiffrement pour cacher le sens, pas d'émission sans indicatif, et respect absolu de la priorité aux appels de détresse (<code>MAYDAY</code> / <code>SOS</code>).</p>`
+        heading: "2. Déroulement d'un QSO, Abréviations CW/Phonie et QTH Locator (Exam'1 R-3)",
+        body: `<p>Un contact radioamateur (<strong>QSO</strong>) suit toujours un protocole courtois et structuré :</p>
+        <ol>
+          <li><strong>Écoute &amp; disponibilité</strong> : écouter puis demander <code>QRL?</code> (CW) ou « La fréquence est-elle libre ? » (phonie).</li>
+          <li><strong>Appel général (CQ)</strong> : ex. <em>« CQ CQ de F4ABC, Foxtrot Quatre Alfa Bravo Charlie, appel général et écoute »</em>.</li>
+          <li><strong>Échange</strong> : indicatif du correspondant + le tien, report <strong>RS</strong> (phonie, ex. <code>59</code>) ou <strong>RST</strong> (CW, ex. <code>579</code>), prénom, QTH / <strong>QTH Locator Maidenhead</strong> (6 caractères ex. <code>JN18eu</code>), conditions de trafic (<code>RIG</code> poste, <code>ANT</code> antenne, <code>WX</code> météo).</li>
+          <li><strong>Identification &amp; fin</strong> : rappeler son indicatif au début, à la fin, à chaque changement de fréquence et <strong>au moins toutes les 15 minutes</strong>. En CW : <code>K</code> (à vous), <code>KN</code> (à vous seul), <code>AR</code> (fin de message), <code>SK</code> (fin définitive), <code>73</code> (amitiés), <code>88</code> (bises), <code>PSE</code> (SVP), <code>TNX</code> (merci).</li>
+        </ol>`
+      },
+      {
+        heading: "3. Déontologie, Infractions et Sanctions (Exam'1 R-4.4)",
+        body: `<ul>
+          <li><strong>Interdictions absolues</strong> : aucun intérêt pécuniaire ou commercial, aucune publicité, pas de musique, pas de trafic de tiers (hors sécurité civile / détresse / ADRASEC), pas de chiffrement pour cacher le sens (sauf télécommande de satellite amateur), respect strict du <strong>secret des correspondances</strong>.</li>
+          <li><strong>Sanctions administratives et pénales (Code des Postes et Communications Électroniques, Art. L.39-1)</strong> : émettre sans certificat/indicatif, usurper un indicatif ou causer des brouillages intentionnels est un délit passible de <strong>sanctions pénales</strong> (amende jusqu'à 30 000 € et peine de prison jusqu'à 6 mois) ainsi que de la <strong>suspension ou du retrait définitif</strong> de l'indicatif par l'ANFR.</li>
+        </ul>`
       }
     ]
   },
@@ -157,15 +176,35 @@ window.RadioApp.COURSES = [
     ],
     sections: [
       {
-        heading: "1. Comment lire un plan de bande IARU en 10 secondes",
-        body: `Toutes les bandes HF/VHF suivent la même logique, des modes les plus étroits (en bas) vers les plus larges (en haut) :
+        heading: "1. Tableau synthétique des bandes France (Exam'1 R-2)",
+        body: `<p>En France métropolitaine (<strong>Décision ARCEP 2012-1241</strong> + 2013-1515 + 2019-1412), retiens ces repères essentiels :</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Bande</th><th>Limites France (R1)</th><th>Statut</th><th>Puissance max</th><th>Particularité Exam'1</th></tr></thead>
+          <tbody>
+            <tr><td><strong>2200 m / 630 m</strong></td><td>135,7–137,8 / 472–479 kHz</td><td>Secondaire</td><td><strong>1 W PIRE</strong></td><td>Très basses fréquences, CW/Numérique</td></tr>
+            <tr><td><strong>160 m</strong></td><td>1,810 – 1,850 MHz</td><td>Primaire excl.</td><td><strong>500 W</strong></td><td>LSB · propagation nocturne</td></tr>
+            <tr><td><strong>80 m</strong></td><td>3,500 – 3,800 MHz</td><td>Primaire part.</td><td><strong>500 W</strong></td><td>LSB · liaisons nationales / NVIS</td></tr>
+            <tr><td><strong>60 m</strong></td><td>5 351,5 – 5 366,5 kHz</td><td>Secondaire</td><td><strong>15 W PIRE</strong></td><td><strong>USB</strong> (seule exception &lt; 10 MHz)</td></tr>
+            <tr><td><strong>40 m</strong></td><td>7,000 – 7,200 MHz</td><td>Primaire excl.</td><td><strong>500 W</strong></td><td>LSB · bande reine Europe/DX</td></tr>
+            <tr><td><strong>30 m (WARC)</strong></td><td>10,100 – 10,150 MHz</td><td>Secondaire</td><td><strong>500 W</strong></td><td><strong>CW &amp; numérique uniquement</strong>, sans concours</td></tr>
+            <tr><td><strong>20 m / 17 m / 15 m / 12 m</strong></td><td>14–14,35 · 18 · 21–21,45 · 24 MHz</td><td>Primaire excl.</td><td><strong>500 W</strong></td><td>USB · 17 m &amp; 12 m = WARC (sans concours)</td></tr>
+            <tr><td><strong>10 m</strong></td><td>28,000 – 29,700 MHz</td><td>Primaire excl.</td><td><strong>250 W</strong></td><td>Palier spécifique 250 W · FM en haut de bande</td></tr>
+            <tr><td><strong>6 m</strong></td><td>50,000 – 52,000 MHz</td><td>Secondaire</td><td><strong>120 W</strong></td><td>E-sporadique en été</td></tr>
+            <tr><td><strong>2 m</strong></td><td>144,000 – 146,000 MHz</td><td>Primaire excl.</td><td><strong>120 W</strong></td><td>Appel FM <code>145,500</code> · Shift relais <code>−600 kHz</code></td></tr>
+            <tr><td><strong>70 cm</strong></td><td>430,000 – 440,000 MHz</td><td>Prim. / Sec.</td><td><strong>120 W</strong></td><td>Shift France <code>+1,6 MHz</code> ou <code>−9,4 MHz</code></td></tr>
+          </tbody>
+        </table></div>`
+      },
+      {
+        heading: "2. Lecture d'un plan de bande IARU & Distinction PCSE / PAR / PIRE",
+        body: `<p>Dans chaque bande, l'IARU range les modes <strong>du plus étroit en bas vers le plus large en haut</strong> :</p>
         <ol>
-          <li><strong>Tout en bas : CW (Morse)</strong> (~500 Hz de large) et balises.</li>
-          <li><strong>Juste au-dessus : Modes numériques étroits</strong> (RTTY, PSK31, FT8, JS8).</li>
-          <li><strong>Milieu / Haut : Phonie BLU (SSB)</strong> (~2,7 kHz de large).</li>
-          <li><strong>Tout en haut (10 m, 6 m, 2 m, 70 cm) : FM, Relais &amp; Satellites</strong> (~12 kHz de large).</li>
+          <li><strong>Bas de bande : CW (Morse)</strong> (~500 Hz) et balises (ex. 14,100 MHz).</li>
+          <li><strong>Au-dessus : Modes numériques étroits</strong> (RTTY, PSK31, FT8).</li>
+          <li><strong>Milieu / Haut : Phonie BLU (SSB)</strong> (~2,7 kHz).</li>
+          <li><strong>Tout en haut (10 m, 6 m, 2 m, 70 cm) : FM, Relais &amp; Satellites</strong> (~12 kHz).</li>
         </ol>
-        <p>Retiens que les <strong>plans de bandes IARU</strong> sont des accords de bonne conduite (recommandations), tandis que les <strong>limites de bandes et puissances ARCEP</strong> ont force de loi.</p>`
+        <p><strong>Ne confonds pas les 3 expressions de puissance</strong> : la <strong>PCSE</strong> (500 / 250 / 120 W) se mesure directement <em>à la sortie de l'émetteur</em> ; la <strong>PAR</strong> (seuil 5 W déclaration ANFR) inclut le gain d'antenne par rapport au dipôle (<code>dBd</code>) moins les pertes du câble ; la <strong>PIRE</strong> (limite 15 W sur 60 m) inclut le gain par rapport à l'antenne isotrope (<code>dBi</code> = <code>dBd + 2,15</code>, soit <code>PIRE = 1,64 × PAR</code>).</p>`
       }
     ]
   },
@@ -205,11 +244,21 @@ window.RadioApp.COURSES = [
     ],
     sections: [
       {
-        heading: "1. Obligations administratives à connaître par cœur",
+        heading: "1. Obligations administratives, Sécurité électrique & Foudre",
         body: `<ul>
-          <li><strong>Déclaration ANFR (&gt; 5 W PAR)</strong> : dès que ta station fixe rayonne plus de 5 W PAR dans une direction, tu dois la déclarer (dans les 2 mois) sur le portail ANFR (respect des limites d'exposition du public aux champs EM, décret 2002-775).</li>
-          <li><strong>Journal de trafic (Article 6, Décision ARCEP 2012-1241)</strong> : <strong>obligatoire</strong> (papier ou logiciel), conservé <strong>au moins 1 an</strong> après la dernière ligne, tenu en heure <strong>UTC</strong> (date, heure, fréquence, classe d'émission, indicatif contacté, lieu en portable/mobile) et présentable aux agents de l'ANFR.</li>
-          <li><strong>Foudre</strong> : à l'approche d'un orage, <strong>débrancher physiquement</strong> les câbles coaxiaux et le secteur (un simple interrupteur « Off » ne bloque jamais un éclair !). Installer un parafoudre coaxial relié à une terre extérieure dédiée.</li>
+          <li><strong>Déclaration ANFR (&gt; 5 W PAR)</strong> : dès qu'une station fixe rayonne plus de 5 W PAR dans une direction, elle doit être déclarée <strong>dans les 2 mois</strong> sur <code>teleservice-amateurs.anfr.fr</code> (respect des limites d'exposition du public ICNIRP / décret 2002-775).</li>
+          <li><strong>Journal de trafic (Article 6, Décision ARCEP 2012-1241)</strong> : <strong>obligatoire</strong> (papier ou informatique), conservé <strong>au moins 1 an</strong> à compter de la dernière inscription, tenu en heure <strong>UTC</strong> (date, heure, fréquence, classe d'émission, indicatif contacté, lieu en portable/mobile) et présentable aux agents de l'ANFR.</li>
+          <li><strong>Sécurité 230 V &amp; Haute Tension</strong> : un <strong>disjoncteur différentiel 30 mA</strong> protège les personnes (fibrillation cardiaque dès 30–50 mA) alors qu'un fusible ne protège que le matériel. Fils normalisés : <strong>Vert/Jaune = Terre</strong>, <strong>Bleu = Neutre</strong>. Toujours décharger les condensateurs HT avant d'ouvrir un amplificateur !</li>
+          <li><strong>Foudre</strong> : à l'approche d'un orage, <strong>débrancher physiquement</strong> les coaxiaux et le secteur, et installer un parafoudre coaxial relié à une terre extérieure dédiée.</li>
+        </ul>`
+      },
+      {
+        heading: "2. Compatibilité Électromagnétique (CEM) & Brouillages (Exam'1 R-5.4)",
+        body: `<p>Dans le chapitre R-5 d'Exam'1, on distingue toujours <strong>comment la perturbation arrive</strong> dans l'appareil voisin et <strong>pourquoi elle se produit</strong> :</p>
+        <ul>
+          <li><strong>Perturbation rayonnée vs conduite</strong> : si le brouillage passe par l'antenne vers l'appareil voisin, il est <em>rayonné</em> (solution : <strong>filtre passe-bas TX</strong>, <strong>balun de courant</strong> anti-courant de gaine, <strong>blindage</strong>). S'il circule par les fils secteur, audio ou téléphone, il est <em>conduit</em> (solution : <strong>ferrites / selfs de choc</strong> et <strong>condensateurs de découplage</strong> sur les câbles).</li>
+          <li><strong>Harmoniques vs Manque d'immunité (saturation / transmodulation)</strong> : une <strong>harmonique</strong> (<code>2f, 3f…</code>) est émise par ton TX → mets un <strong>filtre passe-bas</strong> en sortie de TX. Si ton TX est propre mais que son champ fort sature un préampli TV ou une enceinte (<strong>détection directe / transmodulation / intermodulation</strong>), il faut un <strong>filtre passe-haut</strong> en entrée de la TV et des ferrites côté victime.</li>
+          <li><strong>Méthode de diagnostic Exam'1</strong> : 1) Passer sur <strong>charge fictive 50 Ω</strong> → 2) Baisser la puissance pour voir si l'effet est linéaire ou par seuil → 3) Vérifier mise à la terre HF &amp; courant de gaine → 4) Filtrer la source (passe-bas) puis la victime (passe-haut / ferrites).</li>
         </ul>`
       }
     ]
@@ -267,7 +316,16 @@ window.RadioApp.COURSES = [
         </ul>`
       },
       {
-        heading: "3. Puissance électrique et Adaptation d'impédance",
+        heading: "3. Résistivité d'un fil, Piles/Accumulateurs et Pont de Wheatstone (Exam'1 Ch. 1)",
+        body: `<ul>
+          <li><strong>Résistance d'un fil conducteur</strong> : <code>R = ρ × L / S</code> (<code>ρ</code> = résistivité du métal, <code>L</code> = longueur, <code>S</code> = section). Un fil <strong>2 fois plus long</strong> a une résistance <strong>2 fois plus grande</strong> ; un fil <strong>2 fois plus gros en section</strong> a une résistance <strong>2 fois plus petite</strong> !</li>
+          <li><strong>Effet Joule &amp; Énergie</strong> : l'énergie électrique consommée en Joules (ou Wh) vaut <code>W = P × t</code> (en chaleur dans une résistance : <code>P = R × I²</code>).</li>
+          <li><strong>Piles &amp; Accumulateurs</strong> : branchés en <strong>série</strong>, les <strong>tensions s'additionnent</strong> (même capacité en Ah) ; branchés en <strong>parallèle</strong> (piles identiques), la tension reste identique mais la <strong>capacité (Ah) et le courant max s'additionnent</strong>.</li>
+          <li><strong>Pont de Wheatstone</strong> : 4 résistances en losange (R1, R2, R3, R4) ; le pont est à l'<strong>équilibre</strong> (courant nul dans la diagonale centrale) lorsque les produits en croix sont égaux : <code>R1 × R4 = R2 × R3</code> (très utilisé pour mesurer une résistance inconnue ou dans les ponts de ROS !).</li>
+        </ul>`
+      },
+      {
+        heading: "4. Puissance électrique et Adaptation d'impédance",
         body: `<p>La <strong>puissance P (en Watts, W)</strong> mesure l'énergie fournie ou dissipée en chaleur chaque seconde. Selon les deux grandeurs connues :</p>
         <ul>
           <li>Tu connais <strong>U et I</strong> → <code>P = U × I</code></li>
@@ -314,11 +372,16 @@ window.RadioApp.COURSES = [
     ],
     sections: [
       {
-        heading: "1. Courant alternatif sinusoïdal : période, fréquence et valeur efficace",
+        heading: "1. Courant alternatif sinusoïdal, Valeurs caractéristiques & Fourier (Exam'1 Ch. 2)",
         body: `<p>Contrairement au courant continu (pile) qui garde un sens constant, un signal radio ou le secteur 230 V est <strong>alternatif sinusoïdal</strong> : il oscille régulièrement entre un sommet positif (<code>+Umax</code>) et un sommet négatif (<code>−Umax</code>).</p>
         <ul>
-          <li><strong>Période T (secondes)</strong> : durée d'un aller-retour complet. La <strong>fréquence f (Hertz)</strong> est le nombre d'allers-retours par seconde : <code>f = 1 / T</code>.</li>
-          <li><strong>Valeur efficace (Ueff)</strong> : c'est la tension continue qui produirait le même dégagement de chaleur dans une résistance. Pour une sinusoïde pure : <code>Ueff = Umax / √2 ≈ 0,707 × Umax</code>. Ainsi le secteur « 230 V » monte en réalité jusqu'à <code>230 × 1,414 ≈ 325 V</code> crête !</li>
+          <li><strong>Période T, Fréquence f et Pulsation ω</strong> : <code>f = 1 / T</code> (Hz) et <code>ω = 2πf</code> (rad/s).</li>
+          <li><strong>Les 4 valeurs d'une sinusoïde</strong> :
+            <strong>Crête</strong> (<code>Umax</code>) ·
+            <strong>Crête-à-crête</strong> (<code>Ucc = 2 × Umax</code>) ·
+            <strong>Efficace</strong> (<code>Ueff = Umax / √2 ≈ 0,707 × Umax</code>, celle qui produit la même chaleur qu'un courant continu — le secteur « 230 V » culmine à <code>230 × 1,414 ≈ 325 V</code> crête !) ·
+            <strong>Moyenne redressée</strong> (<code>Umoy = 2·Umax / π ≈ 0,637 × Umax</code>).</li>
+          <li><strong>Théorème de Fourier (pourquoi les harmoniques existent)</strong> : une sinusoïde pure ne contient qu'une seule fréquence (la <em>fondamentale</em> <code>f</code>). Tout signal <strong>déformé, écrêté ou carré</strong> se décompose en une somme de sinusoïdes multiples de <code>f</code> : ce sont les <strong>harmoniques</strong> (<code>2f, 3f, 5f…</code> — un signal carré symétrique ne contient que les harmoniques impaires <code>3f, 5f, 7f…</code>).</li>
         </ul>`
       },
       {
@@ -331,10 +394,18 @@ window.RadioApp.COURSES = [
         </ul>`
       },
       {
-        heading: "3. Transformateurs et Décibels (dB / dBm)",
+        heading: "3. Transformateurs & Méthode intuitive Exam'1 des Décibels (Ch. 3)",
         body: `<ul>
-          <li><strong>Transformateur idéal</strong> : le rapport de tension égale le rapport de spires (<code>U2/U1 = N2/N1</code>), le courant varie à l'inverse (<code>I1/I2 = N2/N1</code>), et le <strong>rapport d'impédance varie au CARRÉ</strong> : <code>Z2/Z1 = (N2/N1)²</code>.</li>
-          <li><strong>Décibels</strong> : unité logarithmique qui transforme les multiplications de puissance en additions. <code>G(dB) = 10·log10(P2/P1)</code> en puissance, et <code>20·log10(U2/U1)</code> en tension. En <strong>dBm</strong>, la référence est <code>1 mW</code> (0 dBm = 1 mW, +30 dBm = 1 W).</li>
+          <li><strong>Transformateur parfait vs réel</strong> : rapport de tension <code>U2/U1 = N2/N1</code>, courant inverse <code>I1/I2 = N2/N1</code>, et <strong>rapport d'impédance au CARRÉ</strong> : <code>Z2/Z1 = (N2/N1)²</code>. Un transformateur réel a un rendement <code>η = P2 / P1 &lt; 100 %</code> à cause des pertes cuivre (effet Joule dans les bobinages) et des pertes fer (courants de Foucault + hystérésis dans le noyau magnétique feuilleté ou ferrite). Sa puissance apparente s'exprime en <strong>VA</strong> (Volt-Ampères).</li>
+          <li><strong>Méthode intuitive Exam'1 des décibels</strong> : additionner les dB = multiplier les rapports de puissance !
+            <div class="table-wrap" style="margin-top:8px"><table>
+              <thead><tr><th>dB</th><th>0 dB</th><th>+3 dB</th><th>+6 dB</th><th>+9 dB</th><th>+10 dB</th><th>+13 dB</th><th>+20 dB</th><th>−3 dB</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Puissance</strong></td><td>× 1</td><td><strong>× 2</strong></td><td><strong>× 4</strong></td><td>× 8</td><td><strong>× 10</strong></td><td><strong>× 20</strong></td><td><strong>× 100</strong></td><td><strong>÷ 2</strong></td></tr>
+                <tr><td><strong>Tension (U)</strong></td><td>× 1</td><td>× 1,41</td><td><strong>× 2</strong></td><td>× 2,83</td><td>× 3,16</td><td>× 4,47</td><td><strong>× 10</strong></td><td>× 0,707</td></tr>
+              </tbody>
+            </table></div>
+          </li>
         </ul>`
       }
     ]
@@ -384,12 +455,33 @@ window.RadioApp.COURSES = [
         </ul>`
       },
       {
-        heading: "2. Reconnaître les filtres et les composants semi-conducteurs",
+        heading: "2. Diodes, Alimentation stabilisée & Transistors (Exam'1 Ch. 5–7)",
         body: `<ul>
-          <li><strong>Filtre Passe-Bas</strong> : bobine L en série (bloque la HF) + condensateur C à la masse (évacue la HF) → indispensable en sortie d'émetteur contre les harmoniques.</li>
-          <li><strong>Filtre Passe-Haut</strong> : condensateur C en série + bobine L à la masse → bloque les basses fréquences.</li>
-          <li><strong>Diodes</strong> : conduit dans un seul sens au-dessus de sa tension de seuil (~0,6–0,7 V silicium, ~0,2–0,3 V germanium/Schottky). <strong>Pont de Graetz (4 diodes)</strong> : redresse les deux alternances du 50 Hz → ondulation à <strong>100 Hz</strong>. <strong>Zener</strong> : stabilise une tension en inverse. <strong>Varicap</strong> : capacité variable commandée par une tension inverse (accord électronique VCO/PLL).</li>
-          <li><strong>Transistors &amp; Classes</strong> : un <strong>bipolaire (NPN/PNP)</strong> amplifie un courant (<code>Ic = β·Ib</code>) ; un <strong>FET/MOSFET</strong> est commandé en tension (impédance d'entrée quasi infinie). En <strong>Classe A</strong> (conduction 360°), linéarité parfaite mais rendement faible (~30 %) ; en <strong>Classe AB</strong> (push-pull ~180°+), linéaire et bon rendement → standard en <strong>BLU</strong> ; en <strong>Classe C</strong> (&lt; 180°), rendement ~75 % mais non linéaire → uniquement <strong>CW et FM</strong>.</li>
+          <li><strong>Jonction PN &amp; Diodes</strong> : un semi-conducteur dopé <strong>N</strong> a des électrons en excès ; dopé <strong>P</strong>, des « trous ». En sens <em>direct</em>, la diode conduit au-dessus de son seuil (~0,6–0,7 V silicium, ~0,2–0,3 V germanium/Schottky). En sens <em>inverse</em>, elle bloque — sauf la <strong>Zener</strong> (stabilise une tension précise) et la <strong>Varicap</strong> (capacité variable selon la tension inverse).</li>
+          <li><strong>Chaîne d'une alimentation linéaire 13,8 V</strong> : <code>Secteur 230 V 50 Hz → Transformateur abaisseur → Pont de Graetz (4 diodes, ondulation 100 Hz) → Condensateur de filtrage (lisse les creux) → Régulateur série (Zener + transistor ballast ou CI 78xx)</code>.</li>
+          <li><strong>Les 3 montages du transistor bipolaire</strong> :
+            <strong>Émetteur Commun (EC)</strong> : le plus courant, fort gain en tension ET en courant, <strong>inverse la phase de 180°</strong> ·
+            <strong>Collecteur Commun (CC / émetteur suiveur)</strong> : gain en tension ≈ 1 (pas d'inversion), haute impédance d'entrée / basse impédance de sortie (adaptateur) ·
+            <strong>Base Commune (BC)</strong> : très stable en VHF/UHF (faible impédance d'entrée, gain en tension sans inversion).</li>
+          <li><strong>Classes d'amplification RF</strong> : <strong>Classe A</strong> (conduit 360°, linéaire, rendement ~25–50 %) · <strong>Classe AB</strong> (push-pull ~180°+, linéaire + bon rendement → standard en <strong>BLU</strong>) · <strong>Classe C</strong> (&lt; 180°, rendement ~75 % mais non linéaire → uniquement <strong>CW et FM</strong>).</li>
+        </ul>`
+      },
+      {
+        heading: "3. Amplificateurs Opérationnels (AOP) et Portes Logiques (Exam'1 Ch. 8)",
+        body: `<ul>
+          <li><strong>Amplificateur Opérationnel (AOP)</strong> : possède une entrée inverseuse (<code>−</code>) et une non-inverseuse (<code>+</code>), une impédance d'entrée quasi infinie et un gain énorme en boucle ouverte. Avec contre-réaction par résistances :
+            <ul>
+              <li><strong>Montage Inverseur</strong> : <code>G = −R2 / R1</code> (ex. R1 = 10 kΩ, R2 = 100 kΩ → <code>G = −10</code>, signal inversé de 180°).</li>
+              <li><strong>Montage Non-Inverseur</strong> : <code>G = 1 + (R2 / R1)</code> (en phase).</li>
+              <li><strong>Montage Suiveur</strong> (sortie reliée directement à <code>−</code>) : <code>G = +1</code>, adaptateur d'impédance parfait (buffer).</li>
+            </ul>
+          </li>
+          <li><strong>Portes logiques de base (0 = Bas, 1 = Haut)</strong> :
+            <strong>NON (NOT)</strong> inverse l'entrée ·
+            <strong>ET (AND)</strong> sort <code>1</code> seulement si TOUTES les entrées sont à <code>1</code> ·
+            <strong>OU (OR)</strong> sort <code>1</code> dès qu'AU MOINS UNE entrée est à <code>1</code> ·
+            <strong>NON-ET (NAND)</strong> = inverse de ET ·
+            <strong>OU exclusif (XOR)</strong> sort <code>1</code> si les deux entrées sont <em>différentes</em> (utilisé dans les comparateurs de phase de PLL !).</li>
         </ul>`
       }
     ]
@@ -445,6 +537,25 @@ window.RadioApp.COURSES = [
           <li><strong>AM (A3E)</strong> : on fait varier l'amplitude de la porteuse au rythme de la voix. À 100 % de modulation, 2/3 de la puissance reste gaspillée dans la porteuse et la largeur de bande vaut <code>2 × Fmax ≈ 6 kHz</code>. Si le taux dépasse 100 % → <strong>surmodulation</strong> (distorsion + éclaboussures).</li>
           <li><strong>BLU / SSB (J3E)</strong> : un <strong>modulateur équilibré</strong> supprime la porteuse, puis un <strong>filtre à quartz</strong> supprime une des deux bandes latérales. Résultat : <strong>100 % de la puissance utile</strong> dans une bande deux fois plus étroite (<code>≈ 2,7 kHz</code>) → efficacité redoutable en DX ! En réception, il faut réinjecter la porteuse manquante avec un <strong>BFO</strong> dans un détecteur de produit.</li>
           <li><strong>FM (F3E)</strong> : l'amplitude reste constante, c'est la <em>fréquence instantanée</em> qui varie selon la voix (excursion <code>Δf</code>). Un <strong>limiteur</strong> en entrée coupe les parasites d'amplitude avant le discriminateur, offrant un son très propre en VHF/UHF. Largeur donnée par <strong>Carson</strong> : <code>BW ≈ 2 × (Δf + Fmax)</code>.</li>
+        </ul>`
+      },
+      {
+        heading: "3. Oscillateurs, Synthétiseurs PLL & Multiplicateurs de fréquence (Exam'1)",
+        body: `<ul>
+          <li><strong>Condition d'oscillation (Barkhausen)</strong> : pour qu'un amplificateur oscille de façon entretenue, il faut un gain de boucle ≥ 1 et une <strong>réaction positive (en phase, 0° ou 360°)</strong>.</li>
+          <li><strong>Les 3 oscillateurs à reconnaître</strong> : <strong>Colpitts</strong> (<strong>C</strong> = pont diviseur à <strong>2 condensateurs</strong> + 1 bobine) · <strong>Hartley</strong> (bobine à prise intermédiaire = <strong>2 inductances</strong> + 1 condensateur) · <strong>Quartz</strong> (effet piézoélectrique, stabilité exceptionnelle).</li>
+          <li><strong>Synthétiseur PLL (Boucle à Verrouillage de Phase)</strong> : combine un <code>VCO</code> (accordé par varicap), un <code>diviseur programmable (/N)</code>, un <code>oscillateur de référence à quartz</code> et un <code>comparateur de phase + filtre de boucle</code> pour produire des milliers de fréquences ultra-stables.</li>
+          <li><strong>Multiplicateur de fréquence (×N en Classe C)</strong> : en FM, un doubleur (×2) ou tripleur (×3) multiplie <strong>à la fois la porteuse ET l'excursion Δf</strong> par N !</li>
+        </ul>`
+      },
+      {
+        heading: "4. Radio Logicielle (SDR) et Traitement Numérique (DSP — Exam'1 2021–2026)",
+        body: `<p>Les transceivers modernes et les nouvelles questions ANFR intègrent le <strong>DSP / SDR</strong> :</p>
+        <ul>
+          <li><strong>CAN (ADC) &amp; CNA (DAC)</strong> : le <strong>CAN</strong> numérise le signal analogique reçu en échantillons binaires ; le <strong>CNA</strong> effectue l'opération inverse vers le haut-parleur ou l'étage d'émission.</li>
+          <li><strong>Théorème de Nyquist-Shannon</strong> : pour numériser un signal sans perte ni fréquence fantôme (<em>aliasing / repliement</em>), la fréquence d'échantillonnage doit être <strong>strictement supérieure au double de la fréquence maximale</strong> : <strong><code>féch &gt; 2 × Fmax</code></strong>.</li>
+          <li><strong>Filtre anti-repliement (anti-aliasing)</strong> : filtre <strong>passe-bas</strong> indispensable placé juste <em>avant</em> le CAN pour couper tout ce qui dépasse <code>féch / 2</code>.</li>
+          <li><strong>Signaux I et Q (In-phase / Quadrature)</strong> : deux voies déphasées de <strong>90°</strong> permettant au logiciel DSP de distinguer USB/LSB, de filtrer avec des pentes ultra-raides et de démoduler tous les modes (CW, BLU, AM, FM, FT8…) par simple calcul mathématique !</li>
         </ul>`
       }
     ]
@@ -717,12 +828,21 @@ window.RadioApp.COURSES = [
     ],
     sections: [
       {
-        heading: "1. Tableau récapitulatif des instruments de la station",
+        heading: "1. Lire un oscilloscope à l'examen (Méthode intuitive Exam'1)",
+        body: `<p>À l'épreuve technique, on te montre souvent un écran d'oscilloscope quadrillé (carreaux = <em>divisions</em>) :</p>
+        <ol>
+          <li><strong>Trouver la fréquence f</strong> : compte le nombre de carreaux horizontaux pour <strong>1 période complète</strong>, multiplie par la <strong>base de temps</strong> (ex. <code>2 carreaux × 5 ms/div = 10 ms = 0,01 s</code>), puis fais <code>f = 1 / T = 1 / 0,01 = 100 Hz</code> !</li>
+          <li><strong>Trouver la tension efficace Ueff</strong> : compte la hauteur totale de la vague (crête-à-crête), multiplie par la <strong>sensibilité verticale</strong> (ex. <code>4 carreaux × 5 V/div = 20 Vcc</code>) → divise par 2 pour avoir <code>Umax = 10 V</code> → multiplie par <code>0,707</code> → <code>Ueff = 7,07 V</code> !</li>
+        </ol>`
+      },
+      {
+        heading: "2. Shunt, Résistance additionnelle & Instruments de la station",
         body: `<ul>
+          <li><strong>Transformer un galvanomètre (cadre mobile)</strong> : pour élargir un <strong>ampèremètre</strong>, on ajoute un <strong>shunt</strong> (très faible résistance en <strong>PARALLÈLE</strong> qui dérive le gros du courant). Pour en faire un <strong>voltmètre</strong>, on ajoute une grande <strong>résistance additionnelle en SÉRIE</strong>.</li>
           <li><strong>Wattmètre / ROS-mètre</strong> : en série entre le TX et l'antenne, mesure puissance incidente (Pi), réfléchie (Pr) et ROS.</li>
-          <li><strong>Charge fictive 50 Ω</strong> : absorbe toute la puissance HF en chaleur sans rayonner (essais silencieux &amp; diagnostics CEM).</li>
-          <li><strong>Fréquencemètre</strong> : mesure la fréquence exacte d'un oscillateur ou d'une porteuse.</li>
-          <li><strong>Dip-mètre</strong> : couplage magnétique sans contact pour mesurer la fréquence de résonance d'une bobine + condensateur.</li>
+          <li><strong>Charge fictive 50 Ω</strong> : résistance pure (non inductive) qui absorbe la puissance HF en chaleur sans rien rayonner (indispensable pour régler un émetteur ou faire un <strong>test 2 tons</strong> de linéarité BLU).</li>
+          <li><strong>Analyseur de spectre vs Oscilloscope</strong> : l'analyseur trace l'amplitude en fonction de la <strong>fréquence</strong> (indispensable pour voir les harmoniques et l'IMD) ; l'oscilloscope trace la tension en fonction du <strong>temps</strong>.</li>
+          <li><strong>Dip-mètre (Grid-Dip)</strong> : mesure sans contact galvanique la fréquence de résonance d'un circuit LC passif.</li>
         </ul>`
       }
     ]
