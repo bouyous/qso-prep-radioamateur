@@ -1,0 +1,47 @@
+# QSO Prep — Préparation Gratuite à la Licence Radioamateur Française (ANFR / HAREC)
+
+> Application web gratuite, interactive et hors-ligne pour apprendre et réviser le certificat d'opérateur des services d'amateur français (niveau européen HAREC / ex-classe 2), organisée selon le programme officiel de l'ANFR, de l'ARCEP et des cours de référence F6KGL / Exam'1.
+
+URL officielle : https://bouyous.github.io/qso-prep-radioamateur/
+Dépôt open-source : https://github.com/bouyous/qso-prep-radioamateur
+Langue : Français (fr-FR)
+Public : Futurs radioamateurs en France, candidats à l'examen ANFR HAREC, membres de radio-clubs, opérateurs révisant la réglementation ou la technique radioélectrique.
+
+## Contenu pédagogique complet
+
+- **12 Cours structurés HAREC** (avec schémas SVG, tableaux comparatifs, cas concrets, 43 moyens mnémotechniques et récapitulatif d'examen ANFR en fin de chapitre) :
+  1. Organisation internationale & nationale (UIT, CEPT T/R 61-01 & 61-02, ARCEP 2012-1241, ANFR, classes d'émission A1A, A3E, J3E, F3E, G3E, F1B, J2B, C3F)
+  2. Indicatifs français (F4, F5, F6, F8, TK, FG, FM, FY, FR, FH, FK, FO, FP, TM), procédures QSO, Code Q, alphabet phonétique OTAN, RST, signaux de détresse (MAYDAY/SOS), infractions CPCE
+  3. Bandes de fréquences France (2200 m à 23 cm), plafonds de puissance HAREC (500 W < 28 MHz, 250 W sur 10 m, 120 W ≥ 50 MHz, 15 W PIRE sur 60 m, 1 W PIRE sur 2200/630 m), convention LSB/USB, plans de bandes IARU, PCSE/PAR/PIRE
+  4. Sécurité électrique (différentiel 30 mA, terre vert/jaune), foudre, journal de trafic obligatoire (Art. 6 ARCEP, conservation 1 an, heure UTC), déclaration ANFR > 5 W PAR, compatibilité électromagnétique (CEM, filtres passe-bas TX et passe-haut TV)
+  5. Électricité de base, Loi d'Ohm (U=R×I), puissance, résistivité, piles, pont de Wheatstone, code couleurs résistances
+  6. Courant alternatif sinusoïdal, théorème de Fourier, bobines (XL=2πfL), condensateurs (XC=1/2πfC), impédance Z, transformateurs, décibels (dB / dBm)
+  7. Circuits accordés RLC (formule de Thomson f0=1/2π√LC), facteur Q, filtres, diodes (Zener, Varicap, LED, pont de Graetz), transistors bipolaires/FET/MOSFET, classes A/AB/C, amplificateurs opérationnels (AOP), portes logiques
+  8. Émetteurs, récepteurs superhétérodynes (FI, fréquence image ±2×FI), oscillateurs (Colpitts, Hartley, Quartz, PLL), modulations AM/BLU/FM (règle de Carson), radio logicielle SDR & DSP (CAN/CNA, Nyquist-Shannon, filtre anti-repliement, I/Q)
+  9. Les Antennes radioamateurs : polarisation, longueur d'onde (λ=300/f), dipôle λ/2 (142,5/f, 73 Ω), Ground Plane λ/4 (36,5 Ω / 50 Ω à 45°), Yagi-Uda, Quad, gain dBi/dBd (+2,15 dB), PAR et PIRE
+  10. Lignes de transmission, câble coaxial asymétrique vs bifilaire symétrique, impédance caractéristique Z0=√(L/C), facteur de vélocité Vf, pertes linéiques, ondes stationnaires (ROS/SWR), coefficient de réflexion ρ, adaptation λ/4, boîte d'accord et Balun
+  11. Propagation des ondes radio : onde directe, onde de sol, ionosphère jour vs nuit (couches D, E, F1, F2), zone de silence (skip), MUF/FOT/LUF, fading QSB, Grey Line, cycle solaire 11 ans, propagations VHF/UHF (Troposphérique, E-sporadique, Meteor Scatter, Aurores, EME)
+  12. Appareils de mesure et tests en station : voltmètre, ampèremètre (shunt), ohmmètre, lecture d'oscilloscope, analyseur de spectre, wattmètre/ROS-mètre, charge fictive 50 Ω, dip-mètre
+
+- **Simulateur d'Examen Blanc ANFR officiel (Annales 2016–2026)** :
+  - Banque de 180 questions vérifiées (90 Réglementation + 90 Technique, incluant 10 questions avec schémas SVG de symboles électroniques et filtres)
+  - Tirage pondéré façon ANFR avec anti-répétition entre sessions
+  - Chronomètre réel : Réglementation (20 questions / 15 min), Technique (20 questions / 30 min), Examen Complet HAREC (40 questions / 45 min)
+  - Barème officiel en vigueur depuis juin 2021 : +1 point par bonne réponse, 0 point négatif, seuil 10/20 par épreuve
+  - Diagnostic post-examen par chapitre et correction complète commentée
+
+- **Outils interactifs gratuits** :
+  - Générateur infini d'exercices de calculs techniques (Ohm, puissance, résistances parallèles, λ, dipôle, dB, ROS, fréquence image, Carson)
+  - Flashcards 3D (Essentiel HAREC, Réglementation, Technique, 25 Codes Q, 26 lettres Alphabet OTAN)
+  - Calculateurs RF temps réel (λ/dipôle, Ohm/puissance HF, dB/dBm, résonance Thomson LC)
+  - Décodeur et quiz visuel du code couleurs des résistances (CEI 60062)
+  - Synthétiseur et quiz auditif Code Morse CW (Web Audio API, vitesse WPM et tonalité Hz réglables)
+  - Mémentos filtrables (Bandes France, Code Q, Alphabet OTAN, Classes d'émission, Préfixes, Formulaire complet)
+
+## Faits officiels clés (France — ANFR / ARCEP)
+
+- Coût de l'examen ANFR et de la licence radioamateur en France : 0 € (taxe annuelle supprimée par la loi de finances 2019).
+- Validité du certificat HAREC : à vie.
+- Barème examen ANFR : +1 pt bonne réponse, 0 pt mauvaise réponse ou abstention (points négatifs supprimés en 2021). Seuil : 10/20 à chacune des 2 épreuves. Conservation d'une épreuve réussie seule : 1 an. Carence après échec : 2 mois.
+- Puissances maximales HAREC (puissance crête sortie émetteur) : 500 W de 1,8 à 24,99 MHz · 250 W sur 28–29,7 MHz (10 m) · 120 W dès 50 MHz (VHF/UHF/SHF). Exceptions : 60 m limité à 15 W PIRE ; 2200 m et 630 m limités à 1 W PIRE.
+- Obligations station fixe : déclaration ANFR obligatoire dès > 5 W PAR (dans les 2 mois) ; journal de trafic obligatoire conservé 1 an minimum en heure UTC (Art. 6 décision ARCEP 2012-1241).
