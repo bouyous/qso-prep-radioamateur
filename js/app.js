@@ -432,6 +432,17 @@
           </div>
         ` : "";
 
+        const tocHtml = `
+          <div class="course-toc">
+            <div class="course-toc-title">Plan du cours</div>
+            <div class="course-toc-list">
+              ${course.sections.map((sec, idx) => `<a class="toc-chip" href="#sec-${idx}">${sec.heading}</a>`).join("")}
+              ${course.example ? `<a class="toc-chip" href="#sec-example">💡 Cas concret</a>` : ""}
+              <a class="toc-chip recap-chip" href="#sec-recap">📌 Récapitulatif d'examen ANFR</a>
+            </div>
+          </div>
+        `;
+
         return `
           <div class="flex-between mb-16">
             <button class="btn btn-sm" id="course-back">← Retour aux chapitres</button>
@@ -456,28 +467,37 @@
             <h1 class="page-title" style="font-size:1.55rem">${course.title}</h1>
             <p class="page-subtitle">${course.summary}</p>
 
+            ${tocHtml}
+
             ${diagramHtml}
 
-            <div class="keypoints-box">
-              <h3>⭐ L'essentiel à retenir pour l'examen ANFR</h3>
-              <ul>
-                ${course.keyPoints.map(kp => `<li>${kp}</li>`).join("")}
-              </ul>
-            </div>
-
-            ${mnemonicsHtml}
-
-            ${course.sections.map(sec => `
-              <h2>${sec.heading}</h2>
+            ${course.sections.map((sec, idx) => `
+              <h2 id="sec-${idx}">${sec.heading}</h2>
               <div>${sec.body}</div>
             `).join("")}
 
-            ${exampleHtml}
-            ${trapsHtml}
+            ${exampleHtml ? `<div id="sec-example">${exampleHtml}</div>` : ""}
+
+            <section class="exam-recap-section" id="sec-recap">
+              <div class="exam-recap-header">
+                <h2>📌 Récapitulatif de fin de cours — Pour réviser l'examen ANFR</h2>
+                <span class="badge badge-reg">Fiche express</span>
+              </div>
+
+              <div class="keypoints-box" style="margin-top:0">
+                <h3>⭐ Les points essentiels à connaître par cœur</h3>
+                <ul>
+                  ${course.keyPoints.map(kp => `<li>${kp}</li>`).join("")}
+                </ul>
+              </div>
+
+              ${mnemonicsHtml}
+              ${trapsHtml}
+            </section>
 
             <div class="flex-between mt-20" style="padding-top:16px;border-top:1px solid var(--border)">
               <button class="btn" id="course-back-bottom">← Tous les cours</button>
-              <button class="btn btn-primary" id="course-practice-bottom">Tester mes connaissances sur ce chapitre →</button>
+              <button class="btn btn-primary" id="course-practice-bottom">🎯 Tester mes connaissances (${chapterQs} QCM) →</button>
             </div>
           </article>
         `;
@@ -485,21 +505,23 @@
     }
 
     const filtered = App.COURSES.filter(c => courseFilter === "all" || c.category === courseFilter);
+    const regCoursesCount = App.COURSES.filter(c => c.category === "reglementation").length;
+    const techCoursesCount = App.COURSES.filter(c => c.category === "technique").length;
     const totalMemos = App.COURSES.reduce((acc, c) => acc + (c.mnemonics ? c.mnemonics.length : 0), 0);
 
     return `
       <div class="page-header">
         <div>
           <h1 class="page-title">Cours structurés HAREC</h1>
-          <p class="page-subtitle">Explications claires, infographies SVG, moyens mnémotechniques, exemples concrets et pièges ANFR.</p>
+          <p class="page-subtitle">Vrais cours progressifs avec schémas SVG, tableaux, cas concrets et récapitulatif d'examen ANFR en fin de chapitre.</p>
         </div>
         <div class="badge badge-green">${state.completedCourses.length} / ${App.COURSES.length} chapitres validés</div>
       </div>
 
       <div class="tabs">
         <button class="tab-btn ${courseFilter === "all" ? "active" : ""}" data-cfilter="all">Tous (${App.COURSES.length})</button>
-        <button class="tab-btn ${courseFilter === "reglementation" ? "active" : ""}" data-cfilter="reglementation">⚖️ Réglementation (4)</button>
-        <button class="tab-btn ${courseFilter === "technique" ? "active" : ""}" data-cfilter="technique">⚡ Technique (6)</button>
+        <button class="tab-btn ${courseFilter === "reglementation" ? "active" : ""}" data-cfilter="reglementation">⚖️ Réglementation (${regCoursesCount})</button>
+        <button class="tab-btn ${courseFilter === "technique" ? "active" : ""}" data-cfilter="technique">⚡ Technique (${techCoursesCount})</button>
         <button class="tab-btn ${courseFilter === "memos" ? "active" : ""}" data-cfilter="memos">🧠 Mémo Express (${totalMemos} astuces)</button>
       </div>
 
@@ -643,14 +665,14 @@
 
         <div class="grid-3 mb-16">
           <div class="card card-interactive" data-start-practice="reglementation">
-            <div class="badge badge-reg mb-12">40 questions</div>
+            <div class="badge badge-reg mb-12">${st.regTotal} questions</div>
             <h3 style="margin:0 0 6px;color:var(--text-strong)">Réglementation</h3>
             <p style="margin:0;color:var(--text-muted);font-size:0.88rem">Bandes, puissances, UIT/CEPT, code Q, classes d'émission, sécurité &amp; CEM.</p>
           </div>
           <div class="card card-interactive" data-start-practice="technique">
-            <div class="badge badge-tech mb-12">42 questions</div>
+            <div class="badge badge-tech mb-12">${st.techTotal} questions</div>
             <h3 style="margin:0 0 6px;color:var(--text-strong)">Technique</h3>
-            <p style="margin:0;color:var(--text-muted);font-size:0.88rem">Loi d'Ohm, dB, réactance, RLC, superhétérodyne, antennes, ROS et propagation.</p>
+            <p style="margin:0;color:var(--text-muted);font-size:0.88rem">Loi d'Ohm, dB, réactance, RLC, superhétérodyne, antennes, lignes/ROS et propagation.</p>
           </div>
           <div class="card card-interactive" data-start-practice="calc">
             <div class="badge badge-violet mb-12">∞ Infini</div>
