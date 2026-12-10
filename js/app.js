@@ -336,6 +336,10 @@
               <span>🃏 Réviser les Flashcards (Code Q, Bandes, Formules)</span>
               <span>→</span>
             </button>
+            <button class="btn" style="justify-content:space-between" id="dash-start-audio">
+              <span>🎧 Mode Audio / Transports — Écouter les cours en podcast</span>
+              <span>▶</span>
+            </button>
             <button class="btn" style="justify-content:space-between" data-go="tools">
               <span>📻 Boîte à outils RF, Code couleurs &amp; Morse CW audio</span>
               <span>→</span>
@@ -447,6 +451,8 @@
           <div class="flex-between mb-16">
             <button class="btn btn-sm" id="course-back">← Retour aux chapitres</button>
             <div class="flex-row">
+              <button class="btn btn-amber btn-sm" id="course-audio-full">🎧 Écouter ce cours</button>
+              <button class="btn btn-sm" id="course-audio-recap">⚡ Récap audio</button>
               <button class="btn btn-sm ${done ? "btn-green" : ""}" id="course-toggle-done">
                 ${done ? "✓ Chapitre maîtrisé" : "○ Marquer comme maîtrisé"}
               </button>
@@ -516,6 +522,21 @@
           <p class="page-subtitle">Vrais cours progressifs avec schémas SVG, tableaux, cas concrets et récapitulatif d'examen ANFR en fin de chapitre.</p>
         </div>
         <div class="badge badge-green">${state.completedCourses.length} / ${App.COURSES.length} chapitres validés</div>
+      </div>
+
+      <div class="podcast-banner">
+        <div class="flex-between" style="gap:12px">
+          <div>
+            <strong style="color:var(--text-strong);display:block">🎧 Mode Audio / Podcast — Idéal transports en commun</strong>
+            <span style="font-size:0.84rem;color:var(--text-muted)">Écoute les cours les yeux fermés : prononciation radioamateur adaptée (MHz, Ω, dB, BLU…), vitesse réglable et enchaînement automatique.</span>
+          </div>
+          <div class="flex-row">
+            <button class="btn btn-primary btn-sm" data-audio-playlist="all">▶ Tout (12 ch.)</button>
+            <button class="btn btn-amber btn-sm" data-audio-playlist="reglementation">⚖️ Réglem.</button>
+            <button class="btn btn-sm" data-audio-playlist="technique">⚡ Technique</button>
+            <button class="btn btn-sm" data-audio-playlist="memos">🧠 43 Mémos</button>
+          </div>
+        </div>
       </div>
 
       <div class="tabs">
@@ -742,9 +763,12 @@
               <span class="mono" style="font-size:0.78rem;color:var(--text-muted)">ID : ${q.id}</span>
               ${q.period ? `<span class="badge badge-violet">${q.period}</span>` : ""}
             </div>
-            ${!practiceSession.isInfiniteCalc ? `
-              <button class="btn btn-sm" id="practice-bookmark">${isBookmarked ? "★ Dans mes favoris" : "☆ Favori"}</button>
-            ` : `<span class="badge badge-violet">Généré dynamiquement</span>`}
+            <div class="flex-row">
+              <button class="btn btn-sm" id="practice-speak" title="Lire la question à voix haute">🔊 Lire</button>
+              ${!practiceSession.isInfiniteCalc ? `
+                <button class="btn btn-sm" id="practice-bookmark">${isBookmarked ? "★ Dans mes favoris" : "☆ Favori"}</button>
+              ` : `<span class="badge badge-violet">Généré dynamiquement</span>`}
+            </div>
           </div>
 
           ${q.schematic && App.Q_SCHEMATICS && App.Q_SCHEMATICS[q.schematic] ? `<div class="diagram-box" style="margin:8px 0 14px">${App.Q_SCHEMATICS[q.schematic]()}</div>` : ""}
@@ -1240,6 +1264,7 @@
 
       <div class="flex-row mt-16" style="justify-content:center">
         <button class="btn btn-sm" id="fc-prev">← Précédente</button>
+        <button class="btn btn-sm" id="fc-speak">🔊 Écouter</button>
         <button class="btn btn-sm" id="fc-shuffle">🔀 Mélanger</button>
         <button class="btn btn-sm" id="fc-next">Suivante →</button>
       </div>
@@ -1700,6 +1725,38 @@
     // Dashboard actions
     $("#dash-start-wrong")?.addEventListener("click", () => startPractice("wrong"));
     $("#dash-start-calc")?.addEventListener("click", () => startPractice("calc"));
+    $("#dash-start-audio")?.addEventListener("click", () => {
+      if (App.AudioReader?.playPlaylist("all")) toast("🎧 Lecture audio lancée (12 chapitres en mode podcast)");
+    });
+
+    // Audio playlists & course audio buttons
+    $$("[data-audio-playlist]").forEach(btn => btn.addEventListener("click", () => {
+      const mode = btn.dataset.audioPlaylist;
+      if (App.AudioReader?.playPlaylist(mode)) {
+        const labels = { all: "Tous les cours", reglementation: "Réglementation", technique: "Technique", memos: "43 Mémos Express" };
+        toast(`🎧 Lecture audio : ${labels[mode] || mode}`);
+      }
+    }));
+    $("#course-audio-full")?.addEventListener("click", () => {
+      if (activeCourseId && App.AudioReader?.playCourse(activeCourseId, false)) toast("🎧 Lecture complète du chapitre lancée");
+    });
+    $("#course-audio-recap")?.addEventListener("click", () => {
+      if (activeCourseId && App.AudioReader?.playCourse(activeCourseId, true)) toast("⚡ Lecture du récapitulatif d'examen lancée");
+    });
+    $("#practice-speak")?.addEventListener("click", () => {
+      if (!practiceSession) return;
+      const q = practiceSession.questions[practiceSession.index];
+      const txt = practiceSession.selected !== null
+        ? `${q.question}. Réponse correcte : ${q.choices[q.answer]}. ${q.explanation}`
+        : `${q.question}. Choix A : ${q.choices[0]}. Choix B : ${q.choices[1]}. Choix C : ${q.choices[2]}. Choix D : ${q.choices[3]}.`;
+      App.AudioReader?.speakSnippet(`QCM ${q.id}`, txt);
+    });
+    $("#fc-speak")?.addEventListener("click", () => {
+      const card = flashcardList[flashcardIndex];
+      if (!card) return;
+      const txt = flashcardFlipped ? `${card.front}. Réponse : ${card.back}` : card.front;
+      App.AudioReader?.speakSnippet("Flashcard HAREC", txt);
+    });
 
     // Courses
     $$("[data-cfilter]").forEach(b => b.addEventListener("click", () => { courseFilter = b.dataset.cfilter; render(); }));
