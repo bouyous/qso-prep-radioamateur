@@ -1,0 +1,19 @@
+{
+  "name": "QSO Prep — Révision Licence Radioamateur ANFR / HAREC",
+  "short_name": "QSO Prep",
+  "description": "Cours complets, 180 QCM d'annales, examens blancs chronométrés ANFR, flashcards, outils RF et entraîneur Morse CW gratuits pour réussir la licence radioamateur.",
+  "start_url": "/qso-prep-radioamateur/",
+  "scope": "/qso-prep-radioamateur/",
+  "display": "standalone",
+  "background_color": "#0b111b",
+  "theme_color": "#06b6d4",
+  "lang": "fr-FR",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
