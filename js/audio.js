@@ -15,6 +15,8 @@
   let isPaused = false;
   let speakToken = 0;
   let keepAliveTimer = null;
+  let consecutiveFastFails = 0;
+  let statusNotice = "";
   let listeners = [];
 
   function notify() {
@@ -243,6 +245,7 @@
   function speakCurrent() {
     if (!synth) return;
     clearKeepAlive();
+    statusNotice = "";
     if (cursor < 0) cursor = 0;
     if (cursor >= queue.length) {
       isPlaying = false;
@@ -252,7 +255,7 @@
     }
 
     const token = ++speakToken;
-    synth.cancel();
+    try { synth.cancel(); } catch {}
 
     const item = queue[cursor];
     const utt = new SpeechSynthesisUtterance(item.text);
@@ -261,13 +264,34 @@
     const voice = voices.find(v => v.voiceURI === selectedVoiceUri);
     if (voice) utt.voice = voice;
 
+    let startedAt = Date.now();
+    utt.onstart = () => {
+      startedAt = Date.now();
+      consecutiveFastFails = 0;
+    };
+
     utt.onend = () => {
       if (token !== speakToken) return;
       clearKeepAlive();
+      const elapsed = Date.now() - startedAt;
+      if (elapsed < 120 && item.text.length > 15) {
+        // Browser environment has no active TTS audio output: stop cascading instead of skipping to the end
+        consecutiveFastFails++;
+        if (consecutiveFastFails >= 2) {
+          isPlaying = false;
+          isPaused = true;
+          statusNotice = "Appuie sur ▶ Lire (ou vérifie le son de l'appareil)";
+          notify();
+          return;
+        }
+      } else {
+        consecutiveFastFails = 0;
+      }
       cursor++;
       if (cursor < queue.length && isPlaying) {
         speakCurrent();
       } else {
+        cursor = Math.max(0, queue.length - 1);
         isPlaying = false;
         isPaused = false;
         notify();
@@ -278,10 +302,10 @@
       if (token !== speakToken) return;
       clearKeepAlive();
       if (ev.error === "interrupted" || ev.error === "canceled") return;
-      // Skip problematic chunk gracefully
-      cursor++;
-      if (cursor < queue.length && isPlaying) speakCurrent();
-      else { isPlaying = false; isPaused = false; notify(); }
+      isPlaying = false;
+      isPaused = true;
+      statusNotice = "Synthèse vocale indisponible sur cet onglet — clique ▶ Lire";
+      notify();
     };
 
     isPlaying = true;
@@ -289,7 +313,12 @@
     updateMediaSession(item);
     notify();
 
-    synth.speak(utt);
+    // Small 40ms delay after synth.cancel() avoids Chrome/Edge Windows immediate-cancel bug
+    setTimeout(() => {
+      if (token !== speakToken || !isPlaying || isPaused) return;
+      startedAt = Date.now();
+      try { synth.speak(utt); } catch {}
+    }, 40);
 
     // Chrome desktop workaround: speechSynthesis sometimes stalls after 14s unless poked
     keepAliveTimer = setInterval(() => {
@@ -445,8 +474,9 @@
     }
     document.body.classList.add("has-audio-bar");
 
-    const cur = queue[cursor] || queue[queue.length - 1];
-    const pct = queue.length ? Math.round(((cursor + 1) / queue.length) * 100) : 0;
+    const safeIdx = Math.min(Math.max(0, cursor), queue.length - 1);
+    const cur = queue[safeIdx];
+    const pct = queue.length ? Math.min(100, Math.round(((safeIdx + 1) / queue.length) * 100)) : 0;
     const rateLabel = rate === 1 ? "1×" : `${String(rate).replace(".", ",")}×`;
 
     bar.innerHTML = `
@@ -456,17 +486,17 @@
           <span class="audio-pulse ${isPlaying && !isPaused ? "playing" : ""}" aria-hidden="true">🎧</span>
           <div class="audio-bar-text">
             <div class="audio-bar-title">${cur ? cur.trackTitle : "Lecture audio"}</div>
-            <div class="audio-bar-sub">${cur ? cur.sectionTitle : ""} · ${Math.min(cursor + 1, queue.length)}/${queue.length}</div>
+            <div class="audio-bar-sub">${statusNotice ? statusNotice : `${cur ? cur.sectionTitle : ""} · ${safeIdx + 1}/${queue.length}`}</div>
           </div>
         </div>
         <div class="audio-bar-controls">
-          <button class="btn btn-sm" id="ap-prev" title="Phrase précédente" ${cursor <= 0 ? "disabled" : ""}>⏮</button>
+          <button class="btn btn-sm" id="ap-prev" title="Phrase précédente" ${safeIdx <= 0 ? "disabled" : ""}>⏮</button>
           <button class="btn btn-primary btn-sm" id="ap-toggle" title="Lecture / Pause">${isPlaying && !isPaused ? "⏸ Pause" : "▶ Lire"}</button>
-          <button class="btn btn-sm" id="ap-next" title="Phrase suivante" ${cursor >= queue.length - 1 ? "disabled" : ""}>⏭</button>
+          <button class="btn btn-sm" id="ap-next" title="Phrase suivante" ${safeIdx >= queue.length - 1 ? "disabled" : ""}>⏭</button>
           <button class="btn btn-sm mono" id="ap-rate" title="Changer la vitesse">${rateLabel}</button>
           ${voices.length > 1 ? `
             <select class="audio-voice-select" id="ap-voice" title="Choisir la voix française" aria-label="Voix">
-              ${voices.map(v => `<option value="${v.voiceURI.replace(/"/g, "&quot;")}" ${v.voiceURI === selectedVoiceUri ? "selected" : ""}>${v.name.slice(0, 22)}</option>`).join("")}
+              ${voices.map(v => `<option value="${v.voiceURI.replace(/"/g, "&quot;")}" ${v.voiceURI === selectedVoiceUri ? "selected" : ""}>${v.name.slice(0, 20)}</option>`).join("")}
             </select>
           ` : ""}
           <button class="btn btn-red btn-sm" id="ap-stop" title="Arrêter et fermer">✕</button>
