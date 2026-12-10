@@ -325,37 +325,178 @@ window.RadioApp.DIAGRAMS = {
       <div class="diagram-caption">Synoptique d'un récepteur superhétérodyne — Le filtre RF rejette Fimage = Fsignal ± 2·FI</div>
     </div>`,
 
+  antennas: () => `
+    <div class="diagram-box">
+      <svg viewBox="0 0 680 225" width="100%" style="max-width:680px" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- 1. Dipôle demi-onde : courant & tension -->
+        <text x="115" y="18" fill="#06b6d4" font-size="12" font-weight="800" text-anchor="middle">1. DIPÔLE λ/2 (73 Ω)</text>
+        <line x1="25" y1="84" x2="106" y2="84" stroke="#e2e8f0" stroke-width="3.2" stroke-linecap="round"/>
+        <line x1="124" y1="84" x2="205" y2="84" stroke="#e2e8f0" stroke-width="3.2" stroke-linecap="round"/>
+        <circle cx="115" cy="84" r="5" stroke="#f59e0b" stroke-width="2" fill="rgba(245,158,11,0.2)"/>
+        <line x1="115" y1="89" x2="115" y2="128" stroke="#94a3b8" stroke-width="2" stroke-dasharray="3 2"/>
+        <!-- Courbe Courant I (max au centre) -->
+        <path d="M25 84 Q115 24 205 84" stroke="#10b981" stroke-width="2.2" fill="rgba(16,185,129,0.08)"/>
+        <text x="115" y="42" fill="#10b981" font-size="10.5" font-weight="700" text-anchor="middle">I max (centre)</text>
+        <!-- Courbe Tension U (max aux pointes) -->
+        <path d="M25 36 Q115 84 205 132" stroke="#ef4444" stroke-width="1.8" stroke-dasharray="4 3"/>
+        <text x="48" y="34" fill="#fca5a5" font-size="10" font-weight="700" text-anchor="middle">U max</text>
+        <text x="184" y="138" fill="#fca5a5" font-size="10" font-weight="700" text-anchor="middle">U max</text>
+        <!-- Lobe en 8 -->
+        <ellipse cx="115" cy="176" rx="18" ry="26" stroke="#06b6d4" stroke-width="1.6" fill="rgba(6,182,212,0.1)"/>
+        <line x1="76" y1="176" x2="154" y2="176" stroke="#e2e8f0" stroke-width="2"/>
+        <text x="115" y="216" fill="#94a3b8" font-size="10" text-anchor="middle">Rayonne à 90° du fil (lobe en 8)</text>
+
+        <!-- Séparateur -->
+        <line x1="226" y1="16" x2="226" y2="215" stroke="rgba(148,163,184,0.2)" stroke-width="1"/>
+
+        <!-- 2. Ground Plane λ/4 -->
+        <text x="336" y="18" fill="#f59e0b" font-size="12" font-weight="800" text-anchor="middle">2. GROUND PLANE λ/4</text>
+        <line x1="336" y1="36" x2="336" y2="112" stroke="#f59e0b" stroke-width="3.2" stroke-linecap="round"/>
+        <circle cx="336" cy="116" r="5" fill="#06b6d4"/>
+        <!-- Radiants inclinés 45° -->
+        <line x1="336" y1="116" x2="276" y2="162" stroke="#94a3b8" stroke-width="2.4" stroke-linecap="round"/>
+        <line x1="336" y1="116" x2="396" y2="162" stroke="#94a3b8" stroke-width="2.4" stroke-linecap="round"/>
+        <line x1="336" y1="116" x2="336" y2="172" stroke="#64748b" stroke-width="2" stroke-dasharray="3 2"/>
+        <text x="366" y="76" fill="#fcd34d" font-size="10.5" font-weight="700">Brin λ/4</text>
+        <text x="336" y="186" fill="#cbd5e1" font-size="10" text-anchor="middle">Radiants 45° → Z ≈ 50 Ω</text>
+        <text x="336" y="201" fill="#94a3b8" font-size="9.5" text-anchor="middle">(36,5 Ω si horizontaux)</text>
+        <text x="336" y="216" fill="#10b981" font-size="10" font-weight="700" text-anchor="middle">Omnidirectionnelle · Verticale</text>
+
+        <!-- Séparateur -->
+        <line x1="444" y1="16" x2="444" y2="215" stroke="rgba(148,163,184,0.2)" stroke-width="1"/>
+
+        <!-- 3. Yagi-Uda 3 éléments -->
+        <text x="562" y="18" fill="#10b981" font-size="12" font-weight="800" text-anchor="middle">3. YAGI-UDA (Directive)</text>
+        <!-- Boom -->
+        <line x1="478" y1="108" x2="640" y2="108" stroke="#64748b" stroke-width="3.2"/>
+        <!-- Réflecteur (+5%) -->
+        <line x1="490" y1="42" x2="490" y2="174" stroke="#8b5cf6" stroke-width="3" stroke-linecap="round"/>
+        <text x="490" y="190" fill="#c4b5fd" font-size="9.5" font-weight="700" text-anchor="middle">Réfl. +5%</text>
+        <!-- Radiateur (alimenté) -->
+        <line x1="548" y1="48" x2="548" y2="168" stroke="#f59e0b" stroke-width="3.2" stroke-linecap="round"/>
+        <circle cx="548" cy="108" r="4.5" fill="#f59e0b"/>
+        <text x="548" y="190" fill="#fcd34d" font-size="9.5" font-weight="700" text-anchor="middle">Radiateur</text>
+        <!-- Directeur (-5%) -->
+        <line x1="606" y1="56" x2="606" y2="160" stroke="#06b6d4" stroke-width="3" stroke-linecap="round"/>
+        <text x="606" y="190" fill="#67e8f9" font-size="9.5" font-weight="700" text-anchor="middle">Dir. −5%</text>
+        <!-- Flèche direction + lobe -->
+        <path d="M622 108 L658 108" stroke="#10b981" stroke-width="2.5"/>
+        <polygon points="656,102 668,108 656,114" fill="#10b981"/>
+        <text x="562" y="216" fill="#10b981" font-size="10" font-weight="700" text-anchor="middle">Gain élevé vers les directeurs →</text>
+      </svg>
+      <div class="diagram-caption">Les 3 antennes fondamentales HAREC : Dipôle λ/2 (courant/tension), Ground Plane λ/4 et Yagi-Uda</div>
+    </div>`,
+
+  transline: () => `
+    <div class="diagram-box">
+      <svg viewBox="0 0 670 215" width="100%" style="max-width:670px" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- 1. Coupe câble coaxial -->
+        <text x="155" y="18" fill="#06b6d4" font-size="12" font-weight="800" text-anchor="middle">ANATOMIE D'UN CÂBLE COAXIAL (Asymétrique)</text>
+        <rect x="26" y="38" width="210" height="72" rx="10" fill="rgba(148,163,184,0.12)" stroke="#64748b" stroke-width="2"/>
+        <rect x="52" y="48" width="184" height="52" rx="6" fill="rgba(245,158,11,0.14)" stroke="#f59e0b" stroke-width="1.6" stroke-dasharray="4 2"/>
+        <rect x="78" y="57" width="158" height="34" rx="4" fill="rgba(6,182,212,0.12)" stroke="#06b6d4" stroke-width="1.4"/>
+        <rect x="104" y="69" width="156" height="10" rx="5" fill="#f59e0b"/>
+        <!-- Légendes coupe -->
+        <text x="38" y="128" fill="#94a3b8" font-size="9.5" font-weight="700">Gaine PVC</text>
+        <text x="102" y="128" fill="#fcd34d" font-size="9.5" font-weight="700">Tresse (masse)</text>
+        <text x="182" y="128" fill="#67e8f9" font-size="9.5" font-weight="700">Diélectrique (Vf)</text>
+        <text x="270" y="78" fill="#f59e0b" font-size="10.5" font-weight="800">Âme</text>
+
+        <!-- Modèle L/C -->
+        <rect x="26" y="142" width="268" height="56" rx="8" fill="rgba(6,182,212,0.08)" stroke="rgba(6,182,212,0.35)"/>
+        <text x="160" y="162" fill="#67e8f9" font-size="11.5" font-weight="800" text-anchor="middle" font-family="monospace">Z0 = √(L / C)  (indépendant de la longueur !)</text>
+        <text x="160" y="179" fill="#cbd5e1" font-size="10" text-anchor="middle">Dépend du rapport diamètres D/d et du diélectrique</text>
+        <text x="160" y="192" fill="#94a3b8" font-size="9.5" text-anchor="middle">λ câble = λ air × Vf  (Vf ≈ 0,66 plein · 0,82 mousse)</text>
+
+        <!-- 2. Rôle du Balun & ROS -->
+        <text x="495" y="18" fill="#f59e0b" font-size="12" font-weight="800" text-anchor="middle">ADAPTATION, BALUN &amp; ROS</text>
+        <rect x="336" y="42" width="76" height="44" rx="7" stroke="#06b6d4" stroke-width="1.8" fill="rgba(6,182,212,0.1)"/>
+        <text x="374" y="61" fill="#f8fafc" font-size="10.5" font-weight="700" text-anchor="middle">TX 50 Ω</text>
+        <text x="374" y="76" fill="#67e8f9" font-size="9.5" text-anchor="middle">Asymétrique</text>
+
+        <line x1="412" y1="64" x2="462" y2="64" stroke="#06b6d4" stroke-width="2.4"/>
+        <text x="437" y="56" fill="#10b981" font-size="9.5" font-weight="700" text-anchor="middle">Pi →</text>
+        <text x="437" y="80" fill="#fca5a5" font-size="9.5" font-weight="700" text-anchor="middle">← Pr</text>
+
+        <rect x="462" y="40" width="84" height="48" rx="7" stroke="#f59e0b" stroke-width="2" fill="rgba(245,158,11,0.12)"/>
+        <text x="504" y="60" fill="#fcd34d" font-size="11" font-weight="800" text-anchor="middle">BALUN</text>
+        <text x="504" y="76" fill="#cbd5e1" font-size="9" text-anchor="middle">Stop courant gaine</text>
+
+        <line x1="546" y1="54" x2="584" y2="54" stroke="#10b981" stroke-width="2"/>
+        <line x1="546" y1="74" x2="584" y2="74" stroke="#10b981" stroke-width="2"/>
+
+        <rect x="584" y="42" width="70" height="44" rx="7" stroke="#10b981" stroke-width="1.8" fill="rgba(16,185,129,0.1)"/>
+        <text x="619" y="61" fill="#f8fafc" font-size="10.5" font-weight="700" text-anchor="middle">Dipôle</text>
+        <text x="619" y="76" fill="#6ee7b7" font-size="9.5" text-anchor="middle">Symétrique</text>
+
+        <!-- Tableau express ROS -->
+        <rect x="336" y="106" width="318" height="92" rx="8" fill="rgba(245,158,11,0.08)" stroke="rgba(245,158,11,0.35)"/>
+        <text x="495" y="124" fill="#fcd34d" font-size="11" font-weight="800" text-anchor="middle">REPÈRES ROS = Zmax / Zmin (sur câble 50 Ω)</text>
+        <text x="352" y="144" fill="#6ee7b7" font-size="10.5" font-family="monospace">ROS 1,0 : 1  →   0 % réfléchi  (Z = 50 Ω · Parfait)</text>
+        <text x="352" y="160" fill="#67e8f9" font-size="10.5" font-family="monospace">ROS 1,5 : 1  →   4 % réfléchi  (Z = 75 Ω · Très bon)</text>
+        <text x="352" y="176" fill="#fcd34d" font-size="10.5" font-family="monospace">ROS 2,0 : 1  →  11 % réfléchi  (Z = 100/25 Ω · Limite)</text>
+        <text x="352" y="192" fill="#fca5a5" font-size="10.5" font-family="monospace">ROS 3,0 : 1  →  25 % réfléchi  (Z = 150 Ω · Danger !)</text>
+      </svg>
+      <div class="diagram-caption">Structure d'un coaxial, impédance Z0 = √(L/C), rôle du Balun et table de correspondance ROS / puissance réfléchie</div>
+    </div>`,
+
   propagation: () => `
     <div class="diagram-box">
-      <svg viewBox="0 0 640 190" width="100%" style="max-width:640px" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <!-- Couches ionosphériques -->
-        <rect x="20" y="18" width="600" height="32" rx="6" fill="rgba(6,182,212,0.16)" stroke="rgba(6,182,212,0.4)"/>
-        <text x="34" y="39" fill="#06b6d4" font-size="11.5" font-weight="700">Couche F (F1/F2 · 200–400 km) — Réflexion DX longue distance</text>
+      <svg viewBox="0 0 670 230" width="100%" style="max-width:670px" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Séparation JOUR (gauche) / NUIT (droite) -->
+        <text x="205" y="16" fill="#fcd34d" font-size="11.5" font-weight="800" text-anchor="middle">☀️ JOUR (Soleil ionise D, E, F1, F2)</text>
+        <text x="530" y="16" fill="#a78bfa" font-size="11.5" font-weight="800" text-anchor="middle">🌙 NUIT (D disparaît · F1+F2 = F)</text>
+        <line x1="406" y1="6" x2="406" y2="148" stroke="rgba(148,163,184,0.35)" stroke-dasharray="4 4" stroke-width="1.5"/>
 
-        <rect x="20" y="58" width="600" height="24" rx="6" fill="rgba(139,92,246,0.13)" stroke="rgba(139,92,246,0.35)"/>
-        <text x="34" y="74" fill="#a78bfa" font-size="11" font-weight="700">Couche E (~100 km) — Réflexion diurne &amp; E-sporadique (6 m / 2 m)</text>
+        <!-- Couche F2 / F -->
+        <rect x="18" y="26" width="382" height="28" rx="6" fill="rgba(6,182,212,0.16)" stroke="rgba(6,182,212,0.45)"/>
+        <text x="28" y="44" fill="#67e8f9" font-size="10.5" font-weight="700">F2 (220–400 km) : DX 20 m / 15 m / 10 m</text>
 
-        <rect x="20" y="88" width="600" height="22" rx="6" fill="rgba(245,158,11,0.12)" stroke="rgba(245,158,11,0.35)"/>
-        <text x="34" y="103" fill="#f59e0b" font-size="10.5" font-weight="700">Couche D (60–90 km, jour uniquement) — Absorbe 160 m / 80 m</text>
+        <rect x="414" y="26" width="238" height="44" rx="6" fill="rgba(139,92,246,0.18)" stroke="rgba(139,92,246,0.5)"/>
+        <text x="424" y="45" fill="#c4b5fd" font-size="10.5" font-weight="700">Couche F unique (~300 km)</text>
+        <text x="424" y="61" fill="#cbd5e1" font-size="9.5">Ouvre le 80 m / 40 m au DX !</text>
+
+        <!-- Couche F1 (jour) -->
+        <rect x="18" y="58" width="382" height="22" rx="5" fill="rgba(6,182,212,0.1)" stroke="rgba(6,182,212,0.3)"/>
+        <text x="28" y="73" fill="#94a3b8" font-size="10">F1 (150–220 km, jour)</text>
+
+        <!-- Couche E (jour + Es) -->
+        <rect x="18" y="84" width="382" height="22" rx="5" fill="rgba(139,92,246,0.13)" stroke="rgba(139,92,246,0.35)"/>
+        <text x="28" y="99" fill="#c4b5fd" font-size="10" font-weight="700">E (90–130 km) : rebonds moyens &amp; E-sporadique (été)</text>
+
+        <!-- Couche D (jour uniquement) -->
+        <rect x="18" y="110" width="382" height="24" rx="5" fill="rgba(239,68,68,0.13)" stroke="rgba(239,68,68,0.45)"/>
+        <text x="28" y="126" fill="#fca5a5" font-size="10" font-weight="700">D (50–90 km) : ABSORBE 160 m / 80 m le jour !</text>
+
+        <text x="530" y="118" fill="#6ee7b7" font-size="10" font-weight="700" text-anchor="middle">Pas de couche D → plus d'absorption !</text>
 
         <!-- Terre courbe -->
-        <path d="M20 172 Q320 138 620 172" stroke="#10b981" stroke-width="3" fill="rgba(16,185,129,0.08)"/>
-        <circle cx="88" cy="162" r="5" fill="#f59e0b"/>
-        <text x="88" y="182" fill="#f59e0b" font-size="11" font-weight="700" text-anchor="middle">TX</text>
+        <path d="M18 206 Q335 164 652 206" stroke="#10b981" stroke-width="3" fill="rgba(16,185,129,0.08)"/>
+        <circle cx="80" cy="196" r="5.5" fill="#f59e0b"/>
+        <text x="80" y="218" fill="#f59e0b" font-size="11" font-weight="800" text-anchor="middle">TX</text>
 
-        <circle cx="530" cy="160" r="5" fill="#10b981"/>
-        <text x="530" y="182" fill="#10b981" font-size="11" font-weight="700" text-anchor="middle">RX (DX)</text>
+        <circle cx="348" cy="184" r="5" fill="#10b981"/>
+        <text x="348" y="216" fill="#10b981" font-size="10.5" font-weight="700" text-anchor="middle">RX (1er bond)</text>
 
-        <!-- Trajet onde de ciel -->
-        <path d="M88 158 L310 34 L530 156" stroke="#06b6d4" stroke-width="2.4" stroke-dasharray="6 4"/>
+        <circle cx="604" cy="196" r="5" fill="#06b6d4"/>
+        <text x="604" y="218" fill="#06b6d4" font-size="10.5" font-weight="700" text-anchor="middle">RX (DX 2e bond)</text>
+
+        <!-- Onde > MUF traverse vers l'espace -->
+        <path d="M80 192 L145 14" stroke="#ef4444" stroke-width="1.8" stroke-dasharray="4 3"/>
+        <text x="154" y="22" fill="#fca5a5" font-size="9.5" font-weight="700">f &gt; MUF (espace)</text>
+
+        <!-- Trajet onde de ciel 2 bonds -->
+        <path d="M80 192 L214 40 L348 182 L476 48 L604 192" stroke="#06b6d4" stroke-width="2.4"/>
+
         <!-- Onde de sol -->
-        <path d="M92 162 Q145 152 195 155" stroke="#f59e0b" stroke-width="2.4"/>
-        <text x="148" y="148" fill="#f59e0b" font-size="10" text-anchor="middle">Onde de sol</text>
+        <path d="M84 195 Q132 184 176 186" stroke="#f59e0b" stroke-width="2.5"/>
+        <text x="130" y="177" fill="#fcd34d" font-size="9.5" font-weight="700" text-anchor="middle">Onde de sol</text>
+
         <!-- Zone de silence -->
-        <line x1="205" y1="158" x2="515" y2="158" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="3 3"/>
-        <text x="360" y="173" fill="#ef4444" font-size="10.5" font-weight="700" text-anchor="middle">Zone de silence (Skip zone)</text>
+        <line x1="184" y1="188" x2="336" y2="184" stroke="#ef4444" stroke-width="2" stroke-dasharray="3 3"/>
+        <text x="260" y="203" fill="#fca5a5" font-size="10" font-weight="800" text-anchor="middle">Zone de silence (Skip)</text>
       </svg>
-      <div class="diagram-caption">Propagation ionosphérique HF, couche D absorbante et zone de silence</div>
+      <div class="diagram-caption">Propagation ionosphérique Jour vs Nuit, phénomène de dépassement de la MUF, multi-bonds et zone de silence</div>
     </div>`
 };
 
