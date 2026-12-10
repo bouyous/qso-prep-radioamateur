@@ -531,10 +531,10 @@
             <span style="font-size:0.84rem;color:var(--text-muted)">Écoute les cours les yeux fermés : prononciation radioamateur adaptée (MHz, Ω, dB, BLU…), vitesse réglable et enchaînement automatique.</span>
           </div>
           <div class="flex-row">
-            <button class="btn btn-primary btn-sm" data-audio-playlist="all">▶ Tout (12 ch.)</button>
+            <button class="btn btn-primary btn-sm" data-audio-playlist="all">▶ Tout (${App.COURSES.length} ch.)</button>
             <button class="btn btn-amber btn-sm" data-audio-playlist="reglementation">⚖️ Réglem.</button>
             <button class="btn btn-sm" data-audio-playlist="technique">⚡ Technique</button>
-            <button class="btn btn-sm" data-audio-playlist="memos">🧠 43 Mémos</button>
+            <button class="btn btn-sm" data-audio-playlist="memos">🧠 ${totalMemos} Mémos</button>
           </div>
         </div>
       </div>
@@ -1733,7 +1733,7 @@
     $$("[data-audio-playlist]").forEach(btn => btn.addEventListener("click", () => {
       const mode = btn.dataset.audioPlaylist;
       if (App.AudioReader?.playPlaylist(mode)) {
-        const labels = { all: "Tous les cours", reglementation: "Réglementation", technique: "Technique", memos: "43 Mémos Express" };
+        const labels = { all: "Tous les cours", reglementation: "Réglementation", technique: "Technique", memos: "Mémos Express" };
         toast(`🎧 Lecture audio : ${labels[mode] || mode}`);
       }
     }));
