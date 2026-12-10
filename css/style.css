@@ -1040,7 +1040,38 @@ body.has-audio-bar .main-content {
   text-overflow: ellipsis;
 }
 
+.audio-voice-drawer {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 14px 18px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-card);
+  max-height: 62vh;
+  overflow-y: auto;
+}
+
+.voice-preset-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.voice-tip {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+}
+
 @media (max-width: 780px) {
+  .voice-preset-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .audio-voice-drawer {
+    padding: 12px;
+  }
   .audio-player-bar {
     left: 0;
   }
