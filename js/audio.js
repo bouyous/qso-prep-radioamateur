@@ -64,7 +64,7 @@
   }
 
   function currentMp3Url(courseId, voiceId) {
-    return `audio/${voiceId}/${courseId}.mp3?v=2`;
+    return `audio/${voiceId}/${courseId}.mp3?v=3`;
   }
 
   function updateMediaSessionMp3() {
