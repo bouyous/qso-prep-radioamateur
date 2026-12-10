@@ -2172,6 +2172,22 @@
     `;
   }
 
+  function updateDocumentTitle() {
+    const titles = {
+      dashboard: "QSO Prep — Licence Radioamateur ANFR / HAREC : Cours, 180 QCM & Examen Blanc",
+      courses: activeCourseId
+        ? `${(App.COURSES.find(c => c.id === activeCourseId)?.title || "Cours")} — QSO Prep HAREC`
+        : "12 Cours HAREC (Réglementation & Technique) — QSO Prep Radioamateur",
+      practice: "Entraînement QCM Radioamateur (180 Annales ANFR) — QSO Prep",
+      exam: "Simulateur d'Examen Blanc ANFR Chronométré — QSO Prep HAREC",
+      flashcards: "Flashcards Radioamateur (HAREC, Code Q, OTAN) — QSO Prep",
+      tools: "Outils RF, Code Couleurs & Entraîneur Morse CW — QSO Prep",
+      reference: "Mémentos & Bandes Radioamateur France (ARCEP) — QSO Prep",
+      profile: "Profil & Synchronisation Multi-Machines — QSO Prep"
+    };
+    document.title = titles[currentView] || titles.dashboard;
+  }
+
   function render() {
     const root = $("#main-content");
     let html = "";
@@ -2187,6 +2203,7 @@
       default: html = renderDashboard();
     }
     root.innerHTML = renderIncomingSyncBanner() + html;
+    updateDocumentTitle();
     bindViewEvents();
   }
 
