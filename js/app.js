@@ -136,6 +136,7 @@
   let currentView = "dashboard";
   let activeCourseId = null;
   let courseFilter = "all";
+  let audioFilter = "all";
   let courseRecallBlur = false;
 
   let practiceSession = null;
@@ -453,9 +454,9 @@
               <span>🃏 Flashcards SM-2 (Code Q, Bandes, Formules)</span>
               <span>→</span>
             </button>
-            <button class="btn" style="justify-content:space-between" id="dash-start-audio">
-              <span>🎧 Mode Podcast HD — Écouter les cours en trajet</span>
-              <span>▶</span>
+            <button class="btn" style="justify-content:space-between" data-go="audio">
+              <span>🎧 Cours Audio (12 podcasts pédagogiques + mini-quiz oral)</span>
+              <span>→</span>
             </button>
             <button class="btn" style="justify-content:space-between" data-go="tools">
               <span>🔬 Labos Visuels ROS, Ionosphère &amp; Morse CW</span>
@@ -576,8 +577,7 @@
           <div class="flex-between mb-16">
             <button class="btn btn-sm" id="course-back">← Retour aux chapitres</button>
             <div class="flex-row">
-              <button class="btn btn-amber btn-sm" id="course-audio-full">🎧 Écouter ce cours</button>
-              <button class="btn btn-sm" id="course-audio-recap">⚡ Récap audio</button>
+              <button class="btn btn-amber btn-sm" id="course-audio-full">🎧 Épisode audio</button>
               <button class="btn btn-sm ${done ? "btn-green" : ""}" id="course-toggle-done">
                 ${done ? "✓ Chapitre maîtrisé" : "○ Marquer comme maîtrisé"}
               </button>
@@ -658,14 +658,11 @@
       <div class="podcast-banner">
         <div class="flex-between" style="gap:12px">
           <div>
-            <strong style="color:var(--text-strong);display:block">🎧 Mode Podcast Studio — 5 voix neuronales HD (Siwis, Tom, Jessica, Pierre &amp; Henri)</strong>
-            <span style="font-size:0.84rem;color:var(--text-muted)">Vrais podcasts MP3 posés avec pauses naturelles entre chaque phrase (sans schémas ni « barre oblique »). Changez parmi 5 voix HD en direct, avancez de ±15 s et révisez les yeux fermés.</span>
+            <strong style="color:var(--text-strong);display:block">🎧 Préférez-vous apprendre en écoutant ? Découvrez les 12 Cours Audio HAREC</strong>
+            <span style="font-size:0.84rem;color:var(--text-muted)">De vrais podcasts pédagogiques écrits pour l'oreille (analogies, pièges ANFR et mini-quiz oral intégré), enregistrés en 3 voix HD.</span>
           </div>
           <div class="flex-row">
-            <button class="btn btn-primary btn-sm" data-audio-playlist="all">▶ Tout (${App.COURSES.length} ch.)</button>
-            <button class="btn btn-amber btn-sm" data-audio-playlist="reglementation">⚖️ Réglem.</button>
-            <button class="btn btn-sm" data-audio-playlist="technique">⚡ Technique</button>
-            <button class="btn btn-sm" data-audio-playlist="memos">🧠 ${totalMemos} Mémos</button>
+            <button class="btn btn-amber btn-sm" data-go="audio">🎧 Ouvrir les Cours Audio →</button>
           </div>
         </div>
       </div>
@@ -756,6 +753,93 @@
           }).join("")}
         </div>
       `}
+    `;
+  }
+
+  // ============================================================
+  // 2B. VUE DÉDIÉE COURS AUDIO (12 PODCASTS PÉDAGOGIQUES HD)
+  // ============================================================
+  function renderAudioCourses() {
+    const ar = App.AudioReader;
+    const ast = ar ? ar.getState() : { active: false, playing: false, currentCourseId: null, activeVoice: "vivienne" };
+    const voices = ar ? Object.values(ar.VOICES) : [];
+    const filtered = App.COURSES.filter(c => audioFilter === "all" || c.category === audioFilter);
+    const regCount = App.COURSES.filter(c => c.category === "reglementation").length;
+    const techCount = App.COURSES.filter(c => c.category === "technique").length;
+
+    return `
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">🎧 Cours Audio HAREC (Podcasts Pédagogiques)</h1>
+          <p class="page-subtitle">12 vrais épisodes écrits pour l'écoute active : analogies concrètes, pièges ANFR, mémos et mini-quiz oral intégré à chaque fin d'épisode.</p>
+        </div>
+        <span class="badge badge-violet">3 voix neuronales HD · Sans lecture de page</span>
+      </div>
+
+      <div class="card mb-16">
+        <div class="flex-between mb-12">
+          <div>
+            <strong style="color:var(--text-strong);display:block">🎙️ Choisissez votre animateur / voix studio</strong>
+            <span style="font-size:0.82rem;color:var(--text-muted)">Changez de voix instantanément même en cours d'écoute, sans perdre votre position.</span>
+          </div>
+          <div class="flex-row">
+            <button class="btn btn-primary btn-sm" data-audio-playlist="all">▶ Tout écouter (12 ép.)</button>
+            <button class="btn btn-amber btn-sm" data-audio-playlist="reglementation">⚖️ Réglem. (${regCount})</button>
+            <button class="btn btn-sm" data-audio-playlist="technique">⚡ Technique (${techCount})</button>
+          </div>
+        </div>
+        <div class="grid-3" style="gap:10px">
+          ${voices.map(v => `
+            <button class="card card-interactive voice-pick-card ${ast.activeVoice === v.id ? "active-voice" : ""}" data-audio-voice="${v.id}" style="padding:12px 14px;text-align:left">
+              <div class="flex-between">
+                <strong style="color:var(--text-strong);font-size:0.94rem">${v.name}</strong>
+                ${ast.activeVoice === v.id ? `<span class="badge badge-green">Active</span>` : ""}
+              </div>
+              <div style="font-size:0.8rem;color:var(--text-muted);margin-top:4px">${v.desc}</div>
+            </button>
+          `).join("")}
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn ${audioFilter === "all" ? "active" : ""}" data-afilter="all">Tous les épisodes (${App.COURSES.length})</button>
+        <button class="tab-btn ${audioFilter === "reglementation" ? "active" : ""}" data-afilter="reglementation">⚖️ Réglementation (${regCount})</button>
+        <button class="tab-btn ${audioFilter === "technique" ? "active" : ""}" data-afilter="technique">⚡ Technique (${techCount})</button>
+      </div>
+
+      <div class="grid-2">
+        ${filtered.map(c => {
+          const isCurrent = ast.active && ast.currentCourseId === c.id;
+          const isPlaying = isCurrent && ast.playing;
+          const durSec = ar?.getTrackDuration(c.id);
+          const durLabel = durSec ? ar.fmtTime(durSec) : "~3 min";
+          const qCount = App.QUESTIONS.filter(q => q.courseId === c.id).length;
+          return `
+            <div class="card audio-ep-card ${isCurrent ? "is-playing" : ""}">
+              <div class="flex-between mb-12">
+                <div class="flex-row">
+                  <span class="badge ${c.category === "reglementation" ? "badge-reg" : "badge-tech"}">
+                    ÉP. ${String(c.order).padStart(2, "0")} · ${c.category === "reglementation" ? "Réglementation" : "Technique"}
+                  </span>
+                  <span class="badge badge-violet">🧠 Mini-quiz oral</span>
+                </div>
+                <span class="mono" style="font-size:0.82rem;color:var(--text-muted)">⏱ ${durLabel}</span>
+              </div>
+              <h3 style="margin:0 0 6px;color:var(--text-strong);font-size:1.05rem">${c.title}</h3>
+              <p style="margin:0 0 14px;color:var(--text-muted);font-size:0.86rem">${c.summary}</p>
+              <div class="flex-between" style="padding-top:10px;border-top:1px solid var(--border)">
+                <button class="btn ${isPlaying ? "btn-amber" : "btn-primary"} btn-sm" data-play-episode="${c.id}">
+                  ${isPlaying ? "⏸ Pause" : (isCurrent ? "▶ Reprendre" : "▶ Écouter l'épisode")}
+                </button>
+                <div class="flex-row">
+                  <button class="btn btn-sm" data-audio-to-qcm="${c.id}" title="Tester immédiatement ce chapitre en QCM">🎯 ${qCount} QCM</button>
+                  <button class="btn btn-sm" data-audio-to-course="${c.id}" title="Voir les schémas du chapitre">📘 Fiche</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("")}
+      </div>
     `;
   }
 
@@ -957,7 +1041,6 @@
               ${q.period ? `<span class="badge badge-violet">${q.period}</span>` : ""}
             </div>
             <div class="flex-row">
-              <button class="btn btn-sm" id="practice-speak" title="Lire la question à voix haute">🔊 Lire</button>
               ${!isGenerated ? `
                 <button class="btn btn-sm" id="practice-bookmark" title="Raccourci clavier : F">${isBookmarked ? "★ Favori" : "☆ Favori"}</button>
               ` : `<span class="badge badge-violet">Généré dynamiquement</span>`}
@@ -1507,7 +1590,6 @@
 
       <div class="flex-row mt-16" style="justify-content:center">
         <button class="btn btn-sm" id="fc-prev">← Précédente</button>
-        <button class="btn btn-sm" id="fc-speak">🔊 Écouter</button>
         <button class="btn btn-sm" id="fc-shuffle">🔀 Mélanger</button>
         <button class="btn btn-sm" id="fc-next">Suivante →</button>
       </div>
@@ -1980,33 +2062,34 @@
       startPractice("chapter", btn.dataset.hmCourse);
     }));
 
-    // Audio playlists & course audio buttons
+    // Audio playlists, dedicated Cours Audio view & episode buttons (100% MP3 studio, zéro TTS de page)
     $$("[data-audio-playlist]").forEach(btn => btn.addEventListener("click", () => {
       const mode = btn.dataset.audioPlaylist;
       if (App.AudioReader?.playPlaylist(mode)) {
-        const labels = { all: "Tous les cours", reglementation: "Réglementation", technique: "Technique", memos: "Mémos Express" };
-        toast(`🎧 Lecture audio : ${labels[mode] || mode}`);
+        const labels = { all: "Intégrale (12 épisodes)", reglementation: "Réglementation (4 ép.)", technique: "Technique (8 ép.)" };
+        toast(`🎧 Cours Audio lancé : ${labels[mode] || mode}`);
       }
     }));
+    $$("[data-audio-voice]").forEach(btn => btn.addEventListener("click", () => {
+      App.AudioReader?.switchVoice(btn.dataset.audioVoice);
+      render();
+    }));
+    $$("[data-afilter]").forEach(btn => btn.addEventListener("click", () => {
+      audioFilter = btn.dataset.afilter;
+      render();
+    }));
+    $$("[data-play-episode]").forEach(btn => btn.addEventListener("click", () => {
+      App.AudioReader?.playCourse(btn.dataset.playEpisode);
+    }));
+    $$("[data-audio-to-qcm]").forEach(btn => btn.addEventListener("click", () => {
+      startPractice("chapter", btn.dataset.audioToQcm);
+    }));
+    $$("[data-audio-to-course]").forEach(btn => btn.addEventListener("click", () => {
+      activeCourseId = btn.dataset.audioToCourse;
+      navigate("courses");
+    }));
     $("#course-audio-full")?.addEventListener("click", () => {
-      if (activeCourseId && App.AudioReader?.playCourse(activeCourseId, false)) toast("🎧 Lecture complète du chapitre lancée");
-    });
-    $("#course-audio-recap")?.addEventListener("click", () => {
-      if (activeCourseId && App.AudioReader?.playCourse(activeCourseId, true)) toast("⚡ Lecture du récapitulatif d'examen lancée");
-    });
-    $("#practice-speak")?.addEventListener("click", () => {
-      if (!practiceSession) return;
-      const q = practiceSession.questions[practiceSession.index];
-      const txt = practiceSession.selected !== null
-        ? `${q.question}. Réponse correcte : ${q.choices[q.answer]}. ${q.explanation}`
-        : `${q.question}. Choix A : ${q.choices[0]}. Choix B : ${q.choices[1]}. Choix C : ${q.choices[2]}. Choix D : ${q.choices[3]}.`;
-      App.AudioReader?.speakSnippet(`QCM ${q.id}`, txt);
-    });
-    $("#fc-speak")?.addEventListener("click", () => {
-      const card = flashcardList[flashcardIndex];
-      if (!card) return;
-      const txt = flashcardFlipped ? `${card.front}. Réponse : ${card.back}` : card.front;
-      App.AudioReader?.speakSnippet("Flashcard HAREC", txt);
+      if (activeCourseId && App.AudioReader?.playCourse(activeCourseId)) toast("🎧 Épisode audio du chapitre lancé");
     });
 
     // Courses
@@ -2547,6 +2630,7 @@
       courses: activeCourseId
         ? `${(App.COURSES.find(c => c.id === activeCourseId)?.title || "Cours")} — QSO Prep HAREC`
         : "12 Cours HAREC (Réglementation & Technique) — QSO Prep Radioamateur",
+      audio: "12 Cours Audio HAREC (Podcasts Pédagogiques HD) — QSO Prep",
       practice: "Entraînement QCM Radioamateur (180 Annales ANFR) — QSO Prep",
       exam: "Simulateur d'Examen Blanc ANFR Chronométré — QSO Prep HAREC",
       flashcards: "Flashcards Radioamateur (HAREC, Code Q, OTAN) — QSO Prep",
@@ -2663,6 +2747,7 @@
     switch (currentView) {
       case "dashboard": html = renderDashboard(); break;
       case "courses": html = renderCourses(); break;
+      case "audio": html = renderAudioCourses(); break;
       case "practice": html = renderPractice(); break;
       case "exam": html = renderExam(); break;
       case "flashcards": html = renderFlashcards(); break;
@@ -2793,6 +2878,14 @@
         if (e.key === "ArrowLeft") { $("#exam-prev")?.click(); return; }
         if (e.key === "ArrowRight") { $("#exam-next")?.click(); return; }
       }
+    });
+
+    // Sync live playback indicator on the dedicated Cours Audio page & reward completed episodes
+    window.addEventListener("qso-audio-change", () => {
+      if (currentView === "audio") render();
+    });
+    window.addEventListener("qso-audio-ended", () => {
+      grantNeuroReward(25, { countAction: true, label: "🎧 Épisode terminé · +25 XP" });
     });
 
     render();

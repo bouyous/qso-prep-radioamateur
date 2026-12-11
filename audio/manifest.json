@@ -1,334 +1,212 @@
 {
   "voices": {
-    "siwis": "Siwis (Féminine · Podcast / YouTube)",
-    "tom": "Tom (Masculine · GPS / TomTom)",
-    "jessica": "Jessica (Féminine · Radio / Studio)",
-    "pierre": "Pierre (Masculine · Prof / Conférence)",
-    "henri": "Henri (Masculine · Livre Audio / Documentaire)"
+    "vivienne": "Vivienne (Féminine · Podcast Studio HD)",
+    "henri": "Henri (Masculine · Radio & Documentaire HD)",
+    "remy": "Rémy (Masculine · Professeur & Conférence HD)"
   },
   "tracks": {
     "reg-1": {
-      "siwis": {
-        "file": "audio/siwis/reg-1.mp3",
-        "duration": 318.6,
-        "kb": 1866.9
-      },
-      "tom": {
-        "file": "audio/tom/reg-1.mp3",
-        "duration": 354.8,
-        "kb": 2079.4
-      },
-      "jessica": {
-        "file": "audio/jessica/reg-1.mp3",
-        "duration": 342.3,
-        "kb": 2006.3
-      },
-      "pierre": {
-        "file": "audio/pierre/reg-1.mp3",
-        "duration": 335.0,
-        "kb": 1963.3
+      "vivienne": {
+        "file": "audio/vivienne/reg-1.mp3",
+        "duration": 208.4,
+        "kb": 1221.3
       },
       "henri": {
         "file": "audio/henri/reg-1.mp3",
-        "duration": 328.0,
-        "kb": 1922.1
+        "duration": 204.7,
+        "kb": 1199.4
+      },
+      "remy": {
+        "file": "audio/remy/reg-1.mp3",
+        "duration": 202.6,
+        "kb": 1187.2
       }
     },
     "reg-2": {
-      "siwis": {
-        "file": "audio/siwis/reg-2.mp3",
-        "duration": 360.7,
-        "kb": 2114.1
-      },
-      "tom": {
-        "file": "audio/tom/reg-2.mp3",
-        "duration": 394.6,
-        "kb": 2312.5
-      },
-      "jessica": {
-        "file": "audio/jessica/reg-2.mp3",
-        "duration": 379.3,
-        "kb": 2222.6
-      },
-      "pierre": {
-        "file": "audio/pierre/reg-2.mp3",
-        "duration": 375.2,
-        "kb": 2198.6
+      "vivienne": {
+        "file": "audio/vivienne/reg-2.mp3",
+        "duration": 208.6,
+        "kb": 1222.3
       },
       "henri": {
         "file": "audio/henri/reg-2.mp3",
-        "duration": 319.4,
-        "kb": 1872.1
+        "duration": 203.2,
+        "kb": 1190.8
+      },
+      "remy": {
+        "file": "audio/remy/reg-2.mp3",
+        "duration": 201.1,
+        "kb": 1178.6
       }
     },
     "reg-3": {
-      "siwis": {
-        "file": "audio/siwis/reg-3.mp3",
-        "duration": 285.2,
-        "kb": 1671.7
-      },
-      "tom": {
-        "file": "audio/tom/reg-3.mp3",
-        "duration": 306.0,
-        "kb": 1793.2
-      },
-      "jessica": {
-        "file": "audio/jessica/reg-3.mp3",
-        "duration": 293.8,
-        "kb": 1721.8
-      },
-      "pierre": {
-        "file": "audio/pierre/reg-3.mp3",
-        "duration": 286.3,
-        "kb": 1677.7
+      "vivienne": {
+        "file": "audio/vivienne/reg-3.mp3",
+        "duration": 216.2,
+        "kb": 1267.0
       },
       "henri": {
         "file": "audio/henri/reg-3.mp3",
-        "duration": 256.4,
-        "kb": 1502.6
+        "duration": 210.2,
+        "kb": 1231.7
+      },
+      "remy": {
+        "file": "audio/remy/reg-3.mp3",
+        "duration": 208.1,
+        "kb": 1219.2
       }
     },
     "reg-4": {
-      "siwis": {
-        "file": "audio/siwis/reg-4.mp3",
-        "duration": 306.9,
-        "kb": 1798.3
-      },
-      "tom": {
-        "file": "audio/tom/reg-4.mp3",
-        "duration": 326.6,
-        "kb": 1914.3
-      },
-      "jessica": {
-        "file": "audio/jessica/reg-4.mp3",
-        "duration": 319.4,
-        "kb": 1871.9
-      },
-      "pierre": {
-        "file": "audio/pierre/reg-4.mp3",
-        "duration": 310.8,
-        "kb": 1821.7
+      "vivienne": {
+        "file": "audio/vivienne/reg-4.mp3",
+        "duration": 175.4,
+        "kb": 1027.8
       },
       "henri": {
         "file": "audio/henri/reg-4.mp3",
-        "duration": 288.5,
-        "kb": 1690.9
+        "duration": 171.8,
+        "kb": 1006.9
+      },
+      "remy": {
+        "file": "audio/remy/reg-4.mp3",
+        "duration": 170.1,
+        "kb": 996.6
       }
     },
     "tech-1": {
-      "siwis": {
-        "file": "audio/siwis/tech-1.mp3",
-        "duration": 335.4,
-        "kb": 1965.5
-      },
-      "tom": {
-        "file": "audio/tom/tech-1.mp3",
-        "duration": 367.7,
-        "kb": 2154.5
-      },
-      "jessica": {
-        "file": "audio/jessica/tech-1.mp3",
-        "duration": 365.2,
-        "kb": 2140.4
-      },
-      "pierre": {
-        "file": "audio/pierre/tech-1.mp3",
-        "duration": 349.3,
-        "kb": 2047.2
+      "vivienne": {
+        "file": "audio/vivienne/tech-1.mp3",
+        "duration": 184.2,
+        "kb": 1079.0
       },
       "henri": {
         "file": "audio/henri/tech-1.mp3",
-        "duration": 326.8,
-        "kb": 1915.3
+        "duration": 180.1,
+        "kb": 1055.4
+      },
+      "remy": {
+        "file": "audio/remy/tech-1.mp3",
+        "duration": 178.3,
+        "kb": 1044.6
       }
     },
     "tech-2": {
-      "siwis": {
-        "file": "audio/siwis/tech-2.mp3",
-        "duration": 357.4,
-        "kb": 2094.8
-      },
-      "tom": {
-        "file": "audio/tom/tech-2.mp3",
-        "duration": 386.7,
-        "kb": 2265.9
-      },
-      "jessica": {
-        "file": "audio/jessica/tech-2.mp3",
-        "duration": 374.5,
-        "kb": 2194.7
-      },
-      "pierre": {
-        "file": "audio/pierre/tech-2.mp3",
-        "duration": 361.5,
-        "kb": 2118.4
+      "vivienne": {
+        "file": "audio/vivienne/tech-2.mp3",
+        "duration": 204.9,
+        "kb": 1200.7
       },
       "henri": {
         "file": "audio/henri/tech-2.mp3",
-        "duration": 349.8,
-        "kb": 2050.1
+        "duration": 199.6,
+        "kb": 1169.4
+      },
+      "remy": {
+        "file": "audio/remy/tech-2.mp3",
+        "duration": 197.5,
+        "kb": 1157.5
       }
     },
     "tech-3": {
-      "siwis": {
-        "file": "audio/siwis/tech-3.mp3",
-        "duration": 360.0,
-        "kb": 2109.6
-      },
-      "tom": {
-        "file": "audio/tom/tech-3.mp3",
-        "duration": 402.9,
-        "kb": 2361.0
-      },
-      "jessica": {
-        "file": "audio/jessica/tech-3.mp3",
-        "duration": 396.8,
-        "kb": 2325.3
-      },
-      "pierre": {
-        "file": "audio/pierre/tech-3.mp3",
-        "duration": 386.8,
-        "kb": 2266.8
+      "vivienne": {
+        "file": "audio/vivienne/tech-3.mp3",
+        "duration": 181.7,
+        "kb": 1064.5
       },
       "henri": {
         "file": "audio/henri/tech-3.mp3",
-        "duration": 346.6,
-        "kb": 2031.1
+        "duration": 178.7,
+        "kb": 1046.8
+      },
+      "remy": {
+        "file": "audio/remy/tech-3.mp3",
+        "duration": 176.8,
+        "kb": 1036.1
       }
     },
     "tech-4": {
-      "siwis": {
-        "file": "audio/siwis/tech-4.mp3",
-        "duration": 436.2,
-        "kb": 2556.4
-      },
-      "tom": {
-        "file": "audio/tom/tech-4.mp3",
-        "duration": 481.3,
-        "kb": 2820.4
-      },
-      "jessica": {
-        "file": "audio/jessica/tech-4.mp3",
-        "duration": 467.0,
-        "kb": 2736.7
-      },
-      "pierre": {
-        "file": "audio/pierre/tech-4.mp3",
-        "duration": 449.9,
-        "kb": 2636.3
+      "vivienne": {
+        "file": "audio/vivienne/tech-4.mp3",
+        "duration": 188.0,
+        "kb": 1101.8
       },
       "henri": {
         "file": "audio/henri/tech-4.mp3",
-        "duration": 420.2,
-        "kb": 2462.4
+        "duration": 180.6,
+        "kb": 1057.9
+      },
+      "remy": {
+        "file": "audio/remy/tech-4.mp3",
+        "duration": 178.7,
+        "kb": 1047.2
       }
     },
     "tech-5": {
-      "siwis": {
-        "file": "audio/siwis/tech-5.mp3",
-        "duration": 484.6,
-        "kb": 2839.7
-      },
-      "tom": {
-        "file": "audio/tom/tech-5.mp3",
-        "duration": 532.1,
-        "kb": 3118.1
-      },
-      "jessica": {
-        "file": "audio/jessica/tech-5.mp3",
-        "duration": 520.4,
-        "kb": 3049.6
-      },
-      "pierre": {
-        "file": "audio/pierre/tech-5.mp3",
-        "duration": 502.4,
-        "kb": 2944.1
+      "vivienne": {
+        "file": "audio/vivienne/tech-5.mp3",
+        "duration": 183.2,
+        "kb": 1073.2
       },
       "henri": {
         "file": "audio/henri/tech-5.mp3",
-        "duration": 492.0,
-        "kb": 2883.1
+        "duration": 177.2,
+        "kb": 1038.1
+      },
+      "remy": {
+        "file": "audio/remy/tech-5.mp3",
+        "duration": 175.4,
+        "kb": 1027.5
       }
     },
     "tech-7": {
-      "siwis": {
-        "file": "audio/siwis/tech-7.mp3",
-        "duration": 550.4,
-        "kb": 3225.5
-      },
-      "tom": {
-        "file": "audio/tom/tech-7.mp3",
-        "duration": 589.2,
-        "kb": 3452.6
-      },
-      "jessica": {
-        "file": "audio/jessica/tech-7.mp3",
-        "duration": 585.9,
-        "kb": 3433.2
-      },
-      "pierre": {
-        "file": "audio/pierre/tech-7.mp3",
-        "duration": 562.6,
-        "kb": 3296.6
+      "vivienne": {
+        "file": "audio/vivienne/tech-7.mp3",
+        "duration": 181.9,
+        "kb": 1066.1
       },
       "henri": {
         "file": "audio/henri/tech-7.mp3",
-        "duration": 547.6,
-        "kb": 3209.1
+        "duration": 175.7,
+        "kb": 1029.5
+      },
+      "remy": {
+        "file": "audio/remy/tech-7.mp3",
+        "duration": 173.9,
+        "kb": 1019.0
       }
     },
     "tech-8": {
-      "siwis": {
-        "file": "audio/siwis/tech-8.mp3",
-        "duration": 483.0,
-        "kb": 2830.3
-      },
-      "tom": {
-        "file": "audio/tom/tech-8.mp3",
-        "duration": 536.1,
-        "kb": 3141.3
-      },
-      "jessica": {
-        "file": "audio/jessica/tech-8.mp3",
-        "duration": 509.6,
-        "kb": 2986.2
-      },
-      "pierre": {
-        "file": "audio/pierre/tech-8.mp3",
-        "duration": 495.5,
-        "kb": 2903.6
+      "vivienne": {
+        "file": "audio/vivienne/tech-8.mp3",
+        "duration": 172.5,
+        "kb": 1010.8
       },
       "henri": {
         "file": "audio/henri/tech-8.mp3",
-        "duration": 460.0,
-        "kb": 2695.6
+        "duration": 165.2,
+        "kb": 968.1
+      },
+      "remy": {
+        "file": "audio/remy/tech-8.mp3",
+        "duration": 163.5,
+        "kb": 958.2
       }
     },
     "tech-6": {
-      "siwis": {
-        "file": "audio/siwis/tech-6.mp3",
-        "duration": 233.3,
-        "kb": 1367.4
-      },
-      "tom": {
-        "file": "audio/tom/tech-6.mp3",
-        "duration": 250.3,
-        "kb": 1466.9
-      },
-      "jessica": {
-        "file": "audio/jessica/tech-6.mp3",
-        "duration": 246.6,
-        "kb": 1445.4
-      },
-      "pierre": {
-        "file": "audio/pierre/tech-6.mp3",
-        "duration": 235.6,
-        "kb": 1380.9
+      "vivienne": {
+        "file": "audio/vivienne/tech-6.mp3",
+        "duration": 146.6,
+        "kb": 858.9
       },
       "henri": {
         "file": "audio/henri/tech-6.mp3",
-        "duration": 230.8,
-        "kb": 1352.9
+        "duration": 142.9,
+        "kb": 837.1
+      },
+      "remy": {
+        "file": "audio/remy/tech-6.mp3",
+        "duration": 141.4,
+        "kb": 828.6
       }
     }
   }

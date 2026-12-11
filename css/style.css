@@ -2059,3 +2059,15 @@ kbd {
 @media (prefers-reduced-motion: reduce) {
   .xp-float, .confetti-piece, .combo-pill { animation: none !important; }
 }
+
+/* Dedicated Cours Audio Cards */
+.voice-pick-card.active-voice {
+  border-color: var(--cyan);
+  background: linear-gradient(135deg, var(--cyan-soft), rgba(139, 92, 246, 0.1));
+}
+
+.audio-ep-card.is-playing {
+  border-color: var(--amber);
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.12), rgba(6, 182, 212, 0.08));
+  box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.3), var(--shadow);
+}
