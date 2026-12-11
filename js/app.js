@@ -140,6 +140,9 @@
   let courseRecallBlur = false;
 
   let practiceSession = null;
+  let sprintSession = null;
+  let sprintTimerHandle = null;
+  let sprintNextTimeout = null;
   let examSession = null;
   let examTimerHandle = null;
 
@@ -300,6 +303,10 @@
       stopExamTimer();
       examSession = null;
     }
+    if (sprintSession && !sprintSession.finished && view !== "sprint") {
+      stopSprintTimer();
+      sprintSession = null;
+    }
     App.MorseEngine.stop();
     currentView = view;
     $$(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.view === view));
@@ -358,6 +365,7 @@
             <button class="btn btn-neuro" id="dash-start-neuro">
               🧠 Lancer ma Session Neuro (5 min)
             </button>
+            <button class="btn btn-amber" data-go="sprint">⚡ Sprint 60 s</button>
             <button class="btn btn-primary" data-go="exam">⏱️ Examen blanc</button>
             <button class="btn" data-go="tools">🔬 Labos RF</button>
           </div>
@@ -1088,6 +1096,268 @@
               </button>
             </div>
           ` : ""}
+        </div>
+      </div>
+    `;
+  }
+
+  // ============================================================
+  // 3B. VUE SPRINT RÉFLEXE 60 SECONDES (AUTOMATISATION COGNITIVE)
+  // ============================================================
+  function stopSprintTimer() {
+    if (sprintTimerHandle) { clearInterval(sprintTimerHandle); sprintTimerHandle = null; }
+    if (sprintNextTimeout) { clearTimeout(sprintNextTimeout); sprintNextTimeout = null; }
+  }
+
+  function startSprint(deckId) {
+    stopSprintTimer();
+    const pool = App.Sprint.buildPool(deckId);
+    const deckTitle = deckId === "all" ? "🔥 Mixte Ultime (Tous réflexes)" : `${App.Sprint.DECKS[deckId].icon} ${App.Sprint.DECKS[deckId].title}`;
+    sprintSession = {
+      deckId,
+      title: deckTitle,
+      pool,
+      index: 0,
+      remainingMs: App.Sprint.DURATION_SEC * 1000,
+      totalMs: App.Sprint.DURATION_SEC * 1000,
+      score: 0,
+      answered: 0,
+      combo: 0,
+      bestCombo: 0,
+      mistakes: [],
+      lastFlash: null, // { picked, answer, ok }
+      locked: false,
+      finished: false,
+      isNewRecord: false,
+      xpEarned: 0
+    };
+
+    sprintTimerHandle = setInterval(() => {
+      if (!sprintSession || sprintSession.finished) return stopSprintTimer();
+      sprintSession.remainingMs = Math.max(0, sprintSession.remainingMs - 200);
+      const sec = Math.ceil(sprintSession.remainingMs / 1000);
+      const pct = Math.min(100, (sprintSession.remainingMs / sprintSession.totalMs) * 100);
+      const tEl = $("#sprint-timer-val");
+      const barEl = $("#sprint-timer-fill");
+      if (tEl) {
+        tEl.textContent = `${sec} s`;
+        tEl.classList.toggle("urgent", sec <= 10);
+      }
+      if (barEl) {
+        barEl.style.width = `${pct.toFixed(1)}%`;
+        barEl.classList.toggle("urgent", sec <= 10);
+      }
+      if (sprintSession.remainingMs <= 0) finishSprint();
+    }, 200);
+
+    currentView = "sprint";
+    $$(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.view === "sprint"));
+    render();
+  }
+
+  function finishSprint() {
+    if (!sprintSession || sprintSession.finished) return;
+    stopSprintTimer();
+    sprintSession.finished = true;
+
+    if (!state.sprintRecords || typeof state.sprintRecords !== "object") state.sprintRecords = {};
+    const prevBest = Number(state.sprintRecords[sprintSession.deckId]) || 0;
+    const isNewRecord = sprintSession.score > prevBest && sprintSession.score > 0;
+    if (isNewRecord) state.sprintRecords[sprintSession.deckId] = sprintSession.score;
+    sprintSession.isNewRecord = isNewRecord;
+
+    const xpEarned = sprintSession.score * 3 + (isNewRecord ? 25 : 0);
+    sprintSession.xpEarned = xpEarned;
+    if (xpEarned > 0) {
+      grantNeuroReward(xpEarned, {
+        countAction: true,
+        combo: sprintSession.bestCombo,
+        label: isNewRecord ? `🏆 RECORD ! +${xpEarned} XP` : `⚡ +${xpEarned} XP`
+      });
+    } else {
+      saveState();
+    }
+    if (isNewRecord) {
+      App.Neuro?.playLevelUp();
+      App.Neuro?.burstConfetti(45);
+    }
+    render();
+  }
+
+  function handleSprintAnswer(choiceIdx) {
+    if (!sprintSession || sprintSession.finished || sprintSession.locked) return;
+    const item = sprintSession.pool[sprintSession.index];
+    if (!item) return;
+    const ok = choiceIdx === item.answer;
+    sprintSession.locked = true;
+    sprintSession.answered++;
+    sprintSession.lastFlash = { picked: choiceIdx, answer: item.answer, ok };
+
+    if (ok) {
+      sprintSession.score++;
+      sprintSession.combo++;
+      if (sprintSession.combo > sprintSession.bestCombo) sprintSession.bestCombo = sprintSession.combo;
+      App.Neuro?.playCorrect(sprintSession.combo);
+      // Bonus +2 s toutes les 5 bonnes réponses d'affilée !
+      if (sprintSession.combo > 0 && sprintSession.combo % 5 === 0) {
+        sprintSession.remainingMs = Math.min(sprintSession.totalMs, sprintSession.remainingMs + 2000);
+        App.Neuro?.floatXp(`🔥 ×${sprintSession.combo} · +2 s !`, true);
+      }
+    } else {
+      sprintSession.combo = 0;
+      App.Neuro?.playWrong();
+      sprintSession.mistakes.push({ q: item.q, expected: item.a, picked: item.choices[choiceIdx] });
+    }
+    render();
+
+    sprintNextTimeout = setTimeout(() => {
+      if (!sprintSession || sprintSession.finished) return;
+      sprintSession.index++;
+      if (sprintSession.index >= sprintSession.pool.length) {
+        sprintSession.pool = App.Sprint.buildPool(sprintSession.deckId);
+        sprintSession.index = 0;
+      }
+      sprintSession.lastFlash = null;
+      sprintSession.locked = false;
+      render();
+    }, ok ? 240 : 680);
+  }
+
+  function renderSprint() {
+    const recs = state.sprintRecords || {};
+    if (!sprintSession) {
+      const decks = Object.values(App.Sprint.DECKS);
+      return `
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">⚡ Sprint Réflexe 60 secondes</h1>
+            <p class="page-subtitle">Automatisez les chiffres clés de l'examen ANFR sous chrono : +2 s bonus à chaque série de 5, zéro temps mort.</p>
+          </div>
+          <span class="badge badge-reg">Fluidité · 45 s/Q le jour J</span>
+        </div>
+
+        <div class="neuro-tip-inline mb-16">
+          <span>🧠 <strong>Automatisation cognitive :</strong> Libérer votre mémoire de travail sur les puissances, classes UIT et dB vous laisse toute votre énergie mentale pour les schémas complexes à l'examen.</span>
+        </div>
+
+        <div class="card card-interactive neuro-feature-card mb-16" data-start-sprint="all">
+          <div class="flex-between">
+            <div>
+              <span class="badge badge-violet mb-12">🔥 Défi Ultime · 74 réflexes mélangés</span>
+              <h2 style="margin:4px 0 6px;font-size:1.2rem;color:var(--text-strong)">Mixte Ultime — Tous les réflexes ANFR / HAREC</h2>
+              <p style="margin:0;color:var(--text-muted);font-size:0.88rem">Bandes &amp; puissances, classes d'émission UIT, Code Q, préfixes DROM-COM, décibels et calculs flash entrelacés.</p>
+            </div>
+            <div style="text-align:right">
+              <div style="font-size:0.78rem;color:var(--text-muted)">Record perso</div>
+              <div class="mono" style="font-size:1.6rem;font-weight:800;color:var(--amber)">🏆 ${recs.all || 0}</div>
+              <span class="btn btn-neuro btn-sm mt-12">▶ Lancer 60 s</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          ${decks.map(d => `
+            <div class="card card-interactive" data-start-sprint="${d.id}">
+              <div class="flex-between mb-12">
+                <span class="badge ${d.badge}">${d.icon} ${d.items.length} réflexes</span>
+                <span class="mono" style="font-weight:800;color:var(--amber)">🏆 Record : ${recs[d.id] || 0}</span>
+              </div>
+              <h3 style="margin:0 0 6px;color:var(--text-strong);font-size:1.08rem">${d.title}</h3>
+              <p style="margin:0 0 12px;color:var(--text-muted);font-size:0.86rem">${d.subtitle}</p>
+              <span style="color:var(--cyan);font-weight:700;font-size:0.86rem">▶ Démarrer le sprint 60 s →</span>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    if (sprintSession.finished) {
+      const acc = sprintSession.answered ? Math.round((sprintSession.score / sprintSession.answered) * 100) : 0;
+      const best = (state.sprintRecords || {})[sprintSession.deckId] || sprintSession.score;
+      return `
+        <div class="card qcm-box" style="text-align:center;padding:32px">
+          <div class="badge ${sprintSession.isNewRecord ? "badge-green" : "badge-violet"} mb-12" style="font-size:0.9rem;padding:6px 14px">
+            ${sprintSession.isNewRecord ? "🏆 NOUVEAU RECORD PERSONNEL !" : "⏱️ SPRINT TERMINÉ !"}
+          </div>
+          <h1 class="page-title" style="font-size:2.3rem">${sprintSession.score} bonnes réponses</h1>
+          <p class="page-subtitle mb-16">${sprintSession.title}</p>
+
+          <div class="flex-row mb-16" style="justify-content:center;gap:10px">
+            <span class="badge badge-green">🎯 Précision : ${acc} % (${sprintSession.score}/${sprintSession.answered})</span>
+            <span class="badge badge-reg">🔥 Meilleur combo : ×${sprintSession.bestCombo}</span>
+            <span class="badge badge-tech">🏆 Record : ${best}</span>
+            <span class="badge badge-violet">⚡ +${sprintSession.xpEarned} XP</span>
+          </div>
+
+          <div class="flex-row" style="justify-content:center">
+            <button class="btn btn-neuro" id="sprint-replay">⚡ Rejouer ce sprint</button>
+            <button class="btn btn-primary" id="sprint-modes">Autres thèmes</button>
+            <button class="btn" data-go="dashboard">Tableau de bord</button>
+          </div>
+        </div>
+
+        ${sprintSession.mistakes.length > 0 ? `
+          <div class="card qcm-box mt-20">
+            <h2 style="margin:0 0 12px;font-size:1.08rem;color:var(--text-strong)">🔁 Erreurs du sprint à retenir (${sprintSession.mistakes.length})</h2>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              ${sprintSession.mistakes.map(m => `
+                <div style="padding:10px 12px;border-radius:8px;background:var(--bg-input);border-left:3px solid var(--red);font-size:0.88rem">
+                  <strong style="color:var(--text-strong)">${escapeHtml(m.q)}</strong><br/>
+                  <span style="color:var(--red)">Ta réponse : ${escapeHtml(m.picked)}</span> ·
+                  <span style="color:var(--green);font-weight:700">Bonne réponse : ${escapeHtml(m.expected)}</span>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        ` : ""}
+      `;
+    }
+
+    const item = sprintSession.pool[sprintSession.index];
+    const sec = Math.ceil(sprintSession.remainingMs / 1000);
+    const pct = Math.min(100, (sprintSession.remainingMs / sprintSession.totalMs) * 100);
+    const letters = ["A", "B", "C", "D"];
+    const fl = sprintSession.lastFlash;
+    const cardCls = fl ? (fl.ok ? "flash-ok" : "flash-wrong") : "";
+
+    return `
+      <div style="max-width:720px;margin:0 auto">
+        <div class="sprint-hud">
+          <button class="btn btn-sm" id="sprint-quit">← Quitter</button>
+          <div class="flex-row">
+            ${sprintSession.combo >= 2 ? `<span class="combo-pill">🔥 ×${sprintSession.combo}</span>` : ""}
+            <span class="badge badge-green" style="font-size:0.9rem">Score : ${sprintSession.score}</span>
+            <div class="exam-timer ${sec <= 10 ? "urgent" : ""}" id="sprint-timer-val">${sec} s</div>
+          </div>
+        </div>
+
+        <div class="sprint-timer-bar">
+          <div class="sprint-timer-fill ${sec <= 10 ? "urgent" : ""}" id="sprint-timer-fill" style="width:${pct.toFixed(1)}%"></div>
+        </div>
+
+        <div class="card sprint-card ${cardCls}">
+          <span class="badge badge-violet">${sprintSession.title}</span>
+          <div class="sprint-question">${escapeHtml(item.q)}</div>
+
+          <div class="sprint-choice-grid">
+            ${item.choices.map((ch, idx) => {
+              let cls = "sprint-choice-btn";
+              if (fl) {
+                if (idx === fl.answer) cls += " correct";
+                else if (idx === fl.picked) cls += " wrong";
+              }
+              return `
+                <button class="${cls}" data-sprint-choice="${idx}" ${sprintSession.locked ? "disabled" : ""}>
+                  <span class="choice-key">${letters[idx]}</span>
+                  <span>${escapeHtml(ch)}</span>
+                </button>
+              `;
+            }).join("")}
+          </div>
+
+          <div class="kbd-hint" style="text-align:center;margin-top:16px">
+            Touches rapides : <kbd>A</kbd>–<kbd>D</kbd> ou <kbd>1</kbd>–<kbd>4</kbd> · Bonus <strong>+2 s</strong> tous les 5 combos !
+          </div>
         </div>
       </div>
     `;
@@ -2252,6 +2522,13 @@
       render();
     });
 
+    // Sprint 60s events
+    $$("[data-start-sprint]").forEach(el => el.addEventListener("click", () => startSprint(el.dataset.startSprint)));
+    $$("[data-sprint-choice]").forEach(btn => btn.addEventListener("click", () => handleSprintAnswer(Number(btn.dataset.sprintChoice))));
+    $("#sprint-quit")?.addEventListener("click", () => { stopSprintTimer(); sprintSession = null; render(); });
+    $("#sprint-modes")?.addEventListener("click", () => { stopSprintTimer(); sprintSession = null; render(); });
+    $("#sprint-replay")?.addEventListener("click", () => { if (sprintSession) startSprint(sprintSession.deckId); });
+
     // Exam simulator
     $$("[data-start-exam]").forEach(b => b.addEventListener("click", () => startExam(b.dataset.startExam)));
     $("#exam-new")?.addEventListener("click", () => { examSession = null; render(); });
@@ -2679,6 +2956,7 @@
         : "12 Cours HAREC (Réglementation & Technique) — QSO Prep Radioamateur",
       audio: "12 Cours Audio HAREC (Podcasts Pédagogiques HD) — QSO Prep",
       practice: "Entraînement QCM Radioamateur (180 Annales ANFR) — QSO Prep",
+      sprint: "Sprint Réflexe 60 secondes (HAREC / ANFR) — QSO Prep",
       exam: "Simulateur d'Examen Blanc ANFR Chronométré — QSO Prep HAREC",
       flashcards: "Flashcards Radioamateur (HAREC, Code Q, OTAN) — QSO Prep",
       tools: "Outils RF, Code Couleurs & Entraîneur Morse CW — QSO Prep",
@@ -2797,6 +3075,7 @@
       case "courses": html = renderCourses(); break;
       case "audio": html = renderAudioCourses(); break;
       case "practice": html = renderPractice(); break;
+      case "sprint": html = renderSprint(); break;
       case "exam": html = renderExam(); break;
       case "flashcards": html = renderFlashcards(); break;
       case "tools": html = renderTools(); break;
@@ -2913,6 +3192,15 @@
         }
         if (keyLower === "f") {
           $("#practice-bookmark")?.click();
+          return;
+        }
+      }
+
+      // Sprint 60s shortcuts
+      if (currentView === "sprint" && sprintSession && !sprintSession.finished && !sprintSession.locked) {
+        if (choiceMap[keyLower] !== undefined) {
+          e.preventDefault();
+          handleSprintAnswer(choiceMap[keyLower]);
           return;
         }
       }

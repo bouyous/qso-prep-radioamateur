@@ -2071,3 +2071,104 @@ kbd {
   background: linear-gradient(135deg, rgba(245, 158, 11, 0.12), rgba(6, 182, 212, 0.08));
   box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.3), var(--shadow);
 }
+
+/* Sprint Réflexe 60 secondes */
+.sprint-hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.sprint-timer-bar {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+
+.sprint-timer-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--cyan), var(--amber));
+  transition: width 0.25s linear;
+}
+
+.sprint-timer-fill.urgent {
+  background: linear-gradient(90deg, var(--red), var(--amber));
+}
+
+.sprint-card {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 26px 24px;
+  text-align: center;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.sprint-card.flash-ok {
+  border-color: var(--green);
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.3), var(--shadow);
+}
+
+.sprint-card.flash-wrong {
+  border-color: var(--red);
+  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.35), var(--shadow);
+}
+
+.sprint-question {
+  font-size: 1.42rem;
+  font-weight: 800;
+  color: var(--text-strong);
+  margin: 12px 0 22px;
+  letter-spacing: -0.02em;
+}
+
+.sprint-choice-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.sprint-choice-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-input);
+  color: var(--text-strong);
+  font-size: 0.98rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.1s ease, border-color 0.12s ease, background 0.12s ease;
+}
+
+.sprint-choice-btn:hover:not(:disabled) {
+  border-color: var(--cyan);
+  background: var(--bg-card-hover);
+  transform: translateY(-1px);
+}
+
+.sprint-choice-btn.correct {
+  border-color: var(--green);
+  background: var(--green-soft);
+  color: var(--text-strong);
+}
+
+.sprint-choice-btn.wrong {
+  border-color: var(--red);
+  background: var(--red-soft);
+  color: var(--text-strong);
+}
+
+@media (max-width: 640px) {
+  .sprint-choice-grid { grid-template-columns: 1fr; }
+  .sprint-question { font-size: 1.18rem; }
+}

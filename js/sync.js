@@ -33,6 +33,7 @@
       xp: 0,
       badges: [],
       srs: {},
+      sprintRecords: {},
       neuro: {
         dailyActions: 0,
         dailyDate: todayIso(),
@@ -92,6 +93,13 @@
     if (Array.isArray(raw.badges)) base.badges = [...new Set(raw.badges.map(x => String(x).slice(0, 32)))].slice(0, 40);
     if (raw.srs && typeof raw.srs === "object") {
       base.srs = safeCopyDict(raw.srs, 800);
+    }
+    if (raw.sprintRecords && typeof raw.sprintRecords === "object") {
+      const cleanRecs = {};
+      for (const [k, v] of Object.entries(safeCopyDict(raw.sprintRecords, 20))) {
+        cleanRecs[k] = Math.max(0, Math.min(500, Number(v) || 0));
+      }
+      base.sprintRecords = cleanRecs;
     }
     if (raw.neuro && typeof raw.neuro === "object") {
       base.neuro = {
@@ -417,6 +425,11 @@
       }
     });
 
+    const mergedSprints = Object.assign({}, a.sprintRecords || {});
+    Object.keys(b.sprintRecords || {}).forEach(k => {
+      mergedSprints[k] = Math.max(Number(mergedSprints[k]) || 0, Number(b.sprintRecords[k]) || 0);
+    });
+
     return normalizeProgress({
       theme: a.theme,
       completedCourses,
@@ -429,6 +442,7 @@
       xp: Math.max(a.xp || 0, b.xp || 0),
       badges: [...new Set([...(a.badges || []), ...(b.badges || [])])],
       srs: mergedSrs,
+      sprintRecords: mergedSprints,
       neuro: {
         dailyDate: todayIso(),
         dailyActions: Math.max(
