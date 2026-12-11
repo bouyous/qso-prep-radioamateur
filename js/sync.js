@@ -43,18 +43,45 @@
     };
   }
 
+  const FORBIDDEN_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+
+  function safeCopyDict(src, maxEntries = 600) {
+    const out = {};
+    if (!src || typeof src !== "object" || Array.isArray(src)) return out;
+    let count = 0;
+    for (const k of Object.keys(src)) {
+      if (FORBIDDEN_KEYS.has(k) || k.length > 64) continue;
+      out[k] = src[k];
+      if (++count >= maxEntries) break;
+    }
+    return out;
+  }
+
+  function sanitizeExamRow(ex) {
+    if (!ex || typeof ex !== "object") return null;
+    return {
+      date: String(ex.date || "").slice(0, 32),
+      label: String(ex.label || "Examen blanc").slice(0, 80),
+      score: Math.max(0, Math.min(200, Number(ex.score) || 0)),
+      total: Math.max(1, Math.min(200, Number(ex.total) || 20)),
+      passed: Boolean(ex.passed)
+    };
+  }
+
   function normalizeProgress(raw) {
     const base = createEmptyProgress(raw && raw.theme === "light" ? "light" : "dark");
     if (!raw || typeof raw !== "object") return base;
-    if (Array.isArray(raw.completedCourses)) base.completedCourses = [...new Set(raw.completedCourses)];
+    if (Array.isArray(raw.completedCourses)) base.completedCourses = [...new Set(raw.completedCourses.map(x => String(x).slice(0, 32)))].slice(0, 40);
     if (raw.answeredQuestions && typeof raw.answeredQuestions === "object") {
-      base.answeredQuestions = Object.assign({}, raw.answeredQuestions);
+      base.answeredQuestions = safeCopyDict(raw.answeredQuestions, 500);
     }
-    if (Array.isArray(raw.bookmarks)) base.bookmarks = [...new Set(raw.bookmarks)];
+    if (Array.isArray(raw.bookmarks)) base.bookmarks = [...new Set(raw.bookmarks.map(x => String(x).slice(0, 32)))].slice(0, 300);
     if (raw.flashcardStatus && typeof raw.flashcardStatus === "object") {
-      base.flashcardStatus = Object.assign({}, raw.flashcardStatus);
+      base.flashcardStatus = safeCopyDict(raw.flashcardStatus, 500);
     }
-    if (Array.isArray(raw.examHistory)) base.examHistory = raw.examHistory.slice(-30);
+    if (Array.isArray(raw.examHistory)) {
+      base.examHistory = raw.examHistory.slice(-30).map(sanitizeExamRow).filter(Boolean);
+    }
     base.streakDays = Math.max(1, Number(raw.streakDays) || 1);
     base.lastStudyDate = typeof raw.lastStudyDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(raw.lastStudyDate)
       ? raw.lastStudyDate
@@ -62,12 +89,18 @@
 
     // Neuro / SRS / Gamification fields (100% backward compatible)
     base.xp = Math.max(0, Number(raw.xp) || 0);
-    if (Array.isArray(raw.badges)) base.badges = [...new Set(raw.badges)];
+    if (Array.isArray(raw.badges)) base.badges = [...new Set(raw.badges.map(x => String(x).slice(0, 32)))].slice(0, 40);
     if (raw.srs && typeof raw.srs === "object") {
-      base.srs = Object.assign({}, raw.srs);
+      base.srs = safeCopyDict(raw.srs, 800);
     }
     if (raw.neuro && typeof raw.neuro === "object") {
-      base.neuro = Object.assign({}, base.neuro, raw.neuro);
+      base.neuro = {
+        dailyActions: Math.max(0, Number(raw.neuro.dailyActions) || 0),
+        dailyDate: typeof raw.neuro.dailyDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(raw.neuro.dailyDate) ? raw.neuro.dailyDate : todayIso(),
+        bestCombo: Math.max(0, Number(raw.neuro.bestCombo) || 0),
+        hypercorrections: Math.max(0, Number(raw.neuro.hypercorrections) || 0),
+        totalCorrect: Math.max(0, Number(raw.neuro.totalCorrect) || 0)
+      };
     }
     if (base.neuro.dailyDate !== todayIso()) {
       base.neuro.dailyDate = todayIso();

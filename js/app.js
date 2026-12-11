@@ -481,11 +481,11 @@
               ${lastExams.map(ex => `
                 <div class="flex-between" style="padding:10px 12px;border-radius:8px;background:var(--bg-input);border:1px solid var(--border)">
                   <div>
-                    <strong style="color:var(--text-strong)">${ex.label}</strong>
-                    <div style="font-size:0.78rem;color:var(--text-muted)">${ex.date}</div>
+                    <strong style="color:var(--text-strong)">${escapeHtml(ex.label)}</strong>
+                    <div style="font-size:0.78rem;color:var(--text-muted)">${escapeHtml(ex.date)}</div>
                   </div>
                   <div class="flex-row">
-                    <span class="mono" style="font-weight:700">${ex.score}/${ex.total}</span>
+                    <span class="mono" style="font-weight:700">${Number(ex.score) || 0}/${Number(ex.total) || 20}</span>
                     <span class="badge ${ex.passed ? "badge-green" : "badge-red"}">${ex.passed ? "ADMIS" : "AJOURNÉ"}</span>
                   </div>
                 </div>
@@ -1926,7 +1926,7 @@
           <p class="page-subtitle">Toutes les fiches indispensables à connaître sur le bout des doigts.</p>
         </div>
         <div style="min-width:270px">
-          <input class="input" id="ref-search" placeholder="🔍 Filtrer (40 m, QRM, J3E, dB...)" value="${refSearchQuery.replace(/"/g, "&quot;")}" />
+          <input class="input" id="ref-search" placeholder="🔍 Filtrer (40 m, QRM, J3E, dB...)" value="${escapeHtml(refSearchQuery)}" />
         </div>
       </div>
 
