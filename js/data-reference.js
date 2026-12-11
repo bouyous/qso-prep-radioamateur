@@ -152,3 +152,125 @@ window.RadioApp.REFERENCE = {
     { name: "Argent", digit: null, mult: 0.01, tol: "±10 %", hex: "#cbd5e1", text: "#111827" }
   ]
 };
+
+window.RadioApp.USEFUL_LINKS = [
+  // Chaînes & Cours Vidéo YouTube
+  {
+    category: "youtube",
+    badge: "▶️ YouTube · Référence",
+    title: "Radio-Club F6KGL / F5KFF — Formation complète HAREC",
+    url: "https://www.youtube.com/@F6KGL-F5KFF",
+    desc: "La chaîne francophone de référence (animée notamment par F6GPX) : saisons complètes « Deviens Radioamateur », cours Réglementation & Technique, exercices corrigés et séances de bachotage ANFR.",
+    tags: ["Cours complet", "Coaching", "F6KGL", "F6GPX"]
+  },
+  {
+    category: "youtube",
+    badge: "▶️ YouTube · Lives Exam'1",
+    title: "F5PBG — Préparation Examen ANFR & Technique Radio",
+    url: "https://www.youtube.com/@F5PBG",
+    desc: "Lives et replays de préparation au certificat HAREC basés sur Exam'1, explications des pièges d'examen, antennes, SDR et modes numériques (FT8).",
+    tags: ["Lives QCM", "Exam'1", "Antennes", "FT8"]
+  },
+  {
+    category: "youtube",
+    badge: "▶️ YouTube · Cours structurés",
+    title: "F4HTZ — Cours Technique & Réglementation HAREC",
+    url: "https://www.youtube.com/@radio.f4htz",
+    desc: "Séries de cours vidéo structurés en parallèle du Petit Radioscope Illustré pour croiser explications visuelles et révisions écrites.",
+    tags: ["Réglementation", "Technique", "Débutant"]
+  },
+  {
+    category: "youtube",
+    badge: "▶️ YouTube · Radio-Club",
+    title: "Radio-Club F6KRK (Saint-Quentin-en-Yvelines)",
+    url: "https://www.youtube.com/@F6KRK",
+    desc: "Conférences techniques, construction d'antennes, mesures RF, expéditions DX et retours d'expérience en radio-club.",
+    tags: ["Conférences", "DX", "Mesures RF"]
+  },
+  {
+    category: "youtube",
+    badge: "▶️ YouTube · Électronique & RF",
+    title: "Électro-Bidouilleur (VE2PID) — Électronique & Mesures",
+    url: "https://www.youtube.com/c/bidouilleur",
+    desc: "Tutoriels très pédagogiques en français sur l'électronique appliquée, oscilloscopes, analyseurs de spectre, filtres et principes RF.",
+    tags: ["Électronique", "Oscilloscope", "Filtres"]
+  },
+  {
+    category: "youtube",
+    badge: "▶️ YouTube · Recherche directe",
+    title: "Explorer toutes les playlists « Cours Radioamateur ANFR »",
+    url: "https://www.youtube.com/results?search_query=cours+licence+radioamateur+ANFR+HAREC",
+    desc: "Accès direct aux dernières vidéos, lives et playlists francophones publiées pour préparer l'examen HAREC.",
+    tags: ["Playlists", "Nouveautés"]
+  },
+
+  // Sites de formation & QCM gratuits
+  {
+    category: "formation",
+    badge: "📚 Formation · PDF",
+    title: "Portail F6KGL / F5KFF — Supports de cours officieux",
+    url: "https://f6kgl-f5kff.fr",
+    desc: "Téléchargement gratuit des cours PDF complets, fiches de synthèse et ressources historiques de préparation à l'examen français.",
+    tags: ["PDF", "Fiches", "Gratuit"]
+  },
+  {
+    category: "formation",
+    badge: "🎯 Entraînement QCM",
+    title: "Exam'1 Web (hébergé par le REF)",
+    url: "https://exam1.r-e-f.org/accueil",
+    desc: "L'application web historique d'entraînement aux QCM ANFR utilisée par des milliers de candidats radioamateurs en France.",
+    tags: ["QCM", "Simulateur", "REF"]
+  },
+  {
+    category: "formation",
+    badge: "📖 Cours illustrés",
+    title: "Le Petit Radioscope Illustré (F6FET)",
+    url: "https://www.leradioscope.fr",
+    desc: "Site pédagogique clair et illustré couvrant la réglementation, la technique radio et les premiers pas sur l'air.",
+    tags: ["Illustré", "Pédagogie"]
+  },
+
+  // Organismes officiels & démarches
+  {
+    category: "officiel",
+    badge: "🏛️ Officiel · Examen",
+    title: "ANFR — Espace Radioamateurs & Inscription Examen",
+    url: "https://www.anfr.fr/radioamateurs",
+    desc: "Portail officiel de l'Agence Nationale des Fréquences : inscription gratuite à l'examen HAREC, centres régionaux, délivrance d'indicatif et déclaration > 5 W PAR.",
+    tags: ["Inscription", "Indicatif", "Gratuit"]
+  },
+  {
+    category: "officiel",
+    badge: "🇫🇷 Association nationale",
+    title: "REF — Réseau des Émetteurs Français",
+    url: "https://www.r-e-f.org",
+    desc: "Association nationale des radioamateurs français : annuaire des radio-clubs près de chez vous, bureau QSL et veille réglementaire.",
+    tags: ["Radio-clubs", "QSL", "Communauté"]
+  },
+  {
+    category: "officiel",
+    badge: "⚖️ Réglementation",
+    title: "ARCEP — Décision n° 2012-1241 (Bandes & Puissances)",
+    url: "https://www.arcep.fr",
+    desc: "Autorité de régulation fixant les fréquences, statuts primaire/secondaire et puissances maximales autorisées en France.",
+    tags: ["ARCEP", "Bandes", "Législation"]
+  },
+
+  // Écoute en direct (sans matériel)
+  {
+    category: "ecoute",
+    badge: "📡 Écoute HF en direct",
+    title: "WebSDR.org — Écouter les bandes radioamateurs en ligne",
+    url: "http://websdr.org",
+    desc: "Écoutez gratuitement les vrais QSO en BLU, CW et modes numériques sur 80 m, 40 m et 20 m depuis votre navigateur sans aucun matériel !",
+    tags: ["SDR", "QSO réels", "Gratuit"]
+  },
+  {
+    category: "ecoute",
+    badge: "🌍 Carte mondiale SDR",
+    title: "KiwiSDR Network — Récepteurs HF dans le monde entier",
+    url: "http://rx.linkfanel.net",
+    desc: "Carte interactive de centaines de récepteurs HF en direct pour observer la propagation ionosphérique jour/nuit sur tous les continents.",
+    tags: ["Propagation", "DX", "Ionosphère"]
+  }
+];

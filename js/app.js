@@ -151,6 +151,7 @@
   let activeToolTab = "labs";
   let activeRefTab = "bands";
   let refSearchQuery = "";
+  let linksFilter = "all";
 
   // Resistor tool state
   let resBands = [4, 7, 2, 10]; // Jaune Violet Rouge Or = 4.7 kΩ ±5%
@@ -1954,6 +1955,62 @@
   }
 
   // ============================================================
+  // 7B. VUE LIENS UTILES (YOUTUBE, FORMATIONS, OFFICIEL, WEBSDR)
+  // ============================================================
+  function renderLinks() {
+    const allLinks = App.USEFUL_LINKS || [];
+    const filtered = allLinks.filter(l => linksFilter === "all" || l.category === linksFilter);
+    const countOf = (cat) => allLinks.filter(l => l.category === cat).length;
+
+    const badgeClass = (cat) => {
+      if (cat === "youtube") return "badge-red";
+      if (cat === "formation") return "badge-tech";
+      if (cat === "officiel") return "badge-reg";
+      return "badge-green";
+    };
+
+    return `
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">🔗 Liens utiles &amp; Cours Vidéo YouTube</h1>
+          <p class="page-subtitle">Sélection vérifiée des meilleures chaînes YouTube francophones HAREC, portails officiels ANFR/REF et récepteurs WebSDR en direct.</p>
+        </div>
+        <span class="badge badge-violet">${allLinks.length} ressources sélectionnées</span>
+      </div>
+
+      <div class="neuro-tip-inline mb-16">
+        <span>🧠 <strong>Astuce Double Codage :</strong> Regardez un cours vidéo F6KGL ou écoutez un vrai QSO sur WebSDR, puis enchaînez avec 5 QCM ici pour ancrer la notion en mémoire à long terme.</span>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn ${linksFilter === "all" ? "active" : ""}" data-lfilter="all">Tout (${allLinks.length})</button>
+        <button class="tab-btn ${linksFilter === "youtube" ? "active" : ""}" data-lfilter="youtube">▶️ Cours YouTube (${countOf("youtube")})</button>
+        <button class="tab-btn ${linksFilter === "formation" ? "active" : ""}" data-lfilter="formation">📚 Sites &amp; Exam'1 (${countOf("formation")})</button>
+        <button class="tab-btn ${linksFilter === "officiel" ? "active" : ""}" data-lfilter="officiel">🏛️ Officiel ANFR/REF (${countOf("officiel")})</button>
+        <button class="tab-btn ${linksFilter === "ecoute" ? "active" : ""}" data-lfilter="ecoute">📡 Écoute WebSDR (${countOf("ecoute")})</button>
+      </div>
+
+      <div class="grid-2">
+        ${filtered.map(item => `
+          <a class="card card-interactive link-card" href="${item.url}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;justify-content:space-between;gap:12px">
+            <div>
+              <div class="flex-between mb-12">
+                <span class="badge ${badgeClass(item.category)}">${item.badge}</span>
+                <span style="font-size:0.82rem;color:var(--cyan);font-weight:700">Ouvrir ↗</span>
+              </div>
+              <h3 style="margin:0 0 6px;color:var(--text-strong);font-size:1.05rem">${item.title}</h3>
+              <p style="margin:0;color:var(--text-muted);font-size:0.87rem">${item.desc}</p>
+            </div>
+            <div class="flex-row" style="gap:6px;padding-top:8px;border-top:1px solid var(--border)">
+              ${(item.tags || []).map(t => `<span class="badge" style="background:var(--bg-input);color:var(--text-muted);border:1px solid var(--border)">${t}</span>`).join("")}
+            </div>
+          </a>
+        `).join("")}
+      </div>
+    `;
+  }
+
+  // ============================================================
   // RENDU PRINCIPAL & BINDING DES ÉVÉNEMENTS
   // ============================================================
   function bindCalculators() {
@@ -2305,6 +2362,7 @@
 
     // Reference tabs & search
     $$("[data-ref-tab]").forEach(b => b.addEventListener("click", () => { activeRefTab = b.dataset.refTab; render(); }));
+    $$("[data-lfilter]").forEach(b => b.addEventListener("click", () => { linksFilter = b.dataset.lfilter; render(); }));
     const searchEl = $("#ref-search");
     if (searchEl) {
       searchEl.addEventListener("input", (e) => {
@@ -2636,6 +2694,7 @@
       flashcards: "Flashcards Radioamateur (HAREC, Code Q, OTAN) — QSO Prep",
       tools: "Outils RF, Code Couleurs & Entraîneur Morse CW — QSO Prep",
       reference: "Mémentos & Bandes Radioamateur France (ARCEP) — QSO Prep",
+      links: "Liens utiles & Cours YouTube Radioamateur (HAREC / ANFR) — QSO Prep",
       profile: "Profil & Synchronisation Multi-Machines — QSO Prep"
     };
     document.title = titles[currentView] || titles.dashboard;
@@ -2753,6 +2812,7 @@
       case "flashcards": html = renderFlashcards(); break;
       case "tools": html = renderTools(); break;
       case "reference": html = renderReference(); break;
+      case "links": html = renderLinks(); break;
       case "profile": html = renderProfile(); break;
       default: html = renderDashboard();
     }
