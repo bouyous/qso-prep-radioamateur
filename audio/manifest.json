@@ -1,212 +1,90 @@
 {
   "voices": {
-    "vivienne": "Vivienne (Féminine · Podcast Studio HD)",
-    "henri": "Henri (Masculine · Radio & Documentaire HD)",
-    "remy": "Rémy (Masculine · Professeur & Conférence HD)"
+    "duo": "Claire & Marc — Podcast IA Gemini (Dialogue 2 voix HD)"
   },
   "tracks": {
     "reg-1": {
-      "vivienne": {
-        "file": "audio/vivienne/reg-1.mp3",
-        "duration": 208.4,
-        "kb": 1221.3
-      },
-      "henri": {
-        "file": "audio/henri/reg-1.mp3",
-        "duration": 204.7,
-        "kb": 1199.4
-      },
-      "remy": {
-        "file": "audio/remy/reg-1.mp3",
-        "duration": 202.6,
-        "kb": 1187.2
+      "duo": {
+        "file": "audio/duo/reg-1.mp3",
+        "duration": 158.0,
+        "kb": 1852.1
       }
     },
     "reg-2": {
-      "vivienne": {
-        "file": "audio/vivienne/reg-2.mp3",
-        "duration": 208.6,
-        "kb": 1222.3
-      },
-      "henri": {
-        "file": "audio/henri/reg-2.mp3",
-        "duration": 203.2,
-        "kb": 1190.8
-      },
-      "remy": {
-        "file": "audio/remy/reg-2.mp3",
-        "duration": 201.1,
-        "kb": 1178.6
+      "duo": {
+        "file": "audio/duo/reg-2.mp3",
+        "duration": 171.3,
+        "kb": 2008.8
       }
     },
     "reg-3": {
-      "vivienne": {
-        "file": "audio/vivienne/reg-3.mp3",
-        "duration": 216.2,
-        "kb": 1267.0
-      },
-      "henri": {
-        "file": "audio/henri/reg-3.mp3",
-        "duration": 210.2,
-        "kb": 1231.7
-      },
-      "remy": {
-        "file": "audio/remy/reg-3.mp3",
-        "duration": 208.1,
-        "kb": 1219.2
+      "duo": {
+        "file": "audio/duo/reg-3.mp3",
+        "duration": 148.5,
+        "kb": 1741.0
       }
     },
     "reg-4": {
-      "vivienne": {
-        "file": "audio/vivienne/reg-4.mp3",
-        "duration": 175.4,
-        "kb": 1027.8
-      },
-      "henri": {
-        "file": "audio/henri/reg-4.mp3",
-        "duration": 171.8,
-        "kb": 1006.9
-      },
-      "remy": {
-        "file": "audio/remy/reg-4.mp3",
-        "duration": 170.1,
-        "kb": 996.6
+      "duo": {
+        "file": "audio/duo/reg-4.mp3",
+        "duration": 134.1,
+        "kb": 1572.9
       }
     },
     "tech-1": {
-      "vivienne": {
-        "file": "audio/vivienne/tech-1.mp3",
-        "duration": 184.2,
-        "kb": 1079.0
-      },
-      "henri": {
-        "file": "audio/henri/tech-1.mp3",
-        "duration": 180.1,
-        "kb": 1055.4
-      },
-      "remy": {
-        "file": "audio/remy/tech-1.mp3",
-        "duration": 178.3,
-        "kb": 1044.6
+      "duo": {
+        "file": "audio/duo/tech-1.mp3",
+        "duration": 142.9,
+        "kb": 1675.5
       }
     },
     "tech-2": {
-      "vivienne": {
-        "file": "audio/vivienne/tech-2.mp3",
-        "duration": 204.9,
-        "kb": 1200.7
-      },
-      "henri": {
-        "file": "audio/henri/tech-2.mp3",
-        "duration": 199.6,
-        "kb": 1169.4
-      },
-      "remy": {
-        "file": "audio/remy/tech-2.mp3",
-        "duration": 197.5,
-        "kb": 1157.5
+      "duo": {
+        "file": "audio/duo/tech-2.mp3",
+        "duration": 134.1,
+        "kb": 1571.7
       }
     },
     "tech-3": {
-      "vivienne": {
-        "file": "audio/vivienne/tech-3.mp3",
-        "duration": 181.7,
-        "kb": 1064.5
-      },
-      "henri": {
-        "file": "audio/henri/tech-3.mp3",
-        "duration": 178.7,
-        "kb": 1046.8
-      },
-      "remy": {
-        "file": "audio/remy/tech-3.mp3",
-        "duration": 176.8,
-        "kb": 1036.1
+      "duo": {
+        "file": "audio/duo/tech-3.mp3",
+        "duration": 134.6,
+        "kb": 1577.8
       }
     },
     "tech-4": {
-      "vivienne": {
-        "file": "audio/vivienne/tech-4.mp3",
-        "duration": 188.0,
-        "kb": 1101.8
-      },
-      "henri": {
-        "file": "audio/henri/tech-4.mp3",
-        "duration": 180.6,
-        "kb": 1057.9
-      },
-      "remy": {
-        "file": "audio/remy/tech-4.mp3",
-        "duration": 178.7,
-        "kb": 1047.2
+      "duo": {
+        "file": "audio/duo/tech-4.mp3",
+        "duration": 135.1,
+        "kb": 1583.9
       }
     },
     "tech-5": {
-      "vivienne": {
-        "file": "audio/vivienne/tech-5.mp3",
-        "duration": 183.2,
-        "kb": 1073.2
-      },
-      "henri": {
-        "file": "audio/henri/tech-5.mp3",
-        "duration": 177.2,
-        "kb": 1038.1
-      },
-      "remy": {
-        "file": "audio/remy/tech-5.mp3",
-        "duration": 175.4,
-        "kb": 1027.5
+      "duo": {
+        "file": "audio/duo/tech-5.mp3",
+        "duration": 129.0,
+        "kb": 1512.9
       }
     },
     "tech-7": {
-      "vivienne": {
-        "file": "audio/vivienne/tech-7.mp3",
-        "duration": 181.9,
-        "kb": 1066.1
-      },
-      "henri": {
-        "file": "audio/henri/tech-7.mp3",
-        "duration": 175.7,
-        "kb": 1029.5
-      },
-      "remy": {
-        "file": "audio/remy/tech-7.mp3",
-        "duration": 173.9,
-        "kb": 1019.0
+      "duo": {
+        "file": "audio/duo/tech-7.mp3",
+        "duration": 127.6,
+        "kb": 1496.4
       }
     },
     "tech-8": {
-      "vivienne": {
-        "file": "audio/vivienne/tech-8.mp3",
-        "duration": 172.5,
-        "kb": 1010.8
-      },
-      "henri": {
-        "file": "audio/henri/tech-8.mp3",
-        "duration": 165.2,
-        "kb": 968.1
-      },
-      "remy": {
-        "file": "audio/remy/tech-8.mp3",
-        "duration": 163.5,
-        "kb": 958.2
+      "duo": {
+        "file": "audio/duo/tech-8.mp3",
+        "duration": 119.9,
+        "kb": 1406.1
       }
     },
     "tech-6": {
-      "vivienne": {
-        "file": "audio/vivienne/tech-6.mp3",
-        "duration": 146.6,
-        "kb": 858.9
-      },
-      "henri": {
-        "file": "audio/henri/tech-6.mp3",
-        "duration": 142.9,
-        "kb": 837.1
-      },
-      "remy": {
-        "file": "audio/remy/tech-6.mp3",
-        "duration": 141.4,
-        "kb": 828.6
+      "duo": {
+        "file": "audio/duo/tech-6.mp3",
+        "duration": 99.2,
+        "kb": 1162.7
       }
     }
   }

@@ -3,31 +3,15 @@
 
   window.RadioApp = window.RadioApp || {};
 
-  const PREFS_KEY = "qso_prep_podcast_prefs_v3";
+  const PREFS_KEY = "qso_prep_podcast_prefs_v4";
   const NEURAL_VOICES = {
-    vivienne: {
-      id: "vivienne",
-      short: "🎙️ Vivienne",
-      name: "🎙️ Vivienne — Podcast Studio",
-      desc: "Voix féminine chaleureuse, fluide et naturelle (HD)",
+    duo: {
+      id: "duo",
+      short: "🎙️ Claire & Marc (IA)",
+      name: "🎙️ Claire & Marc — Podcast IA Conversationnel",
+      desc: "Dialogue naturel à 2 voix généré par IA (Gemini Audio HD + mastering studio)",
       accent: "btn-primary",
-      label: "🎙️ Vivienne · Podcast Studio (Féminine HD)"
-    },
-    henri: {
-      id: "henri",
-      short: "📻 Henri",
-      name: "📻 Henri — Radio & Documentaire",
-      desc: "Voix masculine posée et claire, idéale en voiture ou en trajet",
-      accent: "btn-amber",
-      label: "📻 Henri · Radio & Documentaire (Masculine HD)"
-    },
-    remy: {
-      id: "remy",
-      short: "🎓 Rémy",
-      name: "🎓 Rémy — Prof & Conférence",
-      desc: "Voix masculine dynamique et pédagogique (HD)",
-      accent: "btn-green",
-      label: "🎓 Rémy · Prof & Conférence (Masculine HD)"
+      label: "🎙️ Claire & Marc · Podcast IA (Dialogue 2 voix HD)"
     }
   };
 
@@ -36,7 +20,7 @@
       const raw = localStorage.getItem(PREFS_KEY);
       if (raw) return JSON.parse(raw);
     } catch {}
-    return { voice: "vivienne", rate: 1.0, volume: 1.0, muted: false };
+    return { voice: "duo", rate: 1.0, volume: 1.0, muted: false };
   }
 
   function savePrefs() {
@@ -46,7 +30,7 @@
   }
 
   const prefs = loadPrefs();
-  let activeVoice = NEURAL_VOICES[prefs.voice] ? prefs.voice : "vivienne";
+  let activeVoice = NEURAL_VOICES[prefs.voice] ? prefs.voice : "duo";
   let rate = Number(prefs.rate) || 1.0;
   let volume = Number.isFinite(Number(prefs.volume)) ? Math.max(0, Math.min(1, Number(prefs.volume))) : 1.0;
   let muted = Boolean(prefs.muted);
@@ -78,7 +62,7 @@
 
   // Charge optionnellement audio/manifest.json pour les durées exactes
   try {
-    fetch("audio/manifest.json?v=4")
+    fetch("audio/manifest.json?v=5")
       .then(r => (r.ok ? r.json() : null))
       .then(data => {
         if (data) {
@@ -103,7 +87,7 @@
   }
 
   function currentMp3Url(courseId, voiceId) {
-    return `audio/${voiceId}/${courseId}.mp3?v=4`;
+    return `audio/${voiceId}/${courseId}.mp3?v=5`;
   }
 
   function getTrackDuration(courseId) {
@@ -435,7 +419,7 @@
             <input type="range" id="ap-vol" min="0" max="100" value="${volPct}" aria-label="Volume" />
             <span class="audio-vol-pct mono" id="ap-vol-pct">${volPct}%</span>
           </div>
-          <button class="btn btn-sm ${voiceMenuOpen ? "btn-amber" : ""}" id="ap-voice-btn" title="Changer la voix HD">${NEURAL_VOICES[activeVoice].short} ▾</button>
+          ${Object.keys(NEURAL_VOICES).length > 1 ? `<button class="btn btn-sm ${voiceMenuOpen ? "btn-amber" : ""}" id="ap-voice-btn" title="Changer la voix HD">${NEURAL_VOICES[activeVoice].short} ▾</button>` : ""}
           <button class="btn btn-red btn-sm" id="ap-stop" title="Fermer le lecteur">✕</button>
         </div>
       </div>

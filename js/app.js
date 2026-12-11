@@ -659,8 +659,8 @@
       <div class="podcast-banner">
         <div class="flex-between" style="gap:12px">
           <div>
-            <strong style="color:var(--text-strong);display:block">🎧 Préférez-vous apprendre en écoutant ? Découvrez les 12 Cours Audio HAREC</strong>
-            <span style="font-size:0.84rem;color:var(--text-muted)">De vrais podcasts pédagogiques écrits pour l'oreille (analogies, pièges ANFR et mini-quiz oral intégré), enregistrés en 3 voix HD.</span>
+            <strong style="color:var(--text-strong);display:block">🎧 Préférez-vous apprendre en écoutant ? Découvrez les 12 Podcasts IA HAREC</strong>
+            <span style="font-size:0.84rem;color:var(--text-muted)">De vrais dialogues naturels à 2 voix (Claire &amp; Marc, générés par IA Gemini Audio) avec analogies, pièges ANFR et mini-quiz oral intégré.</span>
           </div>
           <div class="flex-row">
             <button class="btn btn-amber btn-sm" data-go="audio">🎧 Ouvrir les Cours Audio →</button>
@@ -771,34 +771,23 @@
     return `
       <div class="page-header">
         <div>
-          <h1 class="page-title">🎧 Cours Audio HAREC (Podcasts Pédagogiques)</h1>
-          <p class="page-subtitle">12 vrais épisodes écrits pour l'écoute active : analogies concrètes, pièges ANFR, mémos et mini-quiz oral intégré à chaque fin d'épisode.</p>
+          <h1 class="page-title">🎧 Cours Audio HAREC (Podcasts IA à 2 voix)</h1>
+          <p class="page-subtitle">12 épisodes en dialogue naturel entre Claire (formatrice) et Marc (co-animateur), générés par IA vocale Gemini HD avec analogies, pièges ANFR et mini-quiz oral.</p>
         </div>
-        <span class="badge badge-violet">3 voix neuronales HD · Sans lecture de page</span>
+        <span class="badge badge-violet">🎙️ Claire &amp; Marc · Voix IA naturelles</span>
       </div>
 
       <div class="card mb-16">
-        <div class="flex-between mb-12">
+        <div class="flex-between" style="gap:12px">
           <div>
-            <strong style="color:var(--text-strong);display:block">🎙️ Choisissez votre animateur / voix studio</strong>
-            <span style="font-size:0.82rem;color:var(--text-muted)">Changez de voix instantanément même en cours d'écoute, sans perdre votre position.</span>
+            <strong style="color:var(--text-strong);display:block">🎙️ Format Podcast Conversationnel (Style NotebookLM)</strong>
+            <span style="font-size:0.83rem;color:var(--text-muted)">Écoutez les épisodes à la suite en voiture, en marchant ou dans les transports — commandes compatibles écran verrouillé &amp; Bluetooth.</span>
           </div>
           <div class="flex-row">
             <button class="btn btn-primary btn-sm" data-audio-playlist="all">▶ Tout écouter (12 ép.)</button>
             <button class="btn btn-amber btn-sm" data-audio-playlist="reglementation">⚖️ Réglem. (${regCount})</button>
             <button class="btn btn-sm" data-audio-playlist="technique">⚡ Technique (${techCount})</button>
           </div>
-        </div>
-        <div class="grid-3" style="gap:10px">
-          ${voices.map(v => `
-            <button class="card card-interactive voice-pick-card ${ast.activeVoice === v.id ? "active-voice" : ""}" data-audio-voice="${v.id}" style="padding:12px 14px;text-align:left">
-              <div class="flex-between">
-                <strong style="color:var(--text-strong);font-size:0.94rem">${v.name}</strong>
-                ${ast.activeVoice === v.id ? `<span class="badge badge-green">Active</span>` : ""}
-              </div>
-              <div style="font-size:0.8rem;color:var(--text-muted);margin-top:4px">${v.desc}</div>
-            </button>
-          `).join("")}
         </div>
       </div>
 
