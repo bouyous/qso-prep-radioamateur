@@ -145,6 +145,7 @@
   let sprintNextTimeout = null;
   let examSession = null;
   let examTimerHandle = null;
+  let examLiveFeedback = true; // true = Mode Révision (correction immédiate + quota), false = Conditions réelles ANFR
 
   let flashcardDeckType = "all";
   let flashcardList = [];
@@ -1449,7 +1450,8 @@
 
     examSession = {
       type,
-      label,
+      label: examLiveFeedback ? `${label} · Révision` : label,
+      liveFeedback: examLiveFeedback,
       questions,
       answers: new Array(questions.length).fill(null),
       flagged: new Array(questions.length).fill(false),
@@ -1532,6 +1534,23 @@
             <p class="page-subtitle">Tirage pondéré façon ANFR dans une banque de <strong>${App.QUESTIONS.length} questions d'annales (2016–2026)</strong>, chronomètre réel et barème officiel (+1 / 0 sans points négatifs).</p>
           </div>
           <span class="badge badge-violet">Annales 2016–2026 · ${st.regTotal} Régl. + ${st.techTotal} Tech.</span>
+        </div>
+
+        <div class="card mb-16">
+          <div class="flex-between" style="gap:12px">
+            <div>
+              <strong style="color:var(--text-strong);display:block">Mode de correction de l'examen</strong>
+              <span style="font-size:0.83rem;color:var(--text-muted)">
+                ${examLiveFeedback
+                  ? "🎓 <strong>Mode Révision :</strong> affiche immédiatement la bonne réponse + l'explication après chaque question, avec votre <strong>quota ANFR (10/20)</strong> en direct au-dessus !"
+                  : "⏱️ <strong>Conditions réelles ANFR :</strong> aucun indice pendant l'épreuve, note et correction complète uniquement après avoir rendu la copie."}
+              </span>
+            </div>
+            <div class="tabs" style="margin:0">
+              <button class="tab-btn ${examLiveFeedback ? "active" : ""}" data-exam-mode="live">🎓 Correction immédiate + Quota</button>
+              <button class="tab-btn ${!examLiveFeedback ? "active" : ""}" data-exam-mode="real">⏱️ Conditions réelles</button>
+            </div>
+          </div>
         </div>
 
         <div class="grid-3 mb-16">
@@ -1671,10 +1690,44 @@
     const q = examSession.questions[examSession.index];
     const letters = ["A", "B", "C", "D"];
     const answeredTotal = examSession.answers.filter(a => a !== null).length;
+    const isLive = Boolean(examSession.liveFeedback);
+    const userChoice = examSession.answers[examSession.index];
+    const isAnswered = userChoice !== null;
+    const isCorrect = isAnswered && userChoice === q.answer;
+
+    // Calcul du quota en direct (seuil ANFR : 10/20 par épreuve)
+    let regOk = 0, regAns = 0, techOk = 0, techAns = 0;
+    examSession.questions.forEach((item, i) => {
+      const ans = examSession.answers[i];
+      if (ans === null) return;
+      const ok = ans === item.answer;
+      if (item.category === "reglementation") { regAns++; if (ok) regOk++; }
+      else { techAns++; if (ok) techOk++; }
+    });
+    const totalOk = regOk + techOk;
+
+    const renderQuotaCard = (label, okCount, ansCount, colorCls) => {
+      const pct = Math.min(100, Math.round((okCount / 10) * 100));
+      const reached = okCount >= 10;
+      return `
+        <div class="exam-quota-box ${reached ? "quota-reached" : ""}">
+          <div class="flex-between" style="font-size:0.84rem;margin-bottom:6px">
+            <strong style="color:var(--text-strong)">${label}</strong>
+            <span class="mono" style="font-weight:800;color:${reached ? "var(--green)" : "var(--text-strong)"}">
+              ${reached ? `✅ Quota atteint (${okCount}/20)` : `${okCount} / 10 requis`}
+              <span style="color:var(--text-muted);font-weight:600"> · ${okCount}/${ansCount} juste(s)</span>
+            </span>
+          </div>
+          <div class="progress-bar small">
+            <div class="progress-fill ${reached ? "" : colorCls}" style="width:${pct}%"></div>
+          </div>
+        </div>
+      `;
+    };
 
     return `
       <div class="qcm-box">
-        <div class="flex-between mb-16">
+        <div class="flex-between mb-12">
           <div>
             <div style="font-weight:800;color:var(--text-strong)">${examSession.label}</div>
             <div style="font-size:0.84rem;color:var(--text-muted)">Répondu : ${answeredTotal} / ${examSession.questions.length} (aucun point négatif)</div>
@@ -1686,6 +1739,15 @@
             <button class="btn btn-amber btn-sm" id="exam-submit">Rendre la copie</button>
           </div>
         </div>
+
+        ${isLive ? `
+          <div class="${examSession.type === "full" ? "grid-2" : ""} mb-16" style="gap:10px">
+            ${examSession.type === "full"
+              ? renderQuotaCard("⚖️ Quota Réglementation", regOk, regAns, "amber") + renderQuotaCard("⚡ Quota Technique", techOk, techAns, "cyan")
+              : renderQuotaCard(examSession.type === "reglementation" ? "⚖️ Quota ANFR Réglementation" : "⚡ Quota ANFR Technique", totalOk, answeredTotal, examSession.type === "reglementation" ? "amber" : "cyan")
+            }
+          </div>
+        ` : ""}
 
         <div class="card">
           <div class="flex-between mb-12">
@@ -1705,27 +1767,47 @@
           <h2 class="qcm-question">${q.question}</h2>
 
           <div class="choices-list">
-            ${q.choices.map((ch, idx) => `
-              <button class="choice-btn ${examSession.answers[examSession.index] === idx ? "selected" : ""}" data-exam-choice="${idx}">
-                <span class="choice-key">${letters[idx]}</span>
-                <span>${ch}</span>
-              </button>
-            `).join("")}
+            ${q.choices.map((ch, idx) => {
+              let cls = "choice-btn";
+              if (isLive && isAnswered) {
+                if (idx === q.answer) cls += " correct";
+                else if (idx === userChoice) cls += " wrong";
+              } else if (userChoice === idx) {
+                cls += " selected";
+              }
+              return `
+                <button class="${cls}" data-exam-choice="${idx}" ${isLive && isAnswered ? "disabled" : ""}>
+                  <span class="choice-key">${letters[idx]}</span>
+                  <span>${ch}</span>
+                </button>
+              `;
+            }).join("")}
           </div>
+
+          ${isLive && isAnswered ? `
+            <div class="explanation-box ${isCorrect ? "is-correct" : "is-wrong"}">
+              <strong>${isCorrect ? "✅ Bonne réponse ! (+1 pt vers le quota)" : "❌ Mauvaise réponse."}</strong>
+              ${!isCorrect ? `<div style="margin-top:4px;font-size:0.9rem">Bonne réponse : <strong style="color:var(--green)">${q.choices[q.answer]}</strong></div>` : ""}
+              <p style="margin:6px 0 0">${q.explanation}</p>
+            </div>
+          ` : ""}
 
           <div class="flex-between mt-20">
             <button class="btn" id="exam-prev" ${examSession.index === 0 ? "disabled" : ""}>← Précédente</button>
             ${examSession.index < examSession.questions.length - 1
-              ? `<button class="btn btn-primary" id="exam-next">Suivante →</button>`
-              : `<button class="btn btn-amber" id="exam-submit-bottom">Terminer &amp; Corriger ✓</button>`}
+              ? `<button class="btn btn-primary" id="exam-next">Suivante ${isLive && isAnswered ? "(Entrée) " : ""}→</button>`
+              : `<button class="btn btn-amber" id="exam-submit-bottom">Terminer &amp; Voir le bilan ✓</button>`}
           </div>
 
           <div class="exam-nav-grid">
-            ${examSession.questions.map((_, i) => {
+            ${examSession.questions.map((item, i) => {
+              const ans = examSession.answers[i];
+              const liveCls = isLive && ans !== null ? (ans === item.answer ? "dot-ok" : "dot-wrong") : "";
               const cls = [
                 "exam-dot",
                 i === examSession.index ? "current" : "",
-                examSession.answers[i] !== null ? "answered" : "",
+                ans !== null ? "answered" : "",
+                liveCls,
                 examSession.flagged[i] ? "flagged" : ""
               ].join(" ");
               return `<button class="${cls}" data-exam-jump="${i}">${i + 1}</button>`;
@@ -2530,11 +2612,22 @@
     $("#sprint-replay")?.addEventListener("click", () => { if (sprintSession) startSprint(sprintSession.deckId); });
 
     // Exam simulator
+    $$("[data-exam-mode]").forEach(b => b.addEventListener("click", () => {
+      examLiveFeedback = b.dataset.examMode === "live";
+      render();
+    }));
     $$("[data-start-exam]").forEach(b => b.addEventListener("click", () => startExam(b.dataset.startExam)));
     $("#exam-new")?.addEventListener("click", () => { examSession = null; render(); });
     $$("[data-exam-rev]").forEach(b => b.addEventListener("click", () => { examSession.reviewFilter = b.dataset.examRev; render(); }));
     $$("[data-exam-choice]").forEach(b => b.addEventListener("click", () => {
-      examSession.answers[examSession.index] = Number(b.dataset.examChoice);
+      if (examSession.liveFeedback && examSession.answers[examSession.index] !== null) return;
+      const picked = Number(b.dataset.examChoice);
+      examSession.answers[examSession.index] = picked;
+      if (examSession.liveFeedback) {
+        const q = examSession.questions[examSession.index];
+        if (picked === q.answer) App.Neuro?.playCorrect(1);
+        else App.Neuro?.playWrong();
+      }
       render();
     }));
     $("#exam-flag")?.addEventListener("click", () => {
@@ -3209,7 +3302,12 @@
       if (currentView === "exam" && examSession && !examSession.finished) {
         if (choiceMap[keyLower] !== undefined) {
           const btn = $(`[data-exam-choice="${choiceMap[keyLower]}"]`);
-          if (btn) { e.preventDefault(); btn.click(); }
+          if (btn && !btn.disabled) { e.preventDefault(); btn.click(); }
+          return;
+        }
+        if (examSession.liveFeedback && examSession.answers[examSession.index] !== null && e.key === "Enter") {
+          e.preventDefault();
+          ($("#exam-next") || $("#exam-submit-bottom"))?.click();
           return;
         }
         if (e.key === "ArrowLeft") { $("#exam-prev")?.click(); return; }

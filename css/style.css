@@ -2172,3 +2172,29 @@ kbd {
   .sprint-choice-grid { grid-template-columns: 1fr; }
   .sprint-question { font-size: 1.18rem; }
 }
+
+/* Examen Blanc Mode Révision : Quota en direct + pastilles vert/rouge */
+.exam-quota-box {
+  padding: 12px 14px;
+  border-radius: 11px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+
+.exam-quota-box.quota-reached {
+  border-color: rgba(16, 185, 129, 0.55);
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(6, 182, 212, 0.06));
+}
+
+.exam-dot.dot-ok {
+  background: var(--green-soft);
+  border-color: var(--green);
+  color: var(--green);
+}
+
+.exam-dot.dot-wrong {
+  background: var(--red-soft);
+  border-color: var(--red);
+  color: var(--red);
+}
