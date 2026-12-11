@@ -29,7 +29,17 @@
       flashcardStatus: {},
       examHistory: [],
       streakDays: 1,
-      lastStudyDate: todayIso()
+      lastStudyDate: todayIso(),
+      xp: 0,
+      badges: [],
+      srs: {},
+      neuro: {
+        dailyActions: 0,
+        dailyDate: todayIso(),
+        bestCombo: 0,
+        hypercorrections: 0,
+        totalCorrect: 0
+      }
     };
   }
 
@@ -49,6 +59,20 @@
     base.lastStudyDate = typeof raw.lastStudyDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(raw.lastStudyDate)
       ? raw.lastStudyDate
       : todayIso();
+
+    // Neuro / SRS / Gamification fields (100% backward compatible)
+    base.xp = Math.max(0, Number(raw.xp) || 0);
+    if (Array.isArray(raw.badges)) base.badges = [...new Set(raw.badges)];
+    if (raw.srs && typeof raw.srs === "object") {
+      base.srs = Object.assign({}, raw.srs);
+    }
+    if (raw.neuro && typeof raw.neuro === "object") {
+      base.neuro = Object.assign({}, base.neuro, raw.neuro);
+    }
+    if (base.neuro.dailyDate !== todayIso()) {
+      base.neuro.dailyDate = todayIso();
+      base.neuro.dailyActions = 0;
+    }
 
     // Update daily streak automatically
     const today = todayIso();
@@ -214,6 +238,8 @@
       t: data.theme === "light" ? 1 : 0,
       s: Math.max(1, Number(data.streakDays) || 1),
       d: data.lastStudyDate || todayIso(),
+      x: Math.max(0, Number(data.xp) || 0),
+      bg: Array.isArray(data.badges) ? data.badges : [],
       c: toBase64Url(courseBits),
       q: toBase64Url(qStateBits),
       b: toBase64Url(qMarkBits),
@@ -299,7 +325,9 @@
         flashcardStatus,
         examHistory,
         streakDays: obj.s || 1,
-        lastStudyDate: obj.d || todayIso()
+        lastStudyDate: obj.d || todayIso(),
+        xp: Number(obj.x) || 0,
+        badges: Array.isArray(obj.bg) ? obj.bg : []
       })
     };
   }
@@ -347,6 +375,15 @@
     });
     const examHistory = Array.from(examMap.values()).slice(-30);
 
+    const mergedSrs = Object.assign({}, a.srs);
+    Object.keys(b.srs || {}).forEach(id => {
+      const cur = mergedSrs[id];
+      const inc = b.srs[id];
+      if (!cur || (inc && (inc.lastReview || 0) > (cur.lastReview || 0))) {
+        mergedSrs[id] = Object.assign({}, inc);
+      }
+    });
+
     return normalizeProgress({
       theme: a.theme,
       completedCourses,
@@ -355,7 +392,20 @@
       flashcardStatus,
       examHistory,
       streakDays: Math.max(a.streakDays, b.streakDays),
-      lastStudyDate: a.lastStudyDate >= b.lastStudyDate ? a.lastStudyDate : b.lastStudyDate
+      lastStudyDate: a.lastStudyDate >= b.lastStudyDate ? a.lastStudyDate : b.lastStudyDate,
+      xp: Math.max(a.xp || 0, b.xp || 0),
+      badges: [...new Set([...(a.badges || []), ...(b.badges || [])])],
+      srs: mergedSrs,
+      neuro: {
+        dailyDate: todayIso(),
+        dailyActions: Math.max(
+          a.neuro?.dailyDate === todayIso() ? (a.neuro.dailyActions || 0) : 0,
+          b.neuro?.dailyDate === todayIso() ? (b.neuro.dailyActions || 0) : 0
+        ),
+        bestCombo: Math.max(a.neuro?.bestCombo || 0, b.neuro?.bestCombo || 0),
+        hypercorrections: Math.max(a.neuro?.hypercorrections || 0, b.neuro?.hypercorrections || 0),
+        totalCorrect: Math.max(a.neuro?.totalCorrect || 0, b.neuro?.totalCorrect || 0)
+      }
     });
   }
 

@@ -150,7 +150,7 @@
   }
   </script>
 
-  <link rel="stylesheet" href="css/style.css?v=11" />
+  <link rel="stylesheet" href="css/style.css?v=12" />
 </head>
 <body>
   <div class="app-shell">
@@ -201,6 +201,7 @@
         <button class="nav-item" data-view="practice">
           <span class="nav-icon">🎯</span>
           <span>Entraînement QCM</span>
+          <span class="nav-due-pill" id="nav-practice-badge" hidden></span>
         </button>
         <button class="nav-item" data-view="exam">
           <span class="nav-icon">⏱️</span>
@@ -208,11 +209,12 @@
         </button>
         <button class="nav-item" data-view="flashcards">
           <span class="nav-icon">🃏</span>
-          <span>Flashcards</span>
+          <span>Flashcards SM-2</span>
+          <span class="nav-due-pill" id="nav-fc-badge" hidden></span>
         </button>
         <button class="nav-item" data-view="tools">
           <span class="nav-icon">🛠️</span>
-          <span>Outils RF &amp; Morse</span>
+          <span>Labos RF &amp; Morse</span>
         </button>
         <button class="nav-item" data-view="reference">
           <span class="nav-icon">📋</span>
@@ -227,7 +229,14 @@
       <div class="sidebar-footer">
         <div class="mini-status" id="sidebar-readiness">
           <div class="mini-status-top">
-            <span>Préparation globale</span>
+            <span id="sidebar-rank-label">🎧 SWL</span>
+            <strong id="sidebar-xp-label">0 XP</strong>
+          </div>
+          <div class="progress-bar small" style="margin-bottom:8px">
+            <div class="progress-fill amber" id="sidebar-xp-bar" style="width: 0%"></div>
+          </div>
+          <div class="mini-status-top">
+            <span>Préparation HAREC</span>
             <strong id="sidebar-pct">0 %</strong>
           </div>
           <div class="progress-bar small">
@@ -235,8 +244,9 @@
           </div>
         </div>
         <div class="sidebar-actions">
-          <button class="icon-btn" id="theme-toggle" title="Changer le thème clair/sombre">🌓 Thème</button>
-          <button class="icon-btn danger-ghost" id="reset-progress-btn" title="Réinitialiser la progression">↺ Reset</button>
+          <button class="icon-btn" id="sound-toggle" title="Activer/couper les sons de feedback">🔊 Sons</button>
+          <button class="icon-btn" id="theme-toggle" title="Changer le thème clair/sombre">🌓</button>
+          <button class="icon-btn danger-ghost" id="reset-progress-btn" title="Réinitialiser la progression">↺</button>
         </div>
       </div>
     </aside>
@@ -273,6 +283,15 @@
     </main>
   </div>
 
+  <!-- Mobile Bottom Navigation (Ergonomie 1 pouce) -->
+  <nav class="mobile-bottom-nav" aria-label="Navigation mobile rapide">
+    <button class="mob-nav-btn active" data-view="dashboard"><span>📡</span><small>Accueil</small></button>
+    <button class="mob-nav-btn" data-view="courses"><span>📘</span><small>Cours</small></button>
+    <button class="mob-nav-btn" data-view="practice"><span>🧠</span><small>QCM</small></button>
+    <button class="mob-nav-btn" data-view="exam"><span>⏱️</span><small>Examen</small></button>
+    <button class="mob-nav-btn" data-view="tools"><span>🛠️</span><small>Labos</small></button>
+  </nav>
+
   <!-- Toast container -->
   <div class="toast-container" id="toast-container" aria-live="polite"></div>
 
@@ -283,7 +302,9 @@
   <script defer src="js/data-annales.js?v=6"></script>
   <script defer src="js/tools.js?v=5"></script>
   <script defer src="js/audio.js?v=14"></script>
-  <script defer src="js/sync.js?v=5"></script>
-  <script defer src="js/app.js?v=13"></script>
+  <script defer src="js/sync.js?v=6"></script>
+  <script defer src="js/neuro.js?v=1"></script>
+  <script defer src="js/labs.js?v=1"></script>
+  <script defer src="js/app.js?v=14"></script>
 </body>
 </html>

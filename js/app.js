@@ -136,6 +136,7 @@
   let currentView = "dashboard";
   let activeCourseId = null;
   let courseFilter = "all";
+  let courseRecallBlur = false;
 
   let practiceSession = null;
   let examSession = null;
@@ -146,7 +147,7 @@
   let flashcardIndex = 0;
   let flashcardFlipped = false;
 
-  let activeToolTab = "calc";
+  let activeToolTab = "labs";
   let activeRefTab = "bands";
   let refSearchQuery = "";
 
@@ -218,6 +219,26 @@
     return computeStatsFor(state);
   }
 
+  function grantNeuroReward(xp, opts = {}) {
+    if (!App.Neuro) return;
+    const { countAction = true, combo = 0, label = null } = opts;
+    const res = App.Neuro.awardXp(state, xp, countAction);
+    const unlocked = App.Neuro.checkAndUnlockBadges(state, combo);
+    saveState();
+
+    if (xp > 0) {
+      App.Neuro.floatXp(label || `+${xp} XP`, combo >= 3 || res.leveledUp);
+    }
+    if (res.leveledUp) {
+      App.Neuro.playLevelUp();
+      App.Neuro.burstConfetti(42);
+      toast(`🎉 Nouveau rang atteint : ${res.newRank.current.icon} ${res.newRank.current.title} (${res.newRank.current.code}) !`);
+    }
+    unlocked.forEach(b => {
+      toast(`🏅 Badge débloqué : ${b.icon} ${b.name} — ${b.desc}`);
+    });
+  }
+
   function updateSidebarProgress() {
     const st = computeStats();
     const prof = activeProfile();
@@ -229,6 +250,37 @@
     if (barEl) barEl.style.width = `${st.overallPct}%`;
     if (pseudoEl && prof) pseudoEl.textContent = prof.pseudo;
     if (avatarEl && prof) avatarEl.textContent = initialsOf(prof.pseudo);
+
+    if (App.Neuro) {
+      App.Neuro.ensureNeuroState(state);
+      const rk = App.Neuro.getRank(state.xp);
+      const rkEl = $("#sidebar-rank-label");
+      const xpEl = $("#sidebar-xp-label");
+      const xpBar = $("#sidebar-xp-bar");
+      if (rkEl) rkEl.textContent = `${rk.current.icon} ${rk.current.code}`;
+      if (xpEl) xpEl.textContent = `${rk.xp} XP`;
+      if (xpBar) xpBar.style.width = `${rk.pct}%`;
+
+      const dueQ = App.Neuro.getDueQuestions(state, App.QUESTIONS).length;
+      const pBadge = $("#nav-practice-badge");
+      if (pBadge) {
+        pBadge.hidden = dueQ === 0;
+        pBadge.textContent = dueQ > 99 ? "99+" : String(dueQ);
+      }
+
+      const dueFc = App.Neuro.getDueFlashcards(state, App.FLASHCARDS).length;
+      const fcBadge = $("#nav-fc-badge");
+      if (fcBadge) {
+        fcBadge.hidden = dueFc === 0;
+        fcBadge.textContent = dueFc > 99 ? "99+" : String(dueFc);
+      }
+
+      const soundBtn = $("#sound-toggle");
+      if (soundBtn) {
+        const on = App.Neuro.isSoundEnabled();
+        soundBtn.textContent = on ? "🔊 Sons" : "🔇 Muet";
+      }
+    }
   }
 
   function applyTheme() {
@@ -249,18 +301,31 @@
     App.MorseEngine.stop();
     currentView = view;
     $$(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.view === view));
+    $$(".mob-nav-btn").forEach(b => b.classList.toggle("active", b.dataset.view === view));
     closeMobileSidebar();
     render();
     window.scrollTo({ top: 0, behavior: "instant" });
   }
 
   // ============================================================
-  // 1. VUE TABLEAU DE BORD
+  // 1. VUE TABLEAU DE BORD (PILOTÉ PAR LES NEUROSCIENCES)
   // ============================================================
   function renderDashboard() {
     const st = computeStats();
     const prof = activeProfile();
     const lastExams = state.examHistory.slice(-4).reverse();
+
+    App.Neuro.ensureNeuroState(state);
+    const rk = App.Neuro.getRank(state.xp);
+    const dailyActions = state.neuro.dailyActions || 0;
+    const dailyTarget = App.Neuro.DAILY_GOAL_TARGET;
+    const dailyPct = Math.min(100, Math.round((dailyActions / dailyTarget) * 100));
+    const ringCircumference = 2 * Math.PI * 26;
+    const ringOffset = ringCircumference * (1 - dailyPct / 100);
+    const dueQs = App.Neuro.getDueQuestions(state, App.QUESTIONS);
+    const chapterMetrics = App.Neuro.getChapterMetrics(state, App.COURSES, App.QUESTIONS);
+    const dailyTip = App.Neuro.getDailyTip();
+    const unlockedCount = (state.badges || []).length;
 
     return `
       ${prof.isGuest ? `
@@ -278,19 +343,43 @@
         </div>
       ` : ""}
 
-      <div class="hero-banner">
-        <div>
-          <div class="hero-badge">🇫🇷 EXAMEN ANFR · HAREC (CLASSE UNIQUE) · BARÈME +1 / 0</div>
-          <h1 class="hero-title">${prof.isGuest ? "Prêt à décrocher votre indicatif F4 ?" : `Bon retour ${escapeHtml(prof.pseudo)}, prêt pour l'examen F4 ?`}</h1>
+      <div class="hero-banner hero-neuro">
+        <div class="hero-neuro-left">
+          <div class="hero-badge">🧠 FORMATION ADAPTATIVE HAREC · ANFR · BARÈME +1 / 0</div>
+          <h1 class="hero-title">${prof.isGuest ? "Prêt à décrocher votre indicatif F4 ?" : `Bon retour ${escapeHtml(prof.pseudo)}, prêt pour votre session ?`}</h1>
           <p class="hero-text">
-            Révisez les deux épreuves officielles (Réglementation 20 Q / 15 min &amp; Technique 20 Q / 30 min),
-            entraînez-vous aux calculs radio et transférez vos stats en un clic entre PC et mobile.
+            ${dueQs.length > 0
+              ? `<strong>${dueQs.length} notion(s)</strong> arrivent au moment optimal de révision (courbe d'Ebbinghaus). Lancez une session guidée de 5 minutes pour les ancrer durablement.`
+              : `Votre cerveau apprend 2× mieux par micro-sessions quotidiennes entrelacées (Réglementation + Technique + Calcul RF).`}
           </p>
+          <div class="hero-actions mt-16">
+            <button class="btn btn-neuro" id="dash-start-neuro">
+              🧠 Lancer ma Session Neuro (5 min)
+            </button>
+            <button class="btn btn-primary" data-go="exam">⏱️ Examen blanc</button>
+            <button class="btn" data-go="tools">🔬 Labos RF</button>
+          </div>
         </div>
-        <div class="hero-actions">
-          <button class="btn btn-primary" data-go="exam">⏱️ Lancer un examen blanc</button>
-          <button class="btn btn-amber" data-go="practice">🎯 QCM rapide</button>
-          <button class="btn" data-go="profile">🔄 Sync multi-PC</button>
+
+        <div class="daily-ring-card" title="Objectif quotidien recommandé par les neurosciences : 15 actions (5 à 10 min)">
+          <div class="daily-ring-wrap">
+            <svg viewBox="0 0 64 64" width="68" height="68">
+              <circle cx="32" cy="32" r="26" fill="none" stroke="rgba(148,163,184,0.18)" stroke-width="6"/>
+              <circle cx="32" cy="32" r="26" fill="none" stroke="${dailyPct >= 100 ? "var(--green)" : "var(--cyan)"}" stroke-width="6"
+                stroke-linecap="round" stroke-dasharray="${ringCircumference.toFixed(1)}" stroke-dashoffset="${ringOffset.toFixed(1)}"
+                transform="rotate(-90 32 32)"/>
+            </svg>
+            <div class="daily-ring-val">${dailyPct >= 100 ? "✓" : `${dailyActions}/${dailyTarget}`}</div>
+          </div>
+          <div class="daily-ring-meta">
+            <div class="rank-pill" style="color:${rk.current.color}">${rk.current.icon} ${rk.current.title}</div>
+            <div style="font-size:0.78rem;color:var(--text-muted)">
+              ${rk.next ? `${rk.xp} / ${rk.next.minXp} XP · Prochain : ${rk.next.code}` : `${rk.xp} XP · Rang maximal !`}
+            </div>
+            <div style="font-size:0.78rem;color:var(--green);font-weight:700;margin-top:2px">
+              🔥 Série ${state.streakDays} j · 🏅 ${unlockedCount}/${App.Neuro.BADGES.length} badges
+            </div>
+          </div>
         </div>
       </div>
 
@@ -310,10 +399,38 @@
           <span class="stat-value" style="color:var(--cyan)">${st.techMastered}/${st.techTotal}</span>
           <div class="progress-bar small mt-12"><div class="progress-fill cyan" style="width:${st.techPct}%"></div></div>
         </div>
-        <div class="card stat-card">
-          <span class="stat-label">Série active</span>
-          <span class="stat-value" style="color:var(--green)">🔥 ${state.streakDays} j</span>
-          <span class="stat-hint">${st.wrongIds.length} erreur(s) à retravailler</span>
+        <div class="card stat-card ${dueQs.length ? "card-interactive" : ""}" ${dueQs.length ? 'id="dash-start-due"' : ""}>
+          <span class="stat-label">À ancrer aujourd'hui (SRS)</span>
+          <span class="stat-value" style="color:${dueQs.length ? "var(--amber)" : "var(--green)"}">${dueQs.length}</span>
+          <span class="stat-hint">${dueQs.length ? "Cliquer pour réviser →" : "Mémoire à jour ✓"}</span>
+        </div>
+      </div>
+
+      <!-- CARTE DE RÉTENTION MÉMOIRE DES 12 CHAPITRES (HEATMAP EBBINGHAUS) -->
+      <div class="card mb-16">
+        <div class="flex-between mb-12">
+          <div>
+            <h2 style="margin:0;font-size:1.12rem;color:var(--text-strong)">🧠 Carte mémoire des 12 chapitres HAREC</h2>
+            <span style="font-size:0.83rem;color:var(--text-muted)">Cliquez sur un chapitre faible ou non vu pour lancer un entraînement ciblé immédiat.</span>
+          </div>
+          <div class="heatmap-legend">
+            <span class="hm-dot unseen"></span> Non vu
+            <span class="hm-dot weak"></span> Fragile
+            <span class="hm-dot learning"></span> En cours
+            <span class="hm-dot strong"></span> Ancré
+          </div>
+        </div>
+        <div class="heatmap-grid">
+          ${chapterMetrics.map(m => `
+            <button class="heatmap-cell hm-${m.status}" data-hm-course="${m.course.id}" title="${escapeHtml(m.course.title)} — Rétention ${m.avgRetention}%">
+              <div class="hm-top">
+                <span class="hm-code">${m.course.category === "reglementation" ? "⚖️" : "⚡"} Ch.${m.course.order}</span>
+                <span class="mono hm-pct">${m.avgRetention}%</span>
+              </div>
+              <div class="hm-title">${escapeHtml(m.course.title.split("(")[0].trim())}</div>
+              <div class="hm-sub">${m.dueCount > 0 ? `🔁 ${m.dueCount} à revoir` : (m.completed ? "✓ Cours lu" : `${m.seen}/${m.total} QCM`)}</div>
+            </button>
+          `).join("")}
         </div>
       </div>
 
@@ -333,15 +450,15 @@
               <span>→</span>
             </button>
             <button class="btn" style="justify-content:space-between" data-go="flashcards">
-              <span>🃏 Réviser les Flashcards (Code Q, Bandes, Formules)</span>
+              <span>🃏 Flashcards SM-2 (Code Q, Bandes, Formules)</span>
               <span>→</span>
             </button>
             <button class="btn" style="justify-content:space-between" id="dash-start-audio">
-              <span>🎧 Mode Audio / Transports — Écouter les cours en podcast</span>
+              <span>🎧 Mode Podcast HD — Écouter les cours en trajet</span>
               <span>▶</span>
             </button>
             <button class="btn" style="justify-content:space-between" data-go="tools">
-              <span>📻 Boîte à outils RF, Code couleurs &amp; Morse CW audio</span>
+              <span>🔬 Labos Visuels ROS, Ionosphère &amp; Morse CW</span>
               <span>→</span>
             </button>
           </div>
@@ -373,24 +490,32 @@
               `).join("")}
             </div>
           `}
+
+          <div class="neuro-tip-inline mt-16">
+            <span>💡 <strong>${dailyTip.pillar} :</strong> ${dailyTip.text}</span>
+          </div>
         </div>
       </div>
 
+      <!-- BADGES DÉBLOQUÉS -->
       <div class="card mt-20">
-        <h2 style="margin:0 0 10px;font-size:1.08rem;color:var(--text-strong)">Rappel des conditions officielles de l'examen ANFR</h2>
-        <div class="grid-3">
-          <div style="padding:12px;border-radius:10px;background:var(--bg-input);border:1px solid var(--border)">
-            <div class="badge badge-reg mb-12">Épreuve 1 · Réglementation</div>
-            <div style="font-size:0.9rem"><strong>20 questions</strong> en <strong>15 minutes</strong>.<br/>Conditions d'utilisation, bandes, puissances, code Q, CEPT, sécurité et CEM.</div>
-          </div>
-          <div style="padding:12px;border-radius:10px;background:var(--bg-input);border:1px solid var(--border)">
-            <div class="badge badge-tech mb-12">Épreuve 2 · Technique</div>
-            <div style="font-size:0.9rem"><strong>20 questions</strong> en <strong>30 minutes</strong>.<br/>Électricité, composants, décibels, filtres, émetteurs/récepteurs, antennes, propagation.</div>
-          </div>
-          <div style="padding:12px;border-radius:10px;background:var(--bg-input);border:1px solid var(--border)">
-            <div class="badge badge-green mb-12">Notation &amp; Validation</div>
-            <div style="font-size:0.9rem"><strong>+1 pt</strong> bonne réponse · <strong>0 pt</strong> mauvaise/blanche (aucun point négatif !). Seuil <strong>10/20</strong> par épreuve. Examen gratuit.</div>
-          </div>
+        <div class="flex-between mb-12">
+          <h2 style="margin:0;font-size:1.08rem;color:var(--text-strong)">🏅 Trophées d'Opérateur Radioamateur</h2>
+          <span class="badge badge-violet">${unlockedCount} / ${App.Neuro.BADGES.length} débloqués</span>
+        </div>
+        <div class="badges-grid">
+          ${App.Neuro.BADGES.map(b => {
+            const has = (state.badges || []).includes(b.id);
+            return `
+              <div class="badge-tile ${has ? "unlocked" : "locked"}" title="${escapeHtml(b.desc)}">
+                <span class="badge-tile-icon">${b.icon}</span>
+                <div>
+                  <div class="badge-tile-name">${b.name}</div>
+                  <div class="badge-tile-desc">${b.desc}</div>
+                </div>
+              </div>
+            `;
+          }).join("")}
         </div>
       </div>
     `;
@@ -484,16 +609,22 @@
 
             ${exampleHtml ? `<div id="sec-example">${exampleHtml}</div>` : ""}
 
-            <section class="exam-recap-section" id="sec-recap">
+            <section class="exam-recap-section ${courseRecallBlur ? "recall-blur-active" : ""}" id="sec-recap">
               <div class="exam-recap-header">
                 <h2>📌 Récapitulatif de fin de cours — Pour réviser l'examen ANFR</h2>
-                <span class="badge badge-reg">Fiche express</span>
+                <div class="flex-row">
+                  <button class="btn btn-sm ${courseRecallBlur ? "btn-amber" : ""}" id="course-recall-toggle" title="Masque les réponses clés pour forcer le rappel actif (Effet Génération)">
+                    ${courseRecallBlur ? "👁️ Révéler tout" : "🙈 Mode Auto-Test"}
+                  </button>
+                  <span class="badge badge-reg">Fiche express</span>
+                </div>
               </div>
+              ${courseRecallBlur ? `<div class="neuro-tip-inline mb-12"><span>🧠 <strong>Rappel actif activé :</strong> essayez de réciter chaque point mentalement, puis cliquez ou survolez un bloc flouté pour vérifier !</span></div>` : ""}
 
               <div class="keypoints-box" style="margin-top:0">
                 <h3>⭐ Les points essentiels à connaître par cœur</h3>
                 <ul>
-                  ${course.keyPoints.map(kp => `<li>${kp}</li>`).join("")}
+                  ${course.keyPoints.map(kp => `<li class="recall-item">${kp}</li>`).join("")}
                 </ul>
               </div>
 
@@ -594,6 +725,7 @@
             const done = state.completedCourses.includes(c.id);
             const qCount = App.QUESTIONS.filter(q => q.courseId === c.id).length;
             const memoCount = c.mnemonics ? c.mnemonics.length : 0;
+            const cMetric = App.Neuro.getChapterMetrics(state, [c], App.QUESTIONS)[0];
             return `
               <div class="card card-interactive course-card" data-open-course="${c.id}">
                 <div>
@@ -606,9 +738,18 @@
                   <h3>${c.title}</h3>
                   <p>${c.summary}</p>
                 </div>
-                <div class="flex-between" style="font-size:0.82rem;color:var(--text-muted);padding-top:8px;border-top:1px solid var(--border)">
-                  <span>🧠 ${memoCount} mémos · ${qCount} QCM</span>
-                  <span style="color:var(--cyan);font-weight:700">Lire le cours →</span>
+                <div style="margin-top:auto">
+                  <div class="flex-between" style="font-size:0.76rem;color:var(--text-muted);margin-bottom:5px">
+                    <span>Rétention mémoire : <strong style="color:var(--text-strong)">${cMetric.avgRetention}%</strong></span>
+                    ${cMetric.dueCount > 0 ? `<span style="color:var(--amber);font-weight:700">🔁 ${cMetric.dueCount} à revoir</span>` : `<span>${cMetric.seen}/${cMetric.total} QCM vus</span>`}
+                  </div>
+                  <div class="progress-bar small" style="margin-bottom:10px">
+                    <div class="progress-fill ${cMetric.avgRetention >= 75 ? "" : "amber"}" style="width:${cMetric.avgRetention}%"></div>
+                  </div>
+                  <div class="flex-between" style="font-size:0.82rem;color:var(--text-muted);padding-top:8px;border-top:1px solid var(--border)">
+                    <span>🧠 ${memoCount} mémos · ${qCount} QCM</span>
+                    <span style="color:var(--cyan);font-weight:700">Lire le cours →</span>
+                  </div>
                 </div>
               </div>
             `;
@@ -626,7 +767,13 @@
     let title = "";
     let isInfiniteCalc = false;
 
-    if (mode === "calc") {
+    if (mode === "neuro") {
+      title = "🧠 Session Neuro Quotidienne (Entrelacée & Espacée)";
+      qs = App.Neuro.buildDailyNeuroSession(state, App.QUESTIONS, App.COURSES, App.generateCalcQuestion);
+    } else if (mode === "due") {
+      title = "🔁 Révisions dues (Courbe d'Ebbinghaus)";
+      qs = App.Neuro.getDueQuestions(state, App.QUESTIONS);
+    } else if (mode === "calc") {
       isInfiniteCalc = true;
       title = "Calculs techniques aléatoires (illimité)";
       qs = [App.generateCalcQuestion()];
@@ -658,30 +805,57 @@
     }
 
     practiceSession = {
+      mode,
       title,
       isInfiniteCalc,
       questions: qs,
       index: 0,
       selected: null,
+      confidence: "normal", // "guess" | "normal" | "sure"
       score: 0,
       answeredCount: 0,
+      combo: 0,
+      bestCombo: 0,
+      sessionXp: 0,
+      hypercorrections: 0,
       finished: false
     };
     currentView = "practice";
     $$(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.view === "practice"));
+    $$(".mob-nav-btn").forEach(b => b.classList.toggle("active", b.dataset.view === "practice"));
     render();
   }
 
   function renderPractice() {
     if (!practiceSession) {
       const st = computeStats();
+      const dueCount = App.Neuro.getDueQuestions(state, App.QUESTIONS).length;
       return `
         <div class="page-header">
           <div>
-            <h1 class="page-title">Entraînement QCM libre</h1>
-            <p class="page-subtitle">Correction immédiate, explications détaillées et suivi automatique de vos lacunes.</p>
+            <h1 class="page-title">Entraînement QCM adaptatif</h1>
+            <p class="page-subtitle">Correction immédiate, répétition espacée SM-2, calibration métacognitive et combos XP.</p>
           </div>
           <span class="badge badge-tech">${App.QUESTIONS.length} questions + calculs infinis</span>
+        </div>
+
+        <div class="grid-2 mb-16">
+          <div class="card card-interactive neuro-feature-card" data-start-practice="neuro">
+            <div class="flex-between mb-12">
+              <span class="badge badge-violet">🧠 Recommandé · 5 min</span>
+              <span class="badge badge-green">10 questions mixtes</span>
+            </div>
+            <h3 style="margin:0 0 6px;color:var(--text-strong);font-size:1.14rem">Session Neuro Quotidienne (Entrelacement)</h3>
+            <p style="margin:0;color:var(--text-muted);font-size:0.88rem">Mix optimal calculé pour votre mémoire : révisions SRS dues + chapitres fragiles + nouvelles notions + 1 calcul RF.</p>
+          </div>
+          <div class="card ${dueCount ? "card-interactive" : ""}" ${dueCount ? 'data-start-practice="due"' : 'style="opacity:0.65"'}>
+            <div class="flex-between mb-12">
+              <span class="badge ${dueCount ? "badge-reg" : "badge-green"}">🔁 Courbe d'Ebbinghaus</span>
+              <span class="mono" style="font-weight:800;color:${dueCount ? "var(--amber)" : "var(--green)"}">${dueCount} due(s)</span>
+            </div>
+            <h3 style="margin:0 0 6px;color:var(--text-strong);font-size:1.14rem">Révisions espacées du jour (SRS)</h3>
+            <p style="margin:0;color:var(--text-muted);font-size:0.88rem">${dueCount ? "Consolidez les notions prêtes à s'effacer avant de les oublier." : "Bravo ! Toutes vos révisions espacées sont à jour."}</p>
+          </div>
         </div>
 
         <div class="grid-3 mb-16">
@@ -729,7 +903,13 @@
           <div class="badge ${pct >= 50 ? "badge-green" : "badge-red"} mb-12">Session terminée</div>
           <h1 class="page-title">${practiceSession.score} / ${practiceSession.answeredCount} (${pct} %)</h1>
           <p class="page-subtitle mb-16">${practiceSession.title}</p>
+          <div class="flex-row mb-16" style="justify-content:center;gap:10px">
+            <span class="badge badge-violet">⚡ +${practiceSession.sessionXp} XP gagnés</span>
+            <span class="badge badge-reg">🔥 Meilleur combo : ×${practiceSession.bestCombo}</span>
+            ${practiceSession.hypercorrections > 0 ? `<span class="badge badge-tech">🧠 ${practiceSession.hypercorrections} hypercorrection(s)</span>` : ""}
+          </div>
           <div class="flex-row" style="justify-content:center">
+            <button class="btn btn-neuro" id="practice-replay-neuro">🧠 Nouvelle session Neuro</button>
             <button class="btn btn-primary" id="practice-quit">Retour aux modes</button>
             <button class="btn" data-go="dashboard">Tableau de bord</button>
           </div>
@@ -738,15 +918,21 @@
     }
 
     const q = practiceSession.questions[practiceSession.index];
-    const isBookmarked = state.bookmarks.includes(q.id);
+    const isGenerated = practiceSession.isInfiniteCalc || Boolean(q._isGenerated);
+    const isBookmarked = !isGenerated && state.bookmarks.includes(q.id);
     const letters = ["A", "B", "C", "D"];
     const answered = practiceSession.selected !== null;
+    const isCorrect = answered && practiceSession.selected === q.answer;
+    const isHypercorrection = answered && !isCorrect && practiceSession.confidence === "sure";
+    const srsEntry = !isGenerated ? state.srs?.[q.id] : null;
+    const nextReviewStr = srsEntry ? App.Neuro.formatInterval(srsEntry.interval) : null;
 
     return `
       <div class="qcm-box">
         <div class="qcm-meta">
           <button class="btn btn-sm" id="practice-quit">← Changer de mode</button>
           <div class="flex-row">
+            ${practiceSession.combo >= 2 ? `<span class="combo-pill">🔥 Série ×${practiceSession.combo}</span>` : ""}
             <span class="badge ${q.category === "reglementation" ? "badge-reg" : "badge-tech"}">
               ${q.category === "reglementation" ? "Réglementation" : "Technique"}
             </span>
@@ -757,16 +943,23 @@
           </div>
         </div>
 
+        ${!practiceSession.isInfiniteCalc ? `
+          <div class="progress-bar small mb-12">
+            <div class="progress-fill" style="width:${Math.round(((practiceSession.index + (answered ? 1 : 0)) / practiceSession.questions.length) * 100)}%"></div>
+          </div>
+        ` : ""}
+
         <div class="card">
           <div class="flex-between mb-12">
             <div class="flex-row">
               <span class="mono" style="font-size:0.78rem;color:var(--text-muted)">ID : ${q.id}</span>
+              ${q._neuroTag ? `<span class="badge badge-violet">${q._neuroTag}</span>` : ""}
               ${q.period ? `<span class="badge badge-violet">${q.period}</span>` : ""}
             </div>
             <div class="flex-row">
               <button class="btn btn-sm" id="practice-speak" title="Lire la question à voix haute">🔊 Lire</button>
-              ${!practiceSession.isInfiniteCalc ? `
-                <button class="btn btn-sm" id="practice-bookmark">${isBookmarked ? "★ Dans mes favoris" : "☆ Favori"}</button>
+              ${!isGenerated ? `
+                <button class="btn btn-sm" id="practice-bookmark" title="Raccourci clavier : F">${isBookmarked ? "★ Favori" : "☆ Favori"}</button>
               ` : `<span class="badge badge-violet">Généré dynamiquement</span>`}
             </div>
           </div>
@@ -774,6 +967,15 @@
           ${q.schematic && App.Q_SCHEMATICS && App.Q_SCHEMATICS[q.schematic] ? `<div class="diagram-box" style="margin:8px 0 14px">${App.Q_SCHEMATICS[q.schematic]()}</div>` : ""}
 
           <h2 class="qcm-question">${q.question}</h2>
+
+          ${!answered ? `
+            <div class="confidence-bar" role="group" aria-label="Niveau de confiance (métacognition)">
+              <span class="confidence-label">Confiance :</span>
+              <button class="conf-pill ${practiceSession.confidence === "guess" ? "active" : ""}" data-conf="guess" title="J'hésite ou je tente au hasard">🤔 J'hésite</button>
+              <button class="conf-pill ${practiceSession.confidence === "normal" ? "active" : ""}" data-conf="normal" title="Confiance normale">👍 Normal</button>
+              <button class="conf-pill ${practiceSession.confidence === "sure" ? "active" : ""}" data-conf="sure" title="+5 XP bonus si juste · Effet Hypercorrection si erreur">🎯 Certain (+5 XP)</button>
+            </div>
+          ` : ""}
 
           <div class="choices-list">
             ${q.choices.map((ch, idx) => {
@@ -791,15 +993,25 @@
             }).join("")}
           </div>
 
+          ${!answered ? `<div class="kbd-hint">Raccourcis : <kbd>A</kbd>–<kbd>D</kbd> ou <kbd>1</kbd>–<kbd>4</kbd> pour répondre · <kbd>F</kbd> favori</div>` : ""}
+
           ${answered ? `
-            <div class="explanation-box ${practiceSession.selected === q.answer ? "is-correct" : "is-wrong"}">
-              <strong>${practiceSession.selected === q.answer ? "✅ Bonne réponse !" : "❌ Mauvaise réponse."}</strong>
-              <p style="margin:6px 0 0">${q.explanation}</p>
+            <div class="explanation-box ${isCorrect ? "is-correct" : "is-wrong"}">
+              <div class="flex-between">
+                <strong>${isCorrect ? "✅ Bonne réponse !" : "❌ Mauvaise réponse."}</strong>
+                ${nextReviewStr ? `<span class="badge ${isCorrect ? "badge-green" : "badge-reg"}">🔁 Prochain rappel : ${nextReviewStr}</span>` : ""}
+              </div>
+              ${isHypercorrection ? `
+                <div class="hypercorrection-note">
+                  ⚡ <strong>Effet d'hypercorrection :</strong> vous étiez certain mais c'était un piège ! En neurosciences, cette surprise déclenche un pic de mémorisation qui grave durablement la vraie règle.
+                </div>
+              ` : ""}
+              <p style="margin:8px 0 0">${q.explanation}</p>
             </div>
             <div class="flex-between mt-16">
               <button class="btn btn-sm" id="practice-finish">Terminer la session</button>
               <button class="btn btn-primary" id="practice-next">
-                ${practiceSession.isInfiniteCalc ? "Nouvel exercice →" : (practiceSession.index + 1 < practiceSession.questions.length ? "Question suivante →" : "Voir le bilan →")}
+                ${practiceSession.isInfiniteCalc ? "Nouvel exercice →" : (practiceSession.index + 1 < practiceSession.questions.length ? "Question suivante (Entrée) →" : "Voir le bilan →")}
               </button>
             </div>
           ` : ""}
@@ -932,12 +1144,13 @@
       if (q.category === "reglementation") { regTotal++; if (ok) regScore++; }
       else { techTotal++; if (ok) techScore++; }
 
-      // Save to question history
+      // Save to question history + SM-2 SRS
       const prev = state.answeredQuestions[q.id] || { attempts: 0, wrongCount: 0, correct: false };
       prev.attempts++;
       prev.correct = ok;
       if (!ok) prev.wrongCount++;
       state.answeredQuestions[q.id] = prev;
+      App.Neuro?.recordSrs(state, q.id, ok ? 3 : 1);
     });
 
     const total = examSession.questions.length;
@@ -955,7 +1168,12 @@
       total,
       passed
     });
-    saveState();
+    const xpGain = passed ? 120 : 40;
+    grantNeuroReward(xpGain, { countAction: true, label: passed ? `🏆 ADMIS ! +${xpGain} XP` : `+${xpGain} XP` });
+    if (passed) {
+      App.Neuro?.playLevelUp();
+      App.Neuro?.burstConfetti(55);
+    }
 
     if (auto) toast("⏱ Temps écoulé ! Votre examen blanc a été corrigé automatiquement.");
     render();
@@ -1176,12 +1394,15 @@
   }
 
   // ============================================================
-  // 5. VUE FLASHCARDS (RÉPÉTITION ESPACÉE)
+  // 5. VUE FLASHCARDS (RÉPÉTITION ESPACÉE SM-2 ADAPTATIVE)
   // ============================================================
   function buildFlashcards(deck) {
     flashcardDeckType = deck;
     let cards = [];
-    if (deck === "qcodes") {
+    if (deck === "due") {
+      cards = App.Neuro.getDueFlashcards(state, App.FLASHCARDS);
+      if (cards.length === 0) cards = App.FLASHCARDS.slice();
+    } else if (deck === "qcodes") {
       cards = App.REFERENCE.qCodes.map(q => ({
         id: "QCODE-" + q.code,
         category: "reglementation",
@@ -1203,10 +1424,14 @@
       cards = App.FLASHCARDS.slice();
     }
 
-    // Prioritize cards not yet mastered
+    // Prioritize cards due in SM-2 first, then unmastered
+    const now = Date.now();
     cards.sort((a, b) => {
-      const rank = (id) => state.flashcardStatus[id] === "mastered" ? 2 : (state.flashcardStatus[id] === "good" ? 1 : 0);
-      return rank(a.id) - rank(b.id);
+      const sa = state.srs?.["FC:" + a.id];
+      const sb = state.srs?.["FC:" + b.id];
+      const dueA = sa && sa.due <= now ? 0 : (state.flashcardStatus[a.id] === "mastered" ? 3 : 1);
+      const dueB = sb && sb.due <= now ? 0 : (state.flashcardStatus[b.id] === "mastered" ? 3 : 1);
+      return dueA - dueB;
     });
     flashcardList = cards;
     flashcardIndex = 0;
@@ -1217,18 +1442,22 @@
     if (flashcardList.length === 0) buildFlashcards(flashcardDeckType);
     const card = flashcardList[flashcardIndex] || flashcardList[0];
     const masteredCount = flashcardList.filter(c => state.flashcardStatus[c.id] === "mastered").length;
+    const dueCount = App.Neuro.getDueFlashcards(state, App.FLASHCARDS).length;
     const status = state.flashcardStatus[card.id];
+    const srsEntry = state.srs?.["FC:" + card.id];
+    const nextIv = App.Neuro.previewIntervals(srsEntry);
 
     return `
       <div class="page-header">
         <div>
-          <h1 class="page-title">Flashcards de mémorisation</h1>
-          <p class="page-subtitle">Cliquez sur la carte pour la retourner, puis auto-évaluez votre mémorisation.</p>
+          <h1 class="page-title">Flashcards SM-2 (Répétition Espacée)</h1>
+          <p class="page-subtitle">Retournez la carte, puis évaluez l'effort de rappel : l'algorithme SM-2 calcule l'intervalle optimal avant oubli.</p>
         </div>
         <span class="badge badge-green">${masteredCount} / ${flashcardList.length} maîtrisées</span>
       </div>
 
       <div class="tabs">
+        <button class="tab-btn ${flashcardDeckType === "due" ? "active" : ""}" data-fc-deck="due">🔥 À réviser (${dueCount})</button>
         <button class="tab-btn ${flashcardDeckType === "all" ? "active" : ""}" data-fc-deck="all">Essentiel HAREC (${App.FLASHCARDS.length})</button>
         <button class="tab-btn ${flashcardDeckType === "reglementation" ? "active" : ""}" data-fc-deck="reglementation">Réglementation</button>
         <button class="tab-btn ${flashcardDeckType === "technique" ? "active" : ""}" data-fc-deck="technique">Technique</button>
@@ -1243,23 +1472,37 @@
               <span class="badge ${card.category === "reglementation" ? "badge-reg" : "badge-tech"}">
                 Carte ${flashcardIndex + 1} / ${flashcardList.length}
               </span>
-              ${status === "mastered" ? `<span class="badge badge-green">✓ Maîtrisée</span>` : ""}
+              ${status === "mastered" ? `<span class="badge badge-green">✓ Ancrée</span>` : ""}
+              ${srsEntry && srsEntry.interval > 0 ? `<span class="badge badge-violet">Intervalle : ${App.Neuro.formatInterval(srsEntry.interval)}</span>` : ""}
             </div>
             <div class="flashcard-front-text">${card.front}</div>
-            <div class="flashcard-hint">Cliquez ou appuyez sur Espace pour voir la réponse</div>
+            <div class="flashcard-hint">Cliquez ou appuyez sur <kbd>Espace</kbd> pour vérifier</div>
           </div>
           <div class="flashcard-face flashcard-back">
             <span class="badge badge-tech mb-12">Réponse</span>
             <div class="flashcard-back-text">${card.back}</div>
-            <div class="flashcard-hint">Évaluez votre connaissance ci-dessous</div>
+            <div class="flashcard-hint">Évaluez votre rappel ci-dessous (touches <kbd>1</kbd>–<kbd>4</kbd>)</div>
           </div>
         </div>
       </div>
 
-      <div class="flex-row" style="justify-content:center;gap:12px">
-        <button class="btn btn-red" data-fc-rate="again">✕ À revoir</button>
-        <button class="btn btn-amber" data-fc-rate="good">~ Moyen</button>
-        <button class="btn btn-green" data-fc-rate="mastered">✓ Maîtrisé</button>
+      <div class="sm2-rating-grid">
+        <button class="btn btn-red sm2-btn" data-fc-q="1" data-fc-rate="again">
+          <strong>1 · ✕ À revoir</strong>
+          <small>${nextIv[1]}</small>
+        </button>
+        <button class="btn btn-amber sm2-btn" data-fc-q="2" data-fc-rate="good">
+          <strong>2 · 🤔 Difficile</strong>
+          <small>${nextIv[2]}</small>
+        </button>
+        <button class="btn btn-primary sm2-btn" data-fc-q="3" data-fc-rate="good">
+          <strong>3 · 👍 Bien</strong>
+          <small>${nextIv[3]}</small>
+        </button>
+        <button class="btn btn-green sm2-btn" data-fc-q="4" data-fc-rate="mastered">
+          <strong>4 · ⚡ Facile</strong>
+          <small>${nextIv[4]}</small>
+        </button>
       </div>
 
       <div class="flex-row mt-16" style="justify-content:center">
@@ -1316,10 +1559,13 @@
       </div>
 
       <div class="tabs">
+        <button class="tab-btn ${activeToolTab === "labs" ? "active" : ""}" data-tool-tab="labs">🔬 Labos Visuels</button>
         <button class="tab-btn ${activeToolTab === "calc" ? "active" : ""}" data-tool-tab="calc">🧮 Calculateurs RF</button>
         <button class="tab-btn ${activeToolTab === "resistor" ? "active" : ""}" data-tool-tab="resistor">🎨 Code couleurs résistances</button>
         <button class="tab-btn ${activeToolTab === "morse" ? "active" : ""}" data-tool-tab="morse">🔊 Entraîneur Morse CW</button>
       </div>
+
+      ${activeToolTab === "labs" && App.Labs ? App.Labs.renderLabsView() : ""}
 
       ${activeToolTab === "calc" ? `
         <div class="grid-2">
@@ -1723,11 +1969,16 @@
     $$("[data-go]").forEach(btn => btn.addEventListener("click", () => navigate(btn.dataset.go)));
 
     // Dashboard actions
+    $("#dash-start-neuro")?.addEventListener("click", () => startPractice("neuro"));
+    $("#dash-start-due")?.addEventListener("click", () => startPractice("due"));
     $("#dash-start-wrong")?.addEventListener("click", () => startPractice("wrong"));
     $("#dash-start-calc")?.addEventListener("click", () => startPractice("calc"));
     $("#dash-start-audio")?.addEventListener("click", () => {
       if (App.AudioReader?.playPlaylist("all")) toast("🎧 Lecture audio lancée (12 chapitres en mode podcast)");
     });
+    $$("[data-hm-course]").forEach(btn => btn.addEventListener("click", () => {
+      startPractice("chapter", btn.dataset.hmCourse);
+    }));
 
     // Audio playlists & course audio buttons
     $$("[data-audio-playlist]").forEach(btn => btn.addEventListener("click", () => {
@@ -1765,19 +2016,39 @@
     $("#course-back-bottom")?.addEventListener("click", () => { activeCourseId = null; render(); });
     $("#course-toggle-done")?.addEventListener("click", () => {
       const idx = state.completedCourses.indexOf(activeCourseId);
-      if (idx >= 0) { state.completedCourses.splice(idx, 1); toast("Chapitre retiré des maîtrisés."); }
-      else { state.completedCourses.push(activeCourseId); toast("✓ Chapitre marqué comme maîtrisé !"); }
-      saveState();
+      if (idx >= 0) {
+        state.completedCourses.splice(idx, 1);
+        toast("Chapitre retiré des maîtrisés.");
+        saveState();
+      } else {
+        state.completedCourses.push(activeCourseId);
+        App.Neuro?.playCorrect(3);
+        grantNeuroReward(35, { countAction: true, label: "📘 +35 XP" });
+        toast("✓ Chapitre marqué comme maîtrisé !");
+      }
       render();
     });
+    $("#course-recall-toggle")?.addEventListener("click", () => {
+      courseRecallBlur = !courseRecallBlur;
+      render();
+    });
+    $$(".recall-item").forEach(el => el.addEventListener("click", () => {
+      el.classList.toggle("revealed");
+    }));
     const launchChapterPractice = () => { const cid = activeCourseId; activeCourseId = null; startPractice("chapter", cid); };
     $("#course-practice-btn")?.addEventListener("click", launchChapterPractice);
     $("#course-practice-bottom")?.addEventListener("click", launchChapterPractice);
 
     // Practice QCM
     $$("[data-start-practice]").forEach(el => el.addEventListener("click", () => startPractice(el.dataset.startPractice)));
+    $("#practice-replay-neuro")?.addEventListener("click", () => startPractice("neuro"));
     $("#practice-quit")?.addEventListener("click", () => { practiceSession = null; render(); });
     $("#practice-finish")?.addEventListener("click", () => { if (practiceSession) { practiceSession.finished = true; render(); } });
+    $$("[data-conf]").forEach(btn => btn.addEventListener("click", () => {
+      if (!practiceSession || practiceSession.selected !== null) return;
+      practiceSession.confidence = btn.dataset.conf;
+      render();
+    }));
     $("#practice-bookmark")?.addEventListener("click", () => {
       const q = practiceSession.questions[practiceSession.index];
       const i = state.bookmarks.indexOf(q.id);
@@ -1790,23 +2061,52 @@
       if (!practiceSession || practiceSession.selected !== null) return;
       const choiceIdx = Number(btn.dataset.practiceChoice);
       const q = practiceSession.questions[practiceSession.index];
+      const isGenerated = practiceSession.isInfiniteCalc || Boolean(q._isGenerated);
       const ok = choiceIdx === q.answer;
       practiceSession.selected = choiceIdx;
       practiceSession.answeredCount++;
-      if (ok) practiceSession.score++;
 
-      if (!practiceSession.isInfiniteCalc) {
+      if (ok) {
+        practiceSession.score++;
+        practiceSession.combo++;
+        if (practiceSession.combo > practiceSession.bestCombo) practiceSession.bestCombo = practiceSession.combo;
+        const confBonus = practiceSession.confidence === "sure" ? 5 : 0;
+        const comboBonus = practiceSession.combo >= 3 ? Math.min(10, practiceSession.combo * 2) : 0;
+        const gained = 10 + confBonus + comboBonus;
+        practiceSession.sessionXp += gained;
+        App.Neuro?.playCorrect(practiceSession.combo);
+        grantNeuroReward(gained, {
+          countAction: true,
+          combo: practiceSession.combo,
+          label: practiceSession.combo >= 3 ? `🔥 ×${practiceSession.combo} · +${gained} XP` : `+${gained} XP`
+        });
+      } else {
+        practiceSession.combo = 0;
+        if (practiceSession.confidence === "sure") {
+          practiceSession.hypercorrections++;
+          App.Neuro?.ensureNeuroState(state);
+          state.neuro.hypercorrections = (state.neuro.hypercorrections || 0) + 1;
+        }
+        App.Neuro?.playWrong();
+        grantNeuroReward(3, { countAction: true, combo: 0, label: "+3 XP (effort)" });
+      }
+
+      if (!isGenerated) {
         const prev = state.answeredQuestions[q.id] || { attempts: 0, wrongCount: 0, correct: false };
         prev.attempts++;
         prev.correct = ok;
         if (!ok) prev.wrongCount++;
         state.answeredQuestions[q.id] = prev;
+        // SM-2 quality basé sur justesse + confiance métacognitive
+        const sm2Q = !ok ? 1 : (practiceSession.confidence === "sure" ? 4 : (practiceSession.confidence === "guess" ? 2 : 3));
+        App.Neuro?.recordSrs(state, q.id, sm2Q);
         saveState();
       }
       render();
     }));
     $("#practice-next")?.addEventListener("click", () => {
       if (!practiceSession) return;
+      practiceSession.confidence = "normal";
       if (practiceSession.isInfiniteCalc) {
         practiceSession.questions.push(App.generateCalcQuestion());
         practiceSession.index++;
@@ -1816,6 +2116,9 @@
         practiceSession.selected = null;
       } else {
         practiceSession.finished = true;
+        if (practiceSession.score / Math.max(1, practiceSession.answeredCount) >= 0.7) {
+          App.Neuro?.burstConfetti(30);
+        }
       }
       render();
     });
@@ -1843,13 +2146,21 @@
     $("#exam-submit")?.addEventListener("click", confirmSubmit);
     $("#exam-submit-bottom")?.addEventListener("click", confirmSubmit);
 
-    // Flashcards
+    // Flashcards SM-2
     $$("[data-fc-deck]").forEach(b => b.addEventListener("click", () => { buildFlashcards(b.dataset.fcDeck); render(); }));
-    $("#flashcard-el")?.addEventListener("click", () => { flashcardFlipped = !flashcardFlipped; $("#flashcard-el").classList.toggle("flipped", flashcardFlipped); });
+    $("#flashcard-el")?.addEventListener("click", () => {
+      flashcardFlipped = !flashcardFlipped;
+      $("#flashcard-el").classList.toggle("flipped", flashcardFlipped);
+      App.Neuro?.playFlip();
+    });
     $$("[data-fc-rate]").forEach(b => b.addEventListener("click", () => {
       const card = flashcardList[flashcardIndex];
+      const q = Number(b.dataset.fcQ) || 3;
       state.flashcardStatus[card.id] = b.dataset.fcRate;
-      saveState();
+      App.Neuro?.recordSrs(state, "FC:" + card.id, q);
+      if (q >= 3) App.Neuro?.playCorrect(1);
+      else App.Neuro?.playFlip();
+      grantNeuroReward(q >= 3 ? 8 : 4, { countAction: true, label: q >= 3 ? "+8 XP" : "+4 XP" });
       flashcardIndex = (flashcardIndex + 1) % flashcardList.length;
       flashcardFlipped = false;
       render();
@@ -1858,8 +2169,9 @@
     $("#fc-next")?.addEventListener("click", () => { flashcardIndex = (flashcardIndex + 1) % flashcardList.length; flashcardFlipped = false; render(); });
     $("#fc-shuffle")?.addEventListener("click", () => { flashcardList = shuffle(flashcardList); flashcardIndex = 0; flashcardFlipped = false; toast("Cartes mélangées !"); render(); });
 
-    // Tools
+    // Tools & Visual Labs
     $$("[data-tool-tab]").forEach(b => b.addEventListener("click", () => { App.MorseEngine.stop(); activeToolTab = b.dataset.toolTab; render(); }));
+    if (currentView === "tools" && activeToolTab === "labs" && App.Labs) App.Labs.bindLabsEvents(render);
     if (currentView === "tools" && activeToolTab === "calc") bindCalculators();
 
     [0, 1, 2, 3].forEach(idx => {
@@ -2387,6 +2699,15 @@
     $$(".nav-item").forEach(btn => {
       btn.addEventListener("click", () => navigate(btn.dataset.view));
     });
+    $$(".mob-nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => navigate(btn.dataset.view));
+    });
+
+    $("#sound-toggle")?.addEventListener("click", () => {
+      const on = App.Neuro?.toggleSound();
+      updateSidebarProgress();
+      toast(on ? "🔊 Sons de feedback activés" : "🔇 Sons de feedback coupés");
+    });
 
     const toggleTheme = () => {
       state.theme = state.theme === "dark" ? "light" : "dark";
@@ -2415,16 +2736,62 @@
     });
     $("#sidebar-backdrop").addEventListener("click", closeMobileSidebar);
 
-    // Keyboard shortcuts: Escape closes diagram lightbox, Space flips flashcard
+    // Keyboard shortcuts (Ergonomie humaine fluide : QCM, Exam, Flashcards, Lightbox)
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && $("#diagram-lightbox")) {
         closeDiagramLightbox();
         return;
       }
-      if (currentView === "flashcards" && e.code === "Space" && document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "TEXTAREA") {
-        e.preventDefault();
-        const el = $("#flashcard-el");
-        if (el) { flashcardFlipped = !flashcardFlipped; el.classList.toggle("flipped", flashcardFlipped); }
+      const tag = document.activeElement?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+
+      const keyLower = e.key.toLowerCase();
+      const choiceMap = { "1": 0, "2": 1, "3": 2, "4": 3, "a": 0, "b": 1, "c": 2, "d": 3 };
+
+      // Flashcards shortcuts
+      if (currentView === "flashcards") {
+        if (e.code === "Space") {
+          e.preventDefault();
+          const el = $("#flashcard-el");
+          if (el) { flashcardFlipped = !flashcardFlipped; el.classList.toggle("flipped", flashcardFlipped); App.Neuro?.playFlip(); }
+          return;
+        }
+        if (["1", "2", "3", "4"].includes(e.key)) {
+          const btn = $(`[data-fc-q="${e.key}"]`);
+          if (btn) { e.preventDefault(); btn.click(); }
+          return;
+        }
+        if (e.key === "ArrowLeft") { $("#fc-prev")?.click(); return; }
+        if (e.key === "ArrowRight") { $("#fc-next")?.click(); return; }
+      }
+
+      // Practice QCM shortcuts
+      if (currentView === "practice" && practiceSession && !practiceSession.finished) {
+        if (practiceSession.selected === null && choiceMap[keyLower] !== undefined) {
+          const btn = $(`[data-practice-choice="${choiceMap[keyLower]}"]`);
+          if (btn) { e.preventDefault(); btn.click(); }
+          return;
+        }
+        if (practiceSession.selected !== null && (e.key === "Enter" || e.key === "ArrowRight")) {
+          e.preventDefault();
+          $("#practice-next")?.click();
+          return;
+        }
+        if (keyLower === "f") {
+          $("#practice-bookmark")?.click();
+          return;
+        }
+      }
+
+      // Exam shortcuts
+      if (currentView === "exam" && examSession && !examSession.finished) {
+        if (choiceMap[keyLower] !== undefined) {
+          const btn = $(`[data-exam-choice="${choiceMap[keyLower]}"]`);
+          if (btn) { e.preventDefault(); btn.click(); }
+          return;
+        }
+        if (e.key === "ArrowLeft") { $("#exam-prev")?.click(); return; }
+        if (e.key === "ArrowRight") { $("#exam-next")?.click(); return; }
       }
     });
 
